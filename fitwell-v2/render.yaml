@@ -1,9 +1,15 @@
+# Lite deployment: no PyTorch, so it fits Render's free tier.
+# Recognition uses the Claude API (set ANTHROPIC_API_KEY in the Render dashboard).
+# If you use this as a Blueprint, place this file at the repo root (rootDir points at the app folder).
 services:
   - type: web
     name: fitwell-material-finder
     runtime: python
-    buildCommand: pip install -r requirements.txt -r requirements-model.txt
+    rootDir: fitwell-v2
+    buildCommand: pip install -r requirements.txt
     startCommand: gunicorn fitwell_app:app --workers 1 --threads 4 --timeout 180
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
+      - key: ANTHROPIC_API_KEY
+        sync: false

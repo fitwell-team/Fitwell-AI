@@ -25,12 +25,13 @@ input[type=text],select{background:var(--bg);border:1px solid var(--line);border
 .sw{border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;font-size:12px;background:var(--card)}
 .sw:hover{border-color:var(--acc)}.sw img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--line);display:block}
 .sw div{padding:6px 8px}.mut{color:var(--mute)}
+.ph{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--acc);color:#fff;font-size:12px}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
 table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{color:var(--mute);width:42%}
 #three{width:100%;height:340px;border-radius:8px;background:#222;touch-action:none}
 </style></head><body>
-<header><b>FITWELL</b><span>click any surface in your photo to identify it, source it, and preview it in 3D</span></header>
+<header><b>FITWELL</b><span>click any surface in your photo to identify it, source it, and preview it in 3D</span><span id="stat" class="mut" style="margin-left:auto;font-size:12px"></span></header>
 <main>
 <section>
   <div class="card"><h3>1 · Photo</h3>
@@ -62,6 +63,8 @@ table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px sol
 <script>
 const $=id=>document.getElementById(id);let SID=null,W=0,H=0,cur=null;
 const money=v=>v==null?'–':'€'+Math.round(v);
+const HUE={wood:28,brick:10,concrete:200,stone:40,metal:210,glass:195,ceramic:50,plaster:35,fabric:30,plastic:260,insulation:48,other:0};
+const thumb=m=>m.image?`<img src="/data/${m.image}" alt="" onerror="this.outerHTML='<div class=ph>no image</div>'">`:`<div class="ph" style="background:hsl(${HUE[m.category]??0},35%,42%)">${m.category||''}</div>`;
 // ---------- upload + click-to-segment ----------
 $('dz').onclick=()=>$('file').click();
 $('dz').ondragover=e=>e.preventDefault();
@@ -79,15 +82,15 @@ $('stage').onclick=async e=>{if(!SID)return;const b=$('photo').getBoundingClient
   $('busy').textContent='';drawMask(r.mask);$('mode').textContent='engine: '+r.engine;show(r);setPBR(r.pbr,r.category);sims(r.matches);};
 function drawMask(src){const c=$('ov'),i=new Image();i.onload=()=>{c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0)};i.src=src}
 function show(r){const m=r.matches[0]||null,low=r.confidence<.45;
-  $('info').innerHTML=`<div class="row"><span class="pill">${r.category}</span><b>${low?'possibly ':''}${r.label}</b><span class="mut">confidence ${Math.round(r.confidence*100)}% · ${r.classifier} · region ${r.area_pct}% of photo</span></div>`+
+  $('info').innerHTML=`<div class="row"><span class="pill">${r.category}</span><b>${low?'possibly ':''}${r.label}</b><span class="mut">confidence ${Math.round(r.confidence*100)}% · ${r.classifier} · region ${r.area_pct}% of photo</span></div>`+(r.note?`<p class="mut" style="margin-top:8px">⚠ Recognition model not loaded: ${r.note}</p>`:'')+
   (m?`<p class="mut" style="margin:10px 0 4px">Closest catalogue match: <b style="color:var(--ink)">${m.name||'–'}</b></p>${props(m)}`
     :`<p class="mut" style="margin-top:10px">No <b style="color:var(--ink)">${r.category}</b> in the catalogue yet. Add rows to data/materials.csv to see vendors and properties here. The 3D preview below still uses your photo.</p>`)}
 function props(m){const g=m.gwp,w=g==null?0:Math.max(4,Math.min(100,(g+20)*1.6));
   return `<table><tr><td>Vendor</td><td>${m.vendor?(m.vendor_url?`<a href="${m.vendor_url}" target="_blank" rel="noopener">${m.vendor}</a>`:m.vendor):'–'}</td></tr>
-  <tr><td>Price</td><td>${money(m.price)} / m²</td></tr><tr><td>Origin</td><td>${[m.city,m.country].filter(Boolean).join(', ')||'–'}${m.distance_km!=null?` · ${m.distance_km} km from site`:''}</td></tr>
+  <tr><td>Price</td><td>${m.price!=null?money(m.price)+' / m²':'on request'}</td></tr><tr><td>Origin</td><td>${[m.city,m.country].filter(Boolean).join(', ')||'–'}${m.distance_km!=null?` · ${m.distance_km} km from site`:''}</td></tr>
   <tr><td>Lead time</td><td>${m.lead!=null?m.lead+' days':'–'}</td></tr><tr><td>GWP (kgCO₂e/m²)</td><td>${g??'–'}<div class="bar"><i style="width:${w}%"></i></div></td></tr>
   <tr><td>Specs</td><td>${m.specs||'–'}</td></tr></table>`}
-function sims(list){if(!list.length){$('sims').innerHTML='<span class="mut">No matching swatches in the catalogue.</span>';return}$('sims').innerHTML=list.map((m,i)=>`<div class="sw" data-i="${i}"><img src="${m.image?'/data/'+m.image:''}" alt=""><div><b>${m.name||'?'}</b><br><span class="mut">${m.vendor||''} · ${money(m.price)}</span></div></div>`).join('');
+function sims(list){if(!list.length){$('sims').innerHTML='<span class="mut">No matching swatches in the catalogue.</span>';return}$('sims').innerHTML=list.map((m,i)=>`<div class="sw" data-i="${i}">${thumb(m)}<div><b>${m.name||'?'}</b><br><span class="mut">${m.vendor||''} · ${money(m.price)}</span></div></div>`).join('');
   document.querySelectorAll('#sims .sw').forEach(el=>el.onclick=()=>pick(list[el.dataset.i]))}
 async function pick(m){$('info').querySelector('table')&&($('info').querySelector('table').outerHTML=props(m));
   const p=await (await fetch('/api/pbr/'+m.id,{method:'POST'})).json();setPBR(p,m.category)}
@@ -95,7 +98,7 @@ async function pick(m){$('info').querySelector('table')&&($('info').querySelecto
 async function browse(){const p=new URLSearchParams({q:$('q').value,category:$('cat').value,max_price:$('mp').value,max_gwp:$('mg').value});
   [...p].forEach(([k,v])=>!v&&p.delete(k));const r=await (await fetch('/api/materials?'+p)).json();
   if($('cat').options.length==1)r.categories.forEach(c=>$('cat').add(new Option(c,c)));
-  $('tot').textContent=r.total+' materials';$('browse').innerHTML=r.items.map((m,i)=>`<div class="sw" data-i="${i}"><img src="${m.image?'/data/'+m.image:''}" alt=""><div><b>${m.name}</b><br><span class="mut">${m.vendor||''} · ${money(m.price)}</span></div></div>`).join('');
+  $('tot').textContent=r.total+' materials';$('browse').innerHTML=r.items.map((m,i)=>`<div class="sw" data-i="${i}">${thumb(m)}<div><b>${m.name}</b><br><span class="mut">${m.vendor||''} · ${money(m.price)}</span></div></div>`).join('');
   document.querySelectorAll('#browse .sw').forEach(el=>el.onclick=()=>{$('info').innerHTML=`<div class="row"><span class="pill">${r.items[el.dataset.i].category}</span><b>${r.items[el.dataset.i].name}</b></div>`+props(r.items[el.dataset.i]);pick(r.items[el.dataset.i])})}
 $('go').onclick=browse;browse();
 // ---------- 3D viewer (no external controls: drag to rotate) ----------
@@ -116,4 +119,10 @@ $('light').oninput=()=>sun.position.set(Math.cos($('light').value)*3,2,Math.sin(
 let drag=null;ren.domElement.onpointerdown=e=>drag=[e.clientX,e.clientY];addEventListener('pointerup',()=>drag=null);
 addEventListener('pointermove',e=>{if(!drag||!mesh)return;mesh.rotation.y+=(e.clientX-drag[0])*.01;mesh.rotation.x+=(e.clientY-drag[1])*.01;drag=[e.clientX,e.clientY]});
 addEventListener('resize',size);size();build();(function loop(){requestAnimationFrame(loop);ren.render(scene,cam)})();
+async function stat(){try{const s=await (await fetch('/api/status')).json();
+  const f=v=>v=='ready'?'✓':v.startsWith('failed')?'⚠ '+v.slice(8,90):v=='loading'?'loading…':'idle';
+  const rec=s.api&&s.api.startsWith('ready')?'✓ '+s.api.replace('ready ','').replace(/[()]/g,''):f(s.clip);
+  $('stat').textContent=`Object selection ${s.sam.includes('ModuleNotFoundError')?'basic (colour-based)':f(s.sam)} · Material recognition ${rec} · ${s.catalogue_rows} catalogue rows`;
+  if(s.sam=='loading'||s.clip=='loading'||(s.sam=='not loaded yet'&&s.clip=='not loaded yet'))setTimeout(stat,3000)}catch(e){}}
+stat();
 </script></body></html>

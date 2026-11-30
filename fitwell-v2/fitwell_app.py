@@ -2,7 +2,7 @@
 Click-to-segment -> material label -> vendor catalogue -> PBR maps for 3D.
 Run locally:  python fitwell_app.py      Render: see render.yaml
 """
-import base64, io, math, os, uuid
+import base64, io, json, math, os, threading, urllib.error, urllib.request, uuid
 from collections import OrderedDict, Counter
 from pathlib import Path
 
@@ -67,18 +67,25 @@ def haversine(lat, lon):
     return round(6371*2*math.asin(math.sqrt(a)))
 
 def load_catalog():
-    f = DATA / "materials.csv"
-    if f.exists():
-        df = pd.read_csv(f).rename(columns={v: k for k, v in COLS.items()})
+    fx, fc = DATA / "materials.xlsx", DATA / "materials.csv"
+    if fx.exists() or fc.exists():
+        df = (pd.read_excel(fx, sheet_name="materials") if fx.exists() else pd.read_csv(fc))
+        df = df.rename(columns={v: k for k, v in COLS.items()})
+        if "name" in df:   # drop empty rows and the template's EXAMPLE rows
+            df = df[df["name"].notna() & ~df["name"].astype(str).str.upper().str.startswith("EXAMPLE")].reset_index(drop=True)
     else:  # demo rows so the app boots before your data is wired in
         df = pd.DataFrame([
             dict(name="Oak parquet", category="wood", vendor="Demo Timber", price=62, gwp=-9.1, city="Girona", country="ES", lat=41.98, lon=2.82),
             dict(name="Facing brick", category="brick", vendor="Demo Ceramics", price=48, gwp=14.0, city="Valencia", country="ES", lat=39.47, lon=-0.38),
             dict(name="Board-marked concrete", category="concrete", vendor="Demo Cement", price=55, gwp=38.0, city="Lyon", country="FR", lat=45.76, lon=4.84)])
+    fg = DATA / "generic_materials.xlsx"
+    if fg.exists():
+        g = pd.read_excel(fg, sheet_name="materials").rename(columns={v: k for k, v in COLS.items()})
+        df = pd.concat([df, g], ignore_index=True)
     for c in COLS:
         if c not in df: df[c] = None
     df["id"] = range(len(df))
-    df["category"] = [unify(c) if c else unify(n) for c, n in zip(df.category, df.name)]
+    df["category"] = [unify(c) if isinstance(c, str) and c.strip() else unify(n) for c, n in zip(df.category, df.name)]
     df["distance_km"] = [haversine(a, b) for a, b in zip(df.lat, df.lon)]
     return df
 
@@ -101,12 +108,16 @@ def feat(img):
 
 def build_index():
     f = DATA / "feats.npy"
-    if f.exists():
-        return np.load(f)
-    out = []
+    srcs = [p for p in (DATA / "materials.xlsx", DATA / "materials.csv", DATA / "generic_materials.xlsx") if p.exists()]
+    fresh = f.exists() and (os.environ.get("RENDER") or all(f.stat().st_mtime >= p.stat().st_mtime for p in srcs))
+    if fresh:
+        arr = np.load(f)
+        if len(arr) == len(CAT): return arr
+    zero = np.zeros(8*4*4 + 12 + 8, dtype=np.float32); out = []
     for p in CAT.image:
-        try: out.append(feat(Image.open(DATA / str(p))))
-        except Exception: out.append(np.zeros(8*4*4 + 12 + 8, dtype=np.float32))
+        if not (isinstance(p, str) and (DATA / p).is_file()): out.append(zero); continue
+        try: out.append(feat(Image.open(DATA / p)))
+        except Exception: out.append(zero)
     arr = np.stack(out); np.save(f, arr); return arr
 
 FEATS = build_index()
@@ -129,17 +140,32 @@ PROMPTS = {
     "fabric": "woven fabric textile or upholstery", "plastic": "plastic",
     "insulation": "foam insulation", "leather": "leather",
 }
+STATUS = {"sam": "not loaded yet", "clip": "not loaded yet", "api": "ready (Gemini free tier)" if (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")) else "ready (Claude)" if os.environ.get("ANTHROPIC_API_KEY") else "no key", "catalogue_rows": len(CAT)}
+_lock = threading.Lock()
 _clip = None; CLIP_ERR = None
-def clip_classify(img):
-    """PIL image -> (material, confidence) or None if transformers/torch are missing."""
+def load_clip():
     global _clip, CLIP_ERR
-    try:
+    with _lock:
         if _clip is None:
-            import torch
-            from transformers import CLIPModel, CLIPProcessor
-            name = "openai/clip-vit-base-patch32"       # ~600 MB, downloads on first use
-            _clip = (CLIPModel.from_pretrained(name).eval(), CLIPProcessor.from_pretrained(name), torch)
-        model, proc, torch = _clip
+            STATUS["clip"] = "loading"
+            try:
+                import torch
+                from transformers import CLIPModel, CLIPProcessor
+                name = "openai/clip-vit-base-patch32"       # ~600 MB, downloads on first use
+                _clip = (CLIPModel.from_pretrained(name).eval(), CLIPProcessor.from_pretrained(name), torch)
+                STATUS["clip"] = "ready"
+            except Exception as e:
+                import traceback; traceback.print_exc()
+                _clip = False; CLIP_ERR = f"{type(e).__name__}: {e}"[:300]
+                STATUS["clip"] = "failed: " + CLIP_ERR; print("CLIP failed:", CLIP_ERR)
+    return _clip or None
+
+def clip_classify(img):
+    """PIL image -> (material, confidence) or None if CLIP could not be loaded."""
+    c = load_clip()
+    if c is None: return None
+    try:
+        model, proc, torch = c
         texts = [f"a close-up photo of {d}" for d in PROMPTS.values()]
         inp = proc(text=texts, images=img, return_tensors="pt", padding=True)
         with torch.no_grad():
@@ -147,7 +173,86 @@ def clip_classify(img):
         i = int(p.argmax()); return list(PROMPTS)[i], float(p[i])
     except Exception as e:
         import traceback; traceback.print_exc()
-        CLIP_ERR = f"{type(e).__name__}: {e}"[:300]; print("CLIP unavailable:", CLIP_ERR); return None
+        global CLIP_ERR
+        CLIP_ERR = f"{type(e).__name__}: {e}"[:300]; STATUS["clip"] = "failed: " + CLIP_ERR; return None
+
+# ---- recognition via Google Gemini (free tier: key from aistudio.google.com, no card needed) ----
+GEMINI_ERR = None; _gem_model = None
+def _gemini_model(key):
+    """Pick a current Gemini 'flash' model from the live model list (names change over time)."""
+    global _gem_model
+    if os.environ.get("GEMINI_MODEL"): return os.environ["GEMINI_MODEL"]
+    if _gem_model: return _gem_model
+    req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
+                                 headers={"x-goog-api-key": key})
+    with urllib.request.urlopen(req, timeout=20) as r: models = json.load(r).get("models", [])
+    bad = ("image", "tts", "live", "audio", "embedding", "robotics", "computer", "learnlm")
+    ok = [m["name"].split("/")[-1] for m in models
+          if "generateContent" in m.get("supportedGenerationMethods", []) and "flash" in m["name"]
+          and not any(b in m["name"] for b in bad)]
+    stable = [n for n in ok if "preview" not in n and "exp" not in n] or ok
+    full = [n for n in stable if "lite" not in n] or stable
+    if not full: raise RuntimeError("no Gemini flash model available for this key")
+    _gem_model = max(full); return _gem_model
+
+def gemini_classify(img):
+    """PIL image -> (material, confidence), or None if no key / the call failed."""
+    global GEMINI_ERR
+    key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    if not key: return None
+    try:
+        im = img.convert("RGB").copy(); im.thumbnail((512, 512))
+        b = io.BytesIO(); im.save(b, "JPEG", quality=85)
+        prompt = (f"This is a close-up crop of one surface from a photo. Which building or interior material is it? "
+                  f"Choose exactly one of: {', '.join(PROMPTS)}, other. "
+                  'Reply with JSON only: {"material": "...", "confidence": 0.0-1.0}')
+        body = {"contents": [{"parts": [{"text": prompt},
+                                        {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(b.getvalue()).decode()}}]}],
+                "generationConfig": {"temperature": 0, "maxOutputTokens": 512}}
+        req = urllib.request.Request(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{_gemini_model(key)}:generateContent",
+            data=json.dumps(body).encode(), headers={"x-goog-api-key": key, "content-type": "application/json"})
+        with urllib.request.urlopen(req, timeout=30) as r: out = json.load(r)
+        t = out["candidates"][0]["content"]["parts"][0]["text"]
+        j = json.loads(t[t.index("{"): t.rindex("}") + 1])
+        mat = str(j["material"]).lower().strip()
+        STATUS["api"] = "ready (Gemini free tier)"; GEMINI_ERR = None
+        return (mat if mat in PROMPTS else "other"), float(j.get("confidence", .7))
+    except urllib.error.HTTPError as e:
+        why = {429: "free-tier limit reached - wait a minute and click again", 400: "key rejected (check it was copied fully)",
+               403: "key not allowed (create a new key at aistudio.google.com)"}.get(e.code, f"HTTP {e.code}")
+        GEMINI_ERR = f"Gemini: {why}"; STATUS["api"] = "failed"; print(GEMINI_ERR); return None
+    except Exception as e:
+        GEMINI_ERR = f"Gemini call failed: {type(e).__name__}: {e}"[:300]; STATUS["api"] = "failed"; print(GEMINI_ERR); return None
+
+# ---- recognition via the Claude API (needs only ANTHROPIC_API_KEY; no local model) ----
+API_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-5-5")
+API_ERR = None
+def api_classify(img):
+    """PIL image -> (material, confidence), or None if no key / the call failed."""
+    global API_ERR
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key: return None
+    try:
+        im = img.convert("RGB").copy(); im.thumbnail((512, 512))
+        b = io.BytesIO(); im.save(b, "JPEG", quality=85)
+        mats = ", ".join(PROMPTS)
+        body = {"model": API_MODEL, "max_tokens": 100, "messages": [{"role": "user", "content": [
+            {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg",
+                                         "data": base64.b64encode(b.getvalue()).decode()}},
+            {"type": "text", "text": f"This is a close-up crop of one surface from a photo. Which building or interior "
+                                     f"material is it? Choose exactly one of: {mats}, other. "
+                                     'Reply with JSON only: {"material": "...", "confidence": 0.0-1.0}'}]}]}
+        req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(),
+                                     headers={"x-api-key": key, "anthropic-version": "2023-06-01",
+                                              "content-type": "application/json"})
+        with urllib.request.urlopen(req, timeout=30) as r: out = json.load(r)
+        t = out["content"][0]["text"]; j = json.loads(t[t.index("{"): t.rindex("}") + 1])
+        mat = str(j["material"]).lower().strip()
+        STATUS["api"] = "ready (Claude)"; API_ERR = None
+        return (mat if mat in PROMPTS else "other"), float(j.get("confidence", .7))
+    except Exception as e:
+        API_ERR = f"Claude API call failed: {type(e).__name__}: {e}"[:300]; STATUS["api"] = "failed"; print(API_ERR); return None
 
 # ---- segmentation -----------------------------------------------------------
 def segment(img):
@@ -187,21 +292,32 @@ def crop_around(img, m, x, y):
 
 # ---- object masks: MobileSAM (click -> clean object), magic-wand as fallback ----
 _sam = None
-def sam_mask(img, x, y):
-    """One click -> object mask via MobileSAM (pip install ultralytics). None if unavailable."""
+def load_sam():
     global _sam
-    try:
+    with _lock:
         if _sam is None:
-            from ultralytics import SAM
-            _sam = SAM("mobile_sam.pt")          # ~40 MB, downloads on first use
-        r = _sam(np.asarray(img), points=[[int(x), int(y)]], labels=[1], verbose=False)
+            STATUS["sam"] = "loading"
+            try:
+                from ultralytics import SAM
+                _sam = SAM("mobile_sam.pt")          # ~40 MB, downloads on first use
+                STATUS["sam"] = "ready"
+            except Exception as e:
+                _sam = False; STATUS["sam"] = f"failed: {type(e).__name__}: {e}"[:300]
+                print("MobileSAM failed:", STATUS["sam"])
+    return _sam or None
+
+def sam_mask(img, x, y):
+    """One click -> object mask via MobileSAM. None if unavailable (falls back to magic-wand)."""
+    model = load_sam()
+    if model is None: return None
+    try:
+        r = model(np.asarray(img), points=[[int(x), int(y)]], labels=[1], verbose=False)
         m = r[0].masks.data[0].cpu().numpy() > 0.5
         if m.shape != (img.height, img.width):
             m = np.asarray(Image.fromarray(m.astype(np.uint8) * 255).resize(img.size, Image.NEAREST)) > 0
         return m
     except Exception as e:
-        print("SAM unavailable, using magic-wand fallback:", repr(e)[:120])
-        return None
+        print("SAM prediction failed:", repr(e)[:200]); return None
 
 def clean_mask(m, x, y):
     """Fill holes, drop specks, smooth the outline, keep only the clicked object."""
@@ -248,7 +364,10 @@ def pbr_maps(img, category="other", size=512):
 
 # ---- routes -----------------------------------------------------------------
 @app.get("/")
-def home(): return send_from_directory("static", "index.html")
+def home():
+    c = [p for p in (ROOT / "static" / "index.html", ROOT / "index.html") if p.exists()]
+    p = max(c, key=lambda q: q.stat().st_mtime)
+    return send_from_directory(p.parent, "index.html")
 
 @app.get("/data/<path:p>")
 def data_files(p): return send_from_directory(DATA, p)
@@ -278,8 +397,15 @@ def api_pick():
     elif predict_patch:
         raw, conf = predict_patch(crop); how = "trained model"
     else:
-        z = clip_classify(crop)
-        if z: raw, conf = z; how = "CLIP zero-shot"
+        z = gemini_classify(crop)
+        if z: how = "Gemini (free tier)"
+        else:
+            z = api_classify(crop)
+            if z: how = "Claude API"
+            else:
+                z = clip_classify(crop)
+                if z: how = "CLIP zero-shot"
+        if z: raw, conf = z
         else:   # last resort: vote over catalogue swatches
             top = similar(crop, k=10); votes = Counter()
             for r in top: votes[r["category"]] += max(r["similarity"], 0)
@@ -295,7 +421,7 @@ def api_pick():
     return jsonify(engine=engine, classifier=how, label=raw, category=cat, confidence=round(float(conf), 2),
                    area_pct=round(100*m.mean(), 1), mask=png64(ov),
                    matches=[] if raw == "unknown" else similar(crop, cat), pbr=pbr_maps(crop, cat),
-                   note=CLIP_ERR if how in ("no classifier available", "swatch similarity (weak)") else None)
+                   note=((GEMINI_ERR or API_ERR or CLIP_ERR or "") + (" | Tip: set GEMINI_API_KEY (free key from aistudio.google.com) to enable recognition" if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY")) else "")) if how in ("no classifier available", "swatch similarity (weak)") else None)
 
 @app.get("/api/materials")
 def api_materials():
@@ -307,10 +433,39 @@ def api_materials():
     if request.args.get("max_gwp"): df = df[pd.to_numeric(df.gwp, errors="coerce") <= float(request.args["max_gwp"])]
     return jsonify(total=len(df), items=clean(df.head(60)), categories=sorted(CAT.category.unique()))
 
+BASE_RGB = {"wood": (150, 105, 65), "brick": (160, 80, 60), "concrete": (140, 140, 138), "stone": (190, 188, 182),
+            "metal": (150, 155, 160), "glass": (170, 200, 210), "ceramic": (225, 225, 220), "plaster": (232, 228, 220),
+            "fabric": (190, 175, 150), "plastic": (200, 200, 205), "insulation": (225, 200, 110), "other": (160, 160, 160)}
+def placeholder_swatch(category, size=256):
+    rng = np.random.default_rng(sum(map(ord, str(category))))
+    n = ndi.gaussian_filter(rng.standard_normal((size, size)), 2.5); n /= (np.abs(n).max() + 1e-6)
+    base = np.array(BASE_RGB.get(category, BASE_RGB["other"]), dtype=np.float32)
+    return Image.fromarray(np.clip(base + n[..., None] * 28, 0, 255).astype(np.uint8))
+
 @app.post("/api/pbr/<int:mid>")
 def api_pbr(mid):
     r = CAT.iloc[mid]
-    return jsonify(pbr_maps(Image.open(DATA / str(r.image)), r.category))
+    p = DATA / r.image if isinstance(r.image, str) and r.image.strip() else None
+    real = bool(p and p.is_file())
+    out = pbr_maps(Image.open(p) if real else placeholder_swatch(r.category), r.category)
+    out["placeholder"] = not real
+    return jsonify(out)
+
+@app.get("/api/status")
+def api_status(): return jsonify(STATUS)
+
+def warmup():
+    """Load both models in the background at startup and print a clear report."""
+    def run():
+        print("\nLoading MobileSAM + CLIP (first run downloads ~650 MB, please wait)...")
+        load_sam()
+        if os.environ.get("GEMINI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY"): STATUS["clip"] = "skipped (using cloud AI)"
+        else: clip_classify(Image.new("RGB", (64, 64), (128, 128, 128)))
+        print("\n===== SETUP STATUS =====")
+        for k, v in STATUS.items(): print(f"  {k:<15} {v}")
+        print("========================\n")
+    threading.Thread(target=run, daemon=True).start()
 
 if __name__ == "__main__":
-    app.run(debug=True, port=int(os.environ.get("PORT", 5000)))
+    warmup()
+    app.run(debug=True, use_reloader=False, port=int(os.environ.get("PORT", 5000)))
