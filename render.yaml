@@ -29,5 +29,5 @@ services:
   - type: web
     name: fitwell-site
     runtime: static
-    buildCommand: ""
+    buildCommand: "mkdir -p docs/datasets docs/materials && cp -R datasets/matfuse datasets/dms datasets/opensurfaces datasets/ecohome-studio docs/datasets/ && cp -R room3d/materials/* docs/materials/"
     staticPublishPath: ./docs
