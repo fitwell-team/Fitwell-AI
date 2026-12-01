@@ -1,0 +1,11 @@
+# Fitwell room3d · 2D room photo -> 3D -> change materials
+# Install PyTorch for your machine first: https://pytorch.org/get-started/locally/
+torch>=2.6
+torchvision
+transformers>=5.0      # Depth Anything + SAM 3
+huggingface_hub
+numpy
+pillow
+opencv-python
+# MoGe-2 (Microsoft) for 3D geometry
+moge @ git+https://github.com/microsoft/MoGe.git
