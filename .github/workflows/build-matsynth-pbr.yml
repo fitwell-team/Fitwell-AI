@@ -1,0 +1,27 @@
+name: Build MatSynth PBR subset
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_gb:
+        description: "Maximum external PBR cache size"
+        required: false
+        default: "4"
+
+jobs:
+  pbr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      SUPABASE_STORAGE_BUCKET: fitwell-material-cache
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PBR tooling
+        run: python -m pip install --upgrade datasets pillow huggingface_hub
+      - name: Download and upload curated PBR maps
+        run: python matsynth/build_pbr_subset.py --max-bytes $(( ${{ inputs.max_gb }} * 1000000000 ))
