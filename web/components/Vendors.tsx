@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import {
   clusters, findPlace, GROUP_NAMES, groupFor, kmText, loadCatalog, myLocation, priceText, savePlace, search, similar,
+  unitText,
   type Catalog, type Hit, type Place, type Product,
 } from "@/lib/vendors";
 
@@ -38,6 +39,30 @@ export function LocationBar({ place, setPlace, radius, setRadius }: {
         {busy ? "Finding the place…" : err ? <span className="error">{err}</span>
           : place ? <>Showing vendors near <b>{place.label}</b>.</> : "Set a location to see vendors, prices and stock notes for each material."}
       </div>
+    </div>
+  );
+}
+
+/** CO₂ for the material type: the same ÖKOBAUDAT values as the camera page (docs/index.html). */
+export function CarbonCard({ labels }: { labels: (string | undefined)[] }) {
+  const [cat, setCat] = useState<Catalog | null>(null);
+  useEffect(() => { loadCatalog().then(setCat).catch(() => setCat(null)); }, []);
+  const group = groupFor(...labels);
+  const ref = group && cat ? cat.carbon_reference[group] : undefined;
+  if (!group || !ref) return null;
+  return (
+    <div className="co2card">
+      <div className="label">CO₂ · {GROUP_NAMES[group] ?? group}</div>
+      <b>{ref.value} {unitText(ref.unit)}</b>
+      <small>
+        {ref.indicator ?? "GWP"} · {ref.stage} · {ref.datasets ?? 1} ÖKOBAUDAT dataset{ref.datasets === 1 ? "" : "s"}
+        {ref.url && <> · <a href={ref.url} target="_blank" rel="noreferrer">example source record</a></>}
+      </small>
+      <small>
+        A reference for the material type, not a specific product, and production only.
+        {ref.value < 0 ? " A negative value can reflect carbon stored in the material." : ""} Later lifecycle stages
+        can change the total.
+      </small>
     </div>
   );
 }
@@ -144,8 +169,8 @@ export function VendorPassport({ p, cat, place, onOpen, onClose }: {
             <dt>Stock</dt><dd>{p.stock || "Not verified"}{p.lead_time_days ? ` · lead time ${p.lead_time_days} days` : ""}</dd>
             <dt>CO₂</dt><dd>
               {p.carbon_kgco2e != null ? <>{p.carbon_kgco2e} kg CO₂e (product figure)</>
-                : ref ? <>{ref.value} {ref.unit}<small>Category reference, not this product: {ref.source} “{ref.record}”, {ref.stage}.{" "}
-                  {ref.url && <a href={ref.url} target="_blank" rel="noreferrer">Source record</a>}</small></>
+                : ref ? <>{ref.value} {unitText(ref.unit)}<small>Reference for {(GROUP_NAMES[p.group] ?? p.group).toLowerCase()}, not this product: {ref.source}, {ref.record}, {ref.stage}.{" "}
+                  {ref.url && <a href={ref.url} target="_blank" rel="noreferrer">Example source record</a>}</small></>
                   : "No figure yet"}</dd>
             <dt>Product page</dt><dd>{p.url ? <a href={p.url} target="_blank" rel="noreferrer">{p.url}</a> : "Not given"}</dd>
             <dt>Checked</dt><dd>{p.checked || "Not given"}{p.notes ? <small>{p.notes}</small> : null}</dd>

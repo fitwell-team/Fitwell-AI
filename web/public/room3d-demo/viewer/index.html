@@ -364,7 +364,7 @@ function select(o){
   const sibs=siblings(o); $('sameAll').style.display=sibs.length?'':'none';
   $('sameAll').textContent=`Apply to all ${baseName(m.name).toLowerCase()}s (${sibs.length+1})`;
   $('vendors').innerHTML='';
-  if(m.changeable&&window.FitwellVendors)FitwellVendors.show(m.fitwell?.type||m.detected_material,$('vendors'));
+  if(m.changeable&&window.FitwellVendors)FitwellVendors.show(m.fitwell?.type||m.detected_material,$('vendors'),{carbon:true});
   $('panel').classList.add('show');
 }
 const baseName=n=>(n||'').replace(/\s*\d+$/,'');

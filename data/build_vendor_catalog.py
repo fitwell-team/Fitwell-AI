@@ -5,7 +5,8 @@
 Reads
     data/Fitwell_Interior_Materials_Vendors_Prices.csv   Barcelona-area vendors with prices
     fitwell-v2/data/materials.xlsx                        Ugo's catalogue (Paris vendors, coordinates)
-    fitwell-v2/data/material_properties.xlsx              ÖKOBAUDAT CO2 reference per material (optional)
+    docs/index.html                                       ÖKOBAUDAT CO2 per material type (Samiha's camera card)
+    fitwell-v2/data/material_properties.xlsx              ÖKOBAUDAT CO2, only for types the page lacks
 Writes the same JSON to
     data/vendor_catalog.json
     docs/data/vendor_catalog.json         static site (GitHub Pages)
@@ -26,6 +27,11 @@ ROOT = Path(__file__).resolve().parent.parent
 CSV = ROOT / "data" / "Fitwell_Interior_Materials_Vendors_Prices.csv"
 XLSX = ROOT / "fitwell-v2" / "data" / "materials.xlsx"
 PROPS = ROOT / "fitwell-v2" / "data" / "material_properties.xlsx"
+SITE = ROOT / "docs" / "index.html"
+# camera-card label (docs/index.html) -> catalogue group. "Tile" (32 datasets) stands for ceramic & tile.
+SITE_GROUP = {"Wood": "wood", "Fabric/cloth": "fabric", "Paint/plaster/enamel": "paint", "Glass": "glass",
+              "Metal": "metal", "Concrete": "concrete", "Brickwork": "brick", "Stone, natural": "stone",
+              "Tile": "ceramic"}
 OUT = [ROOT / "data" / "vendor_catalog.json", ROOT / "docs" / "data" / "vendor_catalog.json",
        ROOT / "web" / "public" / "data" / "vendor_catalog.json"]
 
@@ -141,11 +147,40 @@ def from_xlsx():
     return out
 
 
-def carbon_refs():
-    """Category-level CO2 reference (ÖKOBAUDAT, production stage A1-A3), keyed by material group."""
-    if not PROPS.exists():
+def site_carbon():
+    """The camera card's ÖKOBAUDAT table in docs/index.html (`const records = new Map([...])`), so the
+    websites, the 3D viewer and the vendor passports all show the same number for a material type."""
+    if not SITE.exists():
         return {}
+    html = SITE.read_text(encoding="utf-8")
+    m = re.search(r"const records = new Map\((\[\[.*?\]\]\])\);", html, re.S)
+    d = re.search(r"const options = (\[.*?\]);", html, re.S)
+    if not m:
+        print("   docs/index.html: CO2 table not found; using material_properties.xlsx only")
+        return {}
+    desc = {}
+    if d:
+        for label, text in re.findall(r"\['([^']*)', '([^']*)'\]", d.group(1)):
+            if label:
+                desc[label] = text
     refs = {}
+    for label, (indicator, value, unit, stage, n, url) in json.loads(m.group(1)):
+        g = SITE_GROUP.get(label)
+        if not g:
+            continue
+        refs[g] = {"material": label, "value": round(float(value), 3), "unit": unit.replace(" qm", " m2"),
+                   "indicator": indicator, "stage": f"{stage} (production)", "datasets": int(n), "url": url,
+                   "record": f"{n} datasets for {label.lower()}", "source": "ÖKOBAUDAT",
+                   "surface": desc.get(label, "")}
+    return refs
+
+
+def carbon_refs():
+    """Category-level CO2 reference (ÖKOBAUDAT, production stage A1-A3), keyed by material group:
+    the camera card's values first, Ugo's sheet for the rest (e.g. wallpaper)."""
+    refs = site_carbon()
+    if not PROPS.exists():
+        return refs
     for r in read_xlsx(PROPS):
         if r.get("gwp_a1a3_value") is None:
             continue
@@ -153,8 +188,9 @@ def carbon_refs():
         if g == "other":
             continue
         refs.setdefault(g, {"material": r["material"], "value": num(r["gwp_a1a3_value"]), "unit": r.get("gwp_unit"),
-                            "record": r.get("matched_record"), "url": r.get("source_url"),
-                            "stage": "A1-A3 (production)", "source": "ÖKOBAUDAT"})
+                            "indicator": "GWP", "record": r.get("matched_record"), "url": r.get("source_url"),
+                            "stage": "A1-A3 (production)", "datasets": 1, "source": "ÖKOBAUDAT",
+                            "surface": ""})
     return refs
 
 
@@ -172,6 +208,10 @@ def main():
     for o in OUT[1:]:
         o.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(OUT[0], o)
+    for demo in (ROOT / "docs" / "room3d" / "data", ROOT / "web" / "public" / "room3d-demo" / "data"):
+        if demo.is_dir():  # published 3D demos keep their own copy (room3d/make_demo.py)
+            shutil.copy2(OUT[0], demo / OUT[0].name)
+            OUT.append(demo / OUT[0].name)
     groups = {}
     for p in products:
         groups[p["group"]] = groups.get(p["group"], 0) + 1
