@@ -50,4 +50,21 @@ details.flagged summary{cursor:pointer;color:var(--warn);font-weight:500;margin:
 .modal dd{margin:0;word-break:break-word}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 footer{border-top:1px solid var(--line);margin-top:60px;padding:24px 0;color:var(--muted);font-size:13px}
-@media (max-width:760px){.group{grid-template-columns:1fr}.matches{grid-template-columns:repeat(2,1fr)}.modal .card{grid-template-columns:1fr}.hero h1{font-size:32px}}
+.locbar{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:14px 0 6px}
+.locrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.locrow form{display:flex;gap:8px;flex:1;min-width:260px}
+.locrow input[type=text],.locrow form input{flex:1;padding:10px 14px;border:1px solid var(--line);border-radius:999px;font:inherit;background:var(--paper)}
+.radius{display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
+.locnote{font-size:14px;color:var(--muted);margin-top:8px}
+.vendors{background:#fbfcf9;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.vendors h3{font-size:16px;margin:2px 0 8px}
+.vendors ul,.simlist{list-style:none;margin:4px 0 8px;padding:0}
+.cluster{border-top:1px solid var(--line)}
+.clhead,.prow{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;border:0;padding:9px 2px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.clhead:hover,.prow:hover{background:#f1f5ec}
+.prow{padding:6px 10px;font-size:14px;border-radius:8px}
+.prow small,.vcard small{display:block;color:var(--muted);font-size:12px}
+.muted{color:var(--muted);font-size:13px;white-space:nowrap}
+details.lookalike summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top:6px}
+.modal .card.vcard{grid-template-columns:1fr;max-width:640px}
+@media (max-width:760px){.group{grid-template-columns:1fr}.matches{grid-template-columns:repeat(2,1fr)}.modal .card{grid-template-columns:1fr}.muted{white-space:normal}.prow,.clhead{flex-direction:column;gap:2px}.hero h1{font-size:32px}}
