@@ -11,7 +11,7 @@ import os
 import urllib.request
 from pathlib import Path
 
-from datasets import load_dataset
+from datasets import Image, load_dataset
 
 
 DATASET = "gvecchio/MatSynth"
@@ -26,6 +26,12 @@ def main() -> None:
 
     # Streaming prevents the full dataset from being copied to local disk.
     stream = load_dataset(DATASET, split=args.split, streaming=True)
+    # The dataset rows contain embedded 4K images. We only need metadata for
+    # the index, so keep image values as lightweight references and prevent
+    # datasets from decoding every PBR map during the scan.
+    for column in ("basecolor", "diffuse", "displacement", "height", "metallic", "normal", "opacity", "roughness", "specular", "blend_mask"):
+        if column in stream.features:
+            stream = stream.cast_column(column, Image(decode=False))
     rows = []
     for index, item in enumerate(stream):
         metadata = item.get("metadata") or {}
