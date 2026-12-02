@@ -14,6 +14,13 @@ pip install datasets
 python matsynth/index_matsynth.py --output web/public/matsynth/index.json
 ```
 
+With the Supabase environment variables configured, add `--upload` to store
+the index in the configured bucket:
+
+```bash
+python matsynth/index_matsynth.py --output web/public/matsynth/index.json --upload
+```
+
 The command streams metadata only and writes a small searchable index. It does
 not download the embedded PBR images into the repository.
 

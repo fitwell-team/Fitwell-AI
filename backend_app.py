@@ -9,6 +9,8 @@ import hmac
 import os
 import tempfile
 import csv
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from flask import Flask, jsonify, request, send_file
@@ -77,6 +79,26 @@ def matsynth_source():
         },
         "note": "PBR maps remain on Hugging Face and selected materials may be cached in Supabase.",
     })
+
+
+@app.get("/api/matsynth/index")
+def matsynth_index():
+    """Serve the lightweight index from Supabase, with a local fallback."""
+    base = os.environ.get("SUPABASE_URL", "").rstrip("/")
+    token = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+    bucket = os.environ.get("SUPABASE_STORAGE_BUCKET", "fitwell-material-cache")
+    if base and token:
+        url = f"{base}/storage/v1/object/{bucket}/matsynth/index.json"
+        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}", "apikey": token})
+        try:
+            with urllib.request.urlopen(req, timeout=15) as response:
+                return app.response_class(response.read(), mimetype="application/json")
+        except (urllib.error.HTTPError, urllib.error.URLError):
+            pass
+    local = ROOT / "web/public/matsynth/index.json"
+    if local.is_file():
+        return app.response_class(local.read_bytes(), mimetype="application/json")
+    return jsonify({"error": "MatSynth index has not been generated yet", "next": "Run python matsynth/index_matsynth.py --output web/public/matsynth/index.json --upload"}), 503
 
 
 def authorized() -> bool:
