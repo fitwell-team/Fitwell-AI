@@ -82,6 +82,10 @@ def load_catalog():
     if fg.exists():
         g = pd.read_excel(fg, sheet_name="materials").rename(columns={v: k for k, v in COLS.items()})
         df = pd.concat([df, g], ignore_index=True)
+    f0 = DATA / "cc0_materials.xlsx"          # CC0 reference textures (ambientCG)
+    if f0.exists():
+        g0 = pd.read_excel(f0, sheet_name="materials").rename(columns={v: k for k, v in COLS.items()})
+        df = pd.concat([df, g0[g0["name"].notna()]], ignore_index=True)
     for c in COLS:
         if c not in df: df[c] = None
     df["id"] = range(len(df))
@@ -108,7 +112,7 @@ def feat(img):
 
 def build_index():
     f = DATA / "feats.npy"
-    srcs = [p for p in (DATA / "materials.xlsx", DATA / "materials.csv", DATA / "generic_materials.xlsx") if p.exists()]
+    srcs = [p for p in (DATA / "materials.xlsx", DATA / "materials.csv", DATA / "generic_materials.xlsx", DATA / "cc0_materials.xlsx") if p.exists()]
     fresh = f.exists() and (os.environ.get("RENDER") or all(f.stat().st_mtime >= p.stat().st_mtime for p in srcs))
     if fresh:
         arr = np.load(f)
@@ -426,12 +430,14 @@ def api_pick():
 @app.get("/api/materials")
 def api_materials():
     df = CAT
+    if not request.args.get("show_generic"):   # hide OEKOBAUDAT generic-dataset rows from the browse list
+        df = df[~df.vendor.fillna("").astype(str).str.lower().str.contains("generic dataset")]
     q, cat = request.args.get("q", "").lower(), request.args.get("category")
     if q: df = df[df.name.fillna("").str.lower().str.contains(q) | df.vendor.fillna("").str.lower().str.contains(q)]
     if cat: df = df[df.category == cat]
     if request.args.get("max_price"): df = df[pd.to_numeric(df.price, errors="coerce") <= float(request.args["max_price"])]
     if request.args.get("max_gwp"): df = df[pd.to_numeric(df.gwp, errors="coerce") <= float(request.args["max_gwp"])]
-    return jsonify(total=len(df), items=clean(df.head(60)), categories=sorted(CAT.category.unique()))
+    return jsonify(total=len(df), items=clean(df.head(2000)), categories=sorted(CAT.category.unique()))
 
 BASE_RGB = {"wood": (150, 105, 65), "brick": (160, 80, 60), "concrete": (140, 140, 138), "stone": (190, 188, 182),
             "metal": (150, 155, 160), "glass": (170, 200, 210), "ceramic": (225, 225, 220), "plaster": (232, 228, 220),
