@@ -63,6 +63,17 @@ export function parseTags(t: string): string[] {
   return t.replace(/^\[|\]$/g, "").split(",").map((s) => s.trim().replace(/^'|'$/g, "")).filter(Boolean);
 }
 
+/** "ambientcg" -> "ambientCG, a free texture library" (shown instead of a link out of the site) */
+const SOURCES: Record<string, string> = {
+  ambientcg: "ambientCG", polyhaven: "Poly Haven", sharetextures: "ShareTextures", texturecan: "TextureCan",
+  cgbookcase: "cgbookcase", gpuopen: "AMD GPUOpen", "3dtextures": "3DTextures",
+};
+export function sourceText(s: string): string {
+  if (!s) return "Not given";
+  const name = SOURCES[s.toLowerCase().replace(/[^a-z0-9]/g, "")] ?? s;
+  return `${name}, a free texture library`;
+}
+
 export function sizeText(v: string): string {
   const n = parseFloat(v);
   return Number.isFinite(n) ? `${n} cm sample width` : "Not given";

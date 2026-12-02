@@ -378,11 +378,14 @@ function sharpFile(p){
   if(!libIndex){libIndex={};materials.forEach(t=>{const stem=t.file.split('/').pop().replace(/\.[^.]+$/,'');
     libIndex[keyOf(stem.replace(PREFIX,'').replace(PREFIX,''))]=t;libIndex[keyOf(t.name)]=t})}
   const t=libIndex[keyOf(p.name)];return t?`../materials/${t.file}`:null}
+const SRC={ambientcg:'ambientCG',polyhaven:'Poly Haven',sharetextures:'ShareTextures',texturecan:'TextureCan',cgbookcase:'cgbookcase',gpuopen:'AMD GPUOpen'};
+const srcName=s=>s?(SRC[s.toLowerCase().replace(/[^a-z0-9]/g,'')]||s):'not given';
 function showPassport(x){const p=x.passport, tags=(p.tags||'').replace(/[\[\]']/g,'');
   const cm=parseFloat(p.physical_size);
   $('pass').innerHTML=`<b>Material passport · ${p.name}</b>${p.category} · ${Math.round(x.score*100)}% similar`+
-    (p.description?`<br>${p.description}`:'')+`<br>Sample size: ${isFinite(cm)?cm+' cm':'not given'} · Licence: ${p.license||'–'} · Source: ${p.source||'–'}`+
-    (tags?`<br>Tags: ${tags}`:'')+(p.link?`<br><a href="${p.link}" target="_blank" rel="noreferrer">Open source page</a>`:'');
+    (p.description?`<br>${p.description}`:'')+`<br>Sample size: ${isFinite(cm)?cm+' cm':'not given'} · Licence: ${p.license==='CC0'?'CC0 (free to use)':(p.license||'–')}`+
+    `<br>Sample from: ${srcName(p.source)}, a free texture library`+(tags?`<br>Tags: ${tags}`:'')+
+    `<br><span style="opacity:.75">A digital sample to preview this finish. To buy something similar, see Vendors near you below.</span>`;
   $('pass').style.display='block'}
 function score(t,m){const a=(m.fitwell?.type||m.detected_material||'').toLowerCase(),c=(t.category||'').toLowerCase();
   const map={wood:['wood'],ceramic:['ceramic','tile'],stone:['stone','marble','engineered'],marble:['stone','marble','polished'],
