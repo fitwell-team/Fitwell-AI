@@ -68,9 +68,14 @@ def matsynth_source():
         "dataset": "gvecchio/MatSynth",
         "url": "https://huggingface.co/datasets/gvecchio/MatSynth",
         "maps": ["basecolor", "diffuse", "normal", "height", "roughness", "metallic", "specular", "opacity"],
-        "mode": "external-on-demand",
+        "mode": "huggingface-streaming-with-supabase-cache",
         "index": "/matsynth/index.json",
-        "note": "PBR maps remain on Hugging Face and are loaded only for the selected material.",
+        "cache": {
+            "provider": "supabase",
+            "configured": bool(os.environ.get("SUPABASE_URL") and os.environ.get("SUPABASE_SERVICE_ROLE_KEY")),
+            "bucket": os.environ.get("SUPABASE_STORAGE_BUCKET", "fitwell-material-cache"),
+        },
+        "note": "PBR maps remain on Hugging Face and selected materials may be cached in Supabase.",
     })
 
 
