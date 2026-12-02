@@ -28,9 +28,20 @@ async function shrink(file: File, max = 1600): Promise<Blob> {
   return await new Promise<Blob>((ok) => c.toBlob((b) => ok(b!), "image/jpeg", 0.9));
 }
 
+/** On localhost go through this server's /hf-space proxy (next.config.mjs): Gradio 5 blocks
+ *  localhost pages from calling an online Space directly. Online, call the Space itself. */
+function spaceAddress(): string {
+  const local = typeof window !== "undefined" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+  return local ? `${window.location.origin}/hf-space` : MODEL_SPACE;
+}
+
 let clientPromise: Promise<Client> | null = null;
 function client() {
-  if (!clientPromise) clientPromise = Client.connect(MODEL_SPACE);
+  if (!clientPromise) {
+    clientPromise = Client.connect(spaceAddress());
+    // a failed connection (Space asleep or starting) must not be reused: the next try connects again
+    clientPromise.catch(() => { clientPromise = null; });
+  }
   return clientPromise;
 }
 
@@ -50,6 +61,17 @@ export async function wake(): Promise<boolean> {
 export function parseTags(t: string): string[] {
   if (!t) return [];
   return t.replace(/^\[|\]$/g, "").split(",").map((s) => s.trim().replace(/^'|'$/g, "")).filter(Boolean);
+}
+
+/** "ambientcg" -> "ambientCG, a free texture library" (shown instead of a link out of the site) */
+const SOURCES: Record<string, string> = {
+  ambientcg: "ambientCG", polyhaven: "Poly Haven", sharetextures: "ShareTextures", texturecan: "TextureCan",
+  cgbookcase: "cgbookcase", gpuopen: "AMD GPUOpen", "3dtextures": "3DTextures",
+};
+export function sourceText(s: string): string {
+  if (!s) return "Not given";
+  const name = SOURCES[s.toLowerCase().replace(/[^a-z0-9]/g, "")] ?? s;
+  return `${name}, a free texture library`;
 }
 
 export function sizeText(v: string): string {

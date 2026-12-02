@@ -56,6 +56,9 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:24px 0;color:var
 .locrow input[type=text],.locrow form input{flex:1;padding:10px 14px;border:1px solid var(--line);border-radius:999px;font:inherit;background:var(--paper)}
 .radius{display:flex;align-items:center;gap:10px;font-size:14px;white-space:nowrap}
 .locnote{font-size:14px;color:var(--muted);margin-top:8px}
+.co2card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+.co2card b{display:block;font-size:20px;margin:4px 0}
+.co2card small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
 .vendors{background:#fbfcf9;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 .vendors h3{font-size:16px;margin:2px 0 8px}
 .vendors ul,.simlist{list-style:none;margin:4px 0 8px;padding:0}

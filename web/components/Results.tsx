@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { type Analysis, type Match, type Material } from "@/lib/api";
 import { savedPlace, type Catalog, type Place, type Product } from "@/lib/vendors";
 import PassportModal from "./PassportModal";
-import { LocationBar, NearbyVendors, VendorPassport } from "./Vendors";
+import { CarbonCard, LocationBar, NearbyVendors, VendorPassport } from "./Vendors";
 
 type Near = { place: Place | null; radius: number; onVendor: (p: Product, c: Catalog) => void };
 
@@ -31,6 +31,7 @@ function Group({ g, onOpen, near }: { g: Material; onOpen: (m: Match) => void; n
         ))}
       </div>
       <div style={{ gridColumn: "1 / -1" }}>
+        <CarbonCard labels={[g.type, ...g.matches.map((m) => m.category)]} />
         <NearbyVendors labels={[g.type, ...g.matches.map((m) => m.category)]}
           place={near.place} radius={near.radius} onOpen={near.onVendor} />
       </div>

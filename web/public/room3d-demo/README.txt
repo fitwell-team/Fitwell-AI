@@ -6,5 +6,6 @@ Then link to /room3d-demo/viewer/  or embed it:
 
 Rooms: living_room
 Works: pick a room, hover/click surfaces, Fitwell matches + material passport, change materials,
+       vendors near you (location + radius) with vendor passports and similar products,
        apply to all walls / whole sofa, save image.
 Needs serve.py (not on a static site): touch-up brush Save, uploading new photos or plans.

@@ -11,7 +11,10 @@ export type Product = {
   url: string; location_url: string; checked: string; notes: string;
   carbon_kgco2e: number | null; lead_time_days?: number | null; source: string;
 };
-export type CarbonRef = { material: string; value: number; unit: string; record: string; url: string; stage: string; source: string };
+export type CarbonRef = {
+  material: string; value: number; unit: string; record: string; url: string; stage: string; source: string;
+  indicator?: string; datasets?: number; surface?: string;
+};
 export type Catalog = { note: string; carbon_reference: Record<string, CarbonRef>; products: Product[] };
 export type Place = { lat: number; lon: number; label: string };
 export type Hit = { p: Product; km: number; loc: VendorLocation };
@@ -114,6 +117,9 @@ export function priceText(p: Product): string {
   const vat = p.vat === "included" ? " incl. VAT" : p.vat === "excluded" ? " excl. VAT" : "";
   return `€${p.price.toFixed(2)}${unit ? ` / ${unit}` : ""}${vat}`;
 }
+/** "kg CO2e per m3" -> "kg CO₂e / m³" */
+export const unitText = (u: string) =>
+  (u || "").replace("CO2e", "CO₂e").replace(" per ", " / ").replace(/m2$/, "m²").replace(/m3$/, "m³");
 export const kmText = (d: number) => (Number.isFinite(d) ? (d < 10 ? `${d.toFixed(1)} km` : `${Math.round(d)} km`) : "");
 
 // ---- where the user is ----

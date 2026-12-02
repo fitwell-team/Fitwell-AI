@@ -66,8 +66,8 @@ for r in rooms:
 (DEMO / "README.txt").write_text(
     "Fitwell Room 3D demo (static)\n\n"
     "Put this whole folder in the website's public files, e.g. Next.js: public/room3d-demo/\n"
-    "Then link to /room3d-demo/viewer/  or embed it:\n"
-    '  <iframe src="/room3d-demo/viewer/?room=living_room" style="width:100%;height:80vh;border:0"></iframe>\n\n'
+    "Then link to /room3d-demo/viewer/index.html  or embed it:\n"
+    '  <iframe src="/room3d-demo/viewer/index.html?room=living_room" allow="fullscreen; geolocation" style="width:100%;height:80vh;border:0"></iframe>\n\n'
     "Rooms: " + ", ".join(done) + "\n"
     "Works: pick a room, hover/click surfaces, Fitwell matches + material passport, change materials,\n"
     "       vendors near you (location + radius) with vendor passports and similar products,\n"

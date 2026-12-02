@@ -15,7 +15,7 @@
     paint:'Paint & plaster', metal:'Metal', glass:'Glass & mirror', cork:'Cork', concrete:'Concrete', brick:'Brick', leather:'Leather'};
   const RADII = [5, 10, 25, 50, 100, 250, 500];
   const KEY = 'fitwell.place';
-  let catalog, place, radius = 25, current, host;
+  let catalog, place, radius = 25, current, host, withCarbon = false;
   try { place = JSON.parse(localStorage.getItem(KEY)); } catch { place = null; }
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,6 +25,8 @@
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
     return 12742 * Math.asin(Math.sqrt(h));
   };
+  // "kg CO2e per m3" -> "kg CO₂e / m³"
+  const unitText = u => String(u || '').replace('CO2e', 'CO₂e').replace(' per ', ' / ').replace(/m2$/, 'm²').replace(/m3$/, 'm³');
   const kmText = d => Number.isFinite(d) ? (d < 10 ? d.toFixed(1) : Math.round(d)) + ' km' : '';
   const price = p => {
     if (p.price == null) return p.price_note || 'Price on request';
@@ -67,7 +69,8 @@
 border-radius:10px;padding:8px 10px;margin:5px 0;font-weight:500;text-align:left;min-height:0}.fv .it span:last-child{color:#587269;font-size:.85rem;white-space:nowrap}
 .fv details{margin:6px 0}.fv summary{cursor:pointer;font-weight:600}.fv dl{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:.9rem}
 .fv dt{color:#587269}.fv dd{margin:0;overflow-wrap:anywhere}.fv .pill{display:inline-block;background:#c8ef88;border-radius:99px;padding:2px 9px;font-size:.8rem;margin-right:4px}
-.fv .pill.soft{background:#eef1e9}.fv .label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#587269}@media(max-width:600px){.fv .it{flex-direction:column}.fv dl{grid-template-columns:1fr}}`;
+.fv .pill.soft{background:#eef1e9}.fv .fco2{background:#fff;border:1px solid #dfe5dc;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.fv .fco2 b{display:block;font-size:1.2rem;margin:4px 0}.fv .label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#587269}@media(max-width:600px){.fv .it{flex-direction:column}.fv dl{grid-template-columns:1fr}}`;
   document.head.append(css);
 
   async function load() {
@@ -109,7 +112,7 @@ border-radius:10px;padding:8px 10px;margin:5px 0;font-weight:500;text-align:left
   function passportHtml(p) {
     const ref = catalog.carbon_reference[p.group], here = place && nearest(p, place);
     const co2 = p.carbon_kgco2e != null ? p.carbon_kgco2e + ' kg CO₂e (product figure)'
-      : ref ? `${ref.value} ${esc(ref.unit)}<small>Category reference, not this product: ${esc(ref.source)} “${esc(ref.record)}”, ${esc(ref.stage)}. ${ref.url ? '<a target="_blank" rel="noopener" href="' + esc(ref.url) + '">Source record</a>' : ''}</small>` : 'No figure yet';
+      : ref ? `${ref.value} ${esc(unitText(ref.unit))}<small>Reference for ${esc((NAMES[p.group] || p.group).toLowerCase())}, not this product: ${esc(ref.source)}, ${esc(ref.record)}, ${esc(ref.stage)}. ${ref.url ? '<a target="_blank" rel="noopener" href="' + esc(ref.url) + '">Example source record</a>' : ''}</small>` : 'No figure yet';
     const where = p.locations.map(l => `${esc(l.address)}${here && here.loc.address === l.address ? ' · ' + kmText(here.km) + ' away' : ''}
       <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lon}#map=15/${l.lat}/${l.lon}">map</a><small>Map position approximate (${esc(l.precision)})</small>`).join('<br>');
     return `<button type="button" data-act="back">← Back to vendors</button>
@@ -126,15 +129,26 @@ border-radius:10px;padding:8px 10px;margin:5px 0;font-weight:500;text-align:left
       ${similar(p).length ? '<h3>Similar products</h3><ul>' + similar(p).map(item).join('') + '</ul>' : ''}`;
   }
 
+  // Same CO₂ card as the camera page (docs/index.html), for pages that don't have their own
+  function carbonHtml(group) {
+    const ref = group && catalog.carbon_reference[group];
+    if (!ref) return '';
+    return `<div class="fco2"><div class="label">CO₂ · ${esc(NAMES[group] || group)}</div>
+      <b>${esc(ref.value)} ${esc(unitText(ref.unit))}</b>
+      <small>${esc(ref.indicator || 'GWP')} · ${esc(ref.stage)} · ${esc(ref.datasets)} ÖKOBAUDAT dataset${ref.datasets === 1 ? '' : 's'}${ref.url ? ' · <a target="_blank" rel="noopener" href="' + esc(ref.url) + '">example source record</a>' : ''}</small>
+      <small>A reference for the material type, not a specific product, and production only. ${ref.value < 0 ? 'A negative value can reflect carbon stored in the material. ' : ''}Later lifecycle stages can change the total.</small></div>`;
+  }
+
   function render(productId) {
     if (!host) return;
     const p = productId && catalog.products.find(q => q.id === productId);
-    host.innerHTML = '<div class="fv">' + (p ? passportHtml(p) : '<div class="label">Vendors near you</div>' + bar() + listHtml(groupFor(current))) + '</div>';
+    host.innerHTML = '<div class="fv">' + (p ? passportHtml(p) : (withCarbon ? carbonHtml(groupFor(current)) : '') + '<div class="label">Vendors near you</div>' + bar() + listHtml(groupFor(current))) + '</div>';
     if (p) host.scrollIntoView({block: 'nearest'});
   }
 
-  async function show(materialName, el) {
-    host = el; current = materialName;
+  // opts.carbon: also show the CO₂ card (the camera page has its own, the 3D viewer doesn't)
+  async function show(materialName, el, opts = {}) {
+    host = el; current = materialName; withCarbon = !!opts.carbon;
     host.innerHTML = '<div class="fv"><p class="note">Loading vendors…</p></div>';
     try { await load(); render(); }
     catch { host.innerHTML = '<div class="fv"><p class="note">The vendor catalogue could not be loaded.</p></div>'; return; }

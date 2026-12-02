@@ -7,7 +7,7 @@ export default function RoomPage() {
         Click a surface to see what it is made of, similar materials and their passports, then try a new
         material. Light and shadow from the photo are kept.
       </p>
-      <iframe title="Fitwell Room 3D" src="/room3d-demo/viewer/?room=living_room" allow="fullscreen" />
+      <iframe title="Fitwell Room 3D" src="/room3d-demo/viewer/index.html?room=living_room" allow="fullscreen; geolocation" />
     </section>
   );
 }
