@@ -14,9 +14,19 @@ jobs:
           python-version: "3.11"
       - name: Install dataset tooling
         run: python -m pip install --upgrade datasets pillow
-      - name: Stream MatSynth metadata and upload index
+      - name: Stream MatSynth metadata
+        run: python matsynth/index_matsynth.py --output web/public/matsynth/index.json
+
+      - name: Upload index to Supabase when configured
+        if: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPABASE_STORAGE_BUCKET: fitwell-material-cache
         run: python matsynth/index_matsynth.py --output web/public/matsynth/index.json --upload
+
+      - name: Upload generated index as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: matsynth-index
+          path: web/public/matsynth/index.json
