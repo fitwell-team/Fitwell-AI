@@ -1,7 +1,7 @@
 import { PLANNER_URL } from "@/lib/config";
 
 export default function PlannerPage() {
-  const planner = PLANNER_URL || "https://samihaabedanur.github.io/Fitwell-AI/docs/editor.html";
+  const planner = PLANNER_URL || "https://fitwell-ai-web.onrender.com/editor.html";
   return (
     <section className="studio-frame">
       <div className="label">Fitwell Studio</div>

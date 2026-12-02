@@ -9,7 +9,7 @@ services:
       - key: NEXT_PUBLIC_MODEL_SPACE
         value: HetaKalyani/fitwell-model-server
       - key: NEXT_PUBLIC_PLANNER_URL
-        value: https://samihaabedanur.github.io/Fitwell-AI/docs/editor.html
+        value: https://fitwell-ai-web.onrender.com/editor.html
   - type: web
     name: fitwell-api
     runtime: python
