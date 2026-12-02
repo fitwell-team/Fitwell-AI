@@ -70,6 +70,7 @@ canvas.width = canvas.height = 224;
 const context = canvas.getContext('2d', {willReadFrequently:true});
 const capture = get('capture');
 let stream, loading, session = 0;
+let segLast = null, segLive = false, segSel = null, segLoading, segUnavailable = false;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 let work = Promise.resolve();
 let selectedSurface;
@@ -86,9 +87,17 @@ function recordMaterial(name) {
 }
 
 function showImpact(name) {
-  const [indicator,value,unit,module,count,url] = records.get(name);
+  const rec = records.get(name), opt = options.find(([key]) => key === name);
   get('material').textContent = displayName(name);
-  get('spec').textContent = 'Likely surface: ' + options.find(([key]) => key === name)[1] + '.';
+  get('spec').textContent = opt ? 'Likely surface: ' + opt[1] + '.' : 'Found by the material segmentation model.';
+  if (!rec) {
+    get('value').textContent = 'No reference value yet';
+    get('details').textContent = 'This material is not in the environmental lookup yet.';
+    get('source').hidden = true; get('note').textContent = '';
+    get('impact').hidden = false; return;
+  }
+  get('source').hidden = false;
+  const [indicator,value,unit,module,count,url] = rec;
   get('value').textContent = Number(value).toLocaleString(undefined,{maximumFractionDigits:3}) + ' ' + unit.replace('per qm','/ m²').replace('per m3','/ m³').replace('per kg','/ kg');
   get('details').textContent = indicator + ' · ' + module + ' (production stage) · ' + count + ' datasets in the category lookup';
   get('source').href = url;
@@ -109,6 +118,7 @@ new ResizeObserver(resize).observe(get('stage'));
 
 function end(message) {
   session++;
+  segLast = null; segLive = false; segSel = null;
   selectedSurface = null;
   get('impact').hidden = true;
   stream?.getTracks().forEach(track => track.stop());
@@ -368,7 +378,7 @@ async function openPhoto(file) {
     get('stage').classList.add('photo');
     photo.hidden = false;
     positionPhotoLabels();
-    analyzePhoto(regions);
+    analyzePhotoSeg();
   } catch {
     if (id === session) status.textContent = 'This image could not open. Try a JPG or PNG.';
   }
@@ -377,6 +387,152 @@ photo.onclick = event => {
   const bounds = photo.getBoundingClientRect();
   analyzePhoto([[(event.clientX-bounds.left)/bounds.width, (event.clientY-bounds.top)/bounds.height]], true);
 };
+
+/*SEG-START*/
+const SEG_SKIP = new Set(["Animal skin","Bone/teeth/horn","Chalkboard/blackboard","Clutter","Fire","Foliage","Food","Fur","Hair","Ice","Leather","Paper","Photograph/painting","Sand","Skin/lips","Sky","Snow","Soil/mud","Water","Wax"]);
+function findRegions(cls, conf, S, names, minConf = .15, minShare = .003, limit = 14) {
+  const n = S*S, rid = new Int16Array(n).fill(-1), comps = [], stack = new Int32Array(n);
+  const ok = i => conf[i] >= minConf * 255 && names[cls[i]] && !SEG_SKIP.has(names[cls[i]]);
+  const seen = new Uint8Array(n);
+  for (let s = 0; s < n; s++) {
+    if (seen[s] || !ok(s)) continue;
+    const c = cls[s], id = comps.length, pix = []; let top = 0;
+    stack[top++] = s; seen[s] = 1;
+    while (top) {
+      const i = stack[--top]; pix.push(i); rid[i] = id;
+      const x = i % S, y = (i / S) | 0;
+      for (const j of [x > 0 ? i-1 : -1, x < S-1 ? i+1 : -1, y > 0 ? i-S : -1, y < S-1 ? i+S : -1])
+        if (j >= 0 && !seen[j] && cls[j] === c && ok(j)) { seen[j] = 1; stack[top++] = j; }
+    }
+    comps.push({id, name: names[c], area: pix.length, pix, keep: false});
+  }
+  const kept = comps.filter(c => c.area >= n*minShare).sort((a, b) => b.area - a.area).slice(0, limit);
+  for (const c of kept) {
+    c.keep = true;
+    let x0 = S, x1 = 0, y0 = S, y1 = 0;
+    for (const i of c.pix) { const x = i % S, y = (i / S) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const w = x1-x0+3, h = y1-y0+3, d = new Float32Array(w*h).fill(0);
+    for (const i of c.pix) d[((((i / S) | 0)-y0+1)*w) + (i % S)-x0+1] = 1e4;
+    for (let y = 1; y < h-1; y++) for (let x = 1; x < w-1; x++) { const k = y*w+x; if (d[k]) d[k] = Math.min(d[k], d[k-1]+1, d[k-w]+1, d[k-w-1]+1.4, d[k-w+1]+1.4); }
+    let best = -1;
+    for (let y = h-2; y > 0; y--) for (let x = w-2; x > 0; x--) { const k = y*w+x; if (d[k]) { d[k] = Math.min(d[k], d[k+1]+1, d[k+w]+1, d[k+w+1]+1.4, d[k+w-1]+1.4); if (best < 0 || d[k] > d[best]) best = k; } }
+    c.cx = x0 - 1 + (best % w); c.cy = y0 - 1 + ((best / w) | 0);
+  }
+  return {rid, regions: kept, comps};
+}
+/*SEG-END*/
+
+function loadSeg() {
+  if (segUnavailable) return Promise.reject(new Error('Segmentation model unavailable'));
+  segLoading ??= new Promise((resolve, reject) => {
+    const worker = new Worker('./segmenter.js', {type:'module'});
+    let pending;
+    const timer = setTimeout(() => fail(new Error('Segmentation startup timed out')), 180000);
+    function fail(error) { clearTimeout(timer); worker.terminate(); pending?.reject(error); reject(error); segLoading = null; segUnavailable = true; }
+    worker.onerror = () => fail(new Error('Segmentation worker stopped'));
+    worker.onmessage = ({data}) => {
+      if (data.error) fail(new Error(data.error));
+      else if (data.ready) {
+        clearTimeout(timer);
+        resolve({S: data.size, names: data.names, run: pixels => new Promise((res, rej) => { pending = {resolve: res, reject: rej}; worker.postMessage({pixels}, [pixels.buffer]); })});
+      } else { pending?.resolve(data); pending = null; }
+    };
+    worker.postMessage({init: {model: './web_models/dms_segmenter.onnx', names: './web_models/dms_classes.json'}});
+  });
+  return segLoading;
+}
+
+const segCv = document.createElement('canvas');
+segCv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';
+const colorOf = name => { let h = 0; for (const ch of name) h = (h*31 + ch.charCodeAt(0)) % 360;
+  const f = n => { const k = (n + h/30) % 12, a = .7 * Math.min(.55, 1-.55); return Math.round(255 * (.55 - a * Math.max(-1, Math.min(k-3, 9-k, 1)))); };
+  return [f(0), f(8), f(4)]; };
+
+function renderSeg(res, S, names, g) {
+  const found = findRegions(res.cls, res.conf, S, names);
+  const W = overlay.clientWidth, H = overlay.clientHeight;
+  if (!W || !H) return;
+  if (!segCv.isConnected) overlay.prepend(segCv);
+  segCv.width = W; segCv.height = H;
+  const off = document.createElement('canvas'); off.width = off.height = S;
+  const img = new ImageData(S, S), px = new Uint32Array(img.data.buffer), rid = found.rid;
+  for (const r of found.regions) {
+    const [cr, cg, cb] = colorOf(r.name), a = r.name === segSel ? 150 : 85;
+    const fill = (a << 24) | (cb << 16) | (cg << 8) | cr;
+    for (const i of r.pix) {
+      const x = i % S, edge = (x === 0 || rid[i-1] !== r.id) || (x === S-1 || rid[i+1] !== r.id) || i < S || i >= S*(S-1) || rid[i-S] !== r.id || rid[i+S] !== r.id;
+      px[i] = edge ? 0xFFFFFFFF : fill;
+    }
+  }
+  off.getContext('2d').putImageData(img, 0, 0);
+  const ctx = segCv.getContext('2d'); ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(off, g.left/g.fw*S, g.top/g.fh*S, g.vw/g.fw*S, g.vh/g.fh*S, 0, 0, W, H);
+  overlay.querySelectorAll('.rtag').forEach(t => t.remove());
+  for (const r of found.regions) {
+    recordMaterial(r.name);
+    const x = ((r.cx+.5)/S*g.fw - g.left)/g.vw, y = ((r.cy+.5)/S*g.fh - g.top)/g.vh;
+    if (x < .04 || x > .96 || y < .04 || y > .96) continue;
+    const b = document.createElement('button');
+    b.className = 'tag rtag'; b.style.left = x*100 + '%'; b.style.top = y*100 + '%';
+    b.textContent = displayName(r.name);
+    b.onclick = () => { segSel = r.name; showImpact(r.name); };
+    overlay.append(b);
+  }
+  segLast = {S, g, rid, regions: found.regions, comps: found.comps};
+  return found.regions.length;
+}
+
+function segAt(event, el) {
+  if (!segLast) return null;
+  const b = el.getBoundingClientRect(), {S, g} = segLast;
+  const u = (g.left + (event.clientX-b.left)/b.width*g.vw)/g.fw, v = (g.top + (event.clientY-b.top)/b.height*g.vh)/g.fh;
+  const r = segLast.comps[segLast.rid[Math.min(S-1, Math.max(0, v*S | 0))*S + Math.min(S-1, Math.max(0, u*S | 0))]];
+  return r?.keep ? r : null;
+}
+function segTap(event, el) {
+  const r = segAt(event, el);
+  if (r) { segSel = r.name; recordMaterial(r.name); showImpact(r.name); return true; }
+  if (segLive) { status.textContent = 'Tap a highlighted item for its specs.'; return true; }
+  return false;
+}
+const videoTap = video.onclick, photoTap = photo.onclick;
+video.onclick = event => { if (!segTap(event, video)) videoTap(event); };
+photo.onclick = event => { if (!segTap(event, photo)) photoTap(event); };
+
+async function scanSeg(id, seg) {
+  const small = document.createElement('canvas'); small.width = small.height = seg.S;
+  const sctx = small.getContext('2d', {willReadFrequently: true});
+  while (id === session) {
+    if (video.readyState < 2) { await wait(200); continue; }
+    resize();
+    const fw = video.videoWidth, fh = video.videoHeight, scale = Math.max(video.clientWidth/fw, video.clientHeight/fh);
+    if (!Number.isFinite(scale) || scale <= 0) { await wait(200); continue; }
+    const vw = video.clientWidth/scale, vh = video.clientHeight/scale;
+    sctx.drawImage(video, 0, 0, seg.S, seg.S);
+    const res = await seg.run(sctx.getImageData(0, 0, seg.S, seg.S).data);
+    if (id !== session) return;
+    const n = renderSeg(res, seg.S, seg.names, {fw, fh, left: (fw-vw)/2, top: (fh-vh)/2, vw, vh});
+    if (!get('impact').hidden) { /* keep the open card */ }
+    else status.textContent = n ? 'Live segmentation · Tap a highlighted item for specs.' : 'No clear materials yet. Move slowly in good light.';
+    await wait(200);
+  }
+}
+
+async function analyzePhotoSeg() {
+  const id = session; status.textContent = 'Segmenting photo…';
+  try {
+    const seg = await loadSeg();
+    if (id !== session) return;
+    const small = document.createElement('canvas'); small.width = small.height = seg.S;
+    const sctx = small.getContext('2d', {willReadFrequently: true});
+    sctx.drawImage(photo, 0, 0, seg.S, seg.S);
+    const res = await seg.run(sctx.getImageData(0, 0, seg.S, seg.S).data);
+    if (id !== session) return;
+    positionPhotoLabels();
+    const n = renderSeg(res, seg.S, seg.names, {fw: 1, fh: 1, left: 0, top: 0, vw: 1, vh: 1});
+    status.textContent = n ? 'Tap a highlighted item for its specs.' : 'No clear materials found. Tap a surface to check it.';
+  } catch { if (id === session) analyzePhoto(regions); }
+}
 
 start.onclick = () => openCamera();
 async function openCamera(retrying = false) {
@@ -429,6 +585,14 @@ async function openCamera(retrying = false) {
     return;
   }
   try {
+    status.textContent = 'Loading the material segmentation model. The first download may take a moment…';
+    const seg = await loadSeg().catch(() => null);
+    if (id !== session) return;
+    if (seg) {
+      segLive = true; status.textContent = 'Scanning for materials…';
+      work = work.catch(() => {}).then(() => scanSeg(id, seg));
+      await work; return;
+    }
     status.textContent = 'Loading the recognition model. The first download may take a moment…';
     const classify = await loadRecognizer();
     if (id !== session) return;

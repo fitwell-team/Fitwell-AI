@@ -1,6 +1,6 @@
 """Build data/materials.xlsx from your vendor catalogue + the OEKOBAUDAT download.
 
-Run from the fitwell-v2 folder:    python build_catalog.py          (add --shrink to resize swatch images)
+Run from the fitwell-v2 folder:    python build_catalog.py          (add --shrink to resize swatch images, --no-oeko to skip the OEKOBAUDAT name match)
 Inputs:
   data/vendor_catalogue.xlsx (or .csv)   your vendor catalogue as a spreadsheet; one sheet per vendor is fine
   OEKOBAUDAT CSV (optional)              anywhere inside ../datasets/oekobaudat, or in data/
@@ -157,7 +157,9 @@ def shrink(df):
     return df
 
 if __name__ == "__main__":
-    df = attach_swatches(fill_coords(add_gwp(load_vendor())))
+    df = load_vendor()
+    if "--no-oeko" not in sys.argv: df = add_gwp(df)
+    df = attach_swatches(fill_coords(df))
     if "--shrink" in sys.argv: df = shrink(df)
     out = DATA / "materials.xlsx"
     if out.exists(): shutil.copy(out, DATA / "materials_backup.xlsx")
