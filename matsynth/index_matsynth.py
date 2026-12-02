@@ -1,0 +1,53 @@
+"""Create a lightweight metadata index from the public MatSynth dataset.
+
+Only metadata columns are requested. The PBR image columns remain on the
+Hugging Face Hub and are fetched later for the material selected in the UI.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from datasets import load_dataset
+
+
+DATASET = "gvecchio/MatSynth"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--split", default="train")
+    args = parser.parse_args()
+
+    # Streaming prevents the full dataset from being copied to local disk.
+    stream = load_dataset(DATASET, split=args.split, streaming=True)
+    rows = []
+    for index, item in enumerate(stream):
+        metadata = item.get("metadata") or {}
+        rows.append(
+            {
+                "id": index,
+                "name": item.get("name") or metadata.get("name") or f"matsynth-{index}",
+                "category": item.get("category") or metadata.get("category") or "misc",
+                "tags": metadata.get("tags", []),
+                "license": metadata.get("license", ""),
+                "source": metadata.get("source", ""),
+                "link": metadata.get("link", ""),
+                "author": metadata.get("authors", ""),
+                "physical_size": metadata.get("physical_size"),
+                "maps": [
+                    "basecolor", "diffuse", "normal", "height", "roughness",
+                    "metallic", "specular", "opacity",
+                ],
+            }
+        )
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps({"dataset": DATASET, "split": args.split, "materials": rows}, indent=2), encoding="utf-8")
+    print(f"wrote {len(rows)} materials to {args.output}")
+
+
+if __name__ == "__main__":
+    main()

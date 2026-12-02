@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fitwell · PBR Material Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#172017;color:#eef3eb;font:14px system-ui,sans-serif;display:grid;grid-template-columns:280px 1fr;height:100vh}aside{padding:18px;background:#202d20;overflow:auto}main{position:relative;min-width:0}canvas{width:100%;height:100%;display:block}h1{font-size:20px;margin:0 0 4px}p{color:#aab8a7;font-size:12px;line-height:1.45}.label{display:block;color:#aab8a7;font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin:18px 0 6px}select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #40513e;background:#293829;color:#fff}input[type=range]{padding:0;accent-color:#91bf69}.row{display:flex;gap:8px;align-items:center;margin:10px 0;color:#aab8a7;font-size:12px}.row input{flex:1}.badge{position:absolute;left:18px;top:18px;padding:8px 12px;border-radius:9px;background:#fff;color:#20301f}.hint{position:absolute;left:18px;bottom:18px;background:#20301fcc;padding:8px 12px;border-radius:8px;color:#cbd8c8;font-size:12px}.map{margin-top:7px}.map input{font-size:11px}.small{font-size:11px;color:#8fa18d;margin-top:12px}.small a{color:#b4db8b}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<aside><h1>Material Lab</h1><p>Interactive PBR preview. Drag to rotate; scroll to zoom.</p>
+<span class="label">Local catalog</span><select id="material"></select>
+<span class="label">Lighting</span><div class="row">Intensity <input id="intensity" type="range" min="0" max="5" step=".05" value="2"><b id="iv">2</b></div>
+<div class="row">Rotation <input id="rotation" type="range" min="0" max="6.28" step=".01" value=".7"></div>
+<div class="row">Roughness <input id="roughness" type="range" min="0" max="1" step=".01" value=".55"><b id="rv">.55</b></div>
+<div class="row">Metalness <input id="metalness" type="range" min="0" max="1" step=".01" value="0"><b id="mv">0</b></div>
+<span class="label">External PBR maps</span>
+<div class="map"><input id="base" placeholder="basecolor URL"></div><div class="map"><input id="normal" placeholder="normal URL"></div><div class="map"><input id="rough" placeholder="roughness URL"></div><div class="map"><input id="height" placeholder="height URL"></div>
+<p class="small">Full source: <a href="https://huggingface.co/datasets/gvecchio/MatSynth" target="_blank">gvecchio/MatSynth</a>. Maps are loaded on demand; do not copy the full dataset into GitHub.</p></aside>
+<main><canvas id="view"></canvas><div class="badge" id="name">Loading materials…</div><div class="hint">Drag to orbit · scroll to zoom</div></main>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=id=>document.getElementById(id), canvas=$('view');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdee6d9);const cam=new THREE.PerspectiveCamera(38,1,.1,100);cam.position.set(3.2,2.4,4.2);const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.target.set(0,0,0);
+const hemi=new THREE.HemisphereLight(0xffffff,0x40513e,1.3);scene.add(hemi);const sun=new THREE.DirectionalLight(0xfff0d2,2);sun.position.set(-3,4,4);scene.add(sun);
+const tile=new THREE.Mesh(new THREE.BoxGeometry(2.8,.14,2.8,64,4,64),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.55}));scene.add(tile);tile.rotation.x=-.18;
+const tex=new THREE.TextureLoader();let catalog=[];
+function resize(){const r=canvas.parentElement.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+function render(){ctl.update();renderer.render(scene,cam);requestAnimationFrame(render)}render();
+function map(input,kind){const url=$(input).value.trim();if(!url){tile.material[kind]=null;tile.material.needsUpdate=true;return}tex.load(url,t=>{if(kind==='map')t.colorSpace=THREE.SRGBColorSpace;tile.material[kind]=t;tile.material.needsUpdate=true})}
+function apply(m){$('name').textContent=m.name;tile.material.color.set(0xffffff);tile.material.map=null;tile.material.normalMap=null;tile.material.roughnessMap=null;tile.material.bumpMap=null;tile.material.needsUpdate=true;$('base').value=m.base||'';$('normal').value=m.normal||'';$('rough').value=m.rough||'';$('height').value=m.height||'';if(m.base)map('base','map');if(m.normal)map('normal','normalMap');if(m.rough)map('rough','roughnessMap');if(m.height)map('height','bumpMap')}
+function addOptions(){const s=$('material');s.innerHTML='';catalog.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=m.name;s.appendChild(o)});s.onchange=()=>apply(catalog[s.value]);if(catalog[0])apply(catalog[0])}
+fetch('../room3d/materials/materials.json').then(r=>r.json()).then(rows=>{catalog=rows.map(x=>({name:x.name,base:'../room3d/materials/'+x.file}));addOptions()}).catch(()=>{catalog=[{name:'MatSynth PBR map URL',base:''}];addOptions()});
+$('intensity').oninput=e=>{sun.intensity=+e.target.value;hemi.intensity=+.6+ +e.target.value*.35;$('iv').textContent=e.target.value};$('roughness').oninput=e=>{tile.material.roughness=+e.target.value;$('rv').textContent=e.target.value};$('metalness').oninput=e=>{tile.material.metalness=+e.target.value;$('mv').textContent=e.target.value};$('rotation').oninput=e=>{sun.position.set(Math.cos(+e.target.value)*4,4,Math.sin(+e.target.value)*4)};['base','normal','rough','height'].forEach(id=>$(id).onchange=()=>map(id,{base:'map',normal:'normalMap',rough:'roughnessMap',height:'bumpMap'}[id]));
+</script></body></html>

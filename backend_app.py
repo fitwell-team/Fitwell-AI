@@ -61,6 +61,19 @@ def projects():
     ]})
 
 
+@app.get("/api/matsynth/source")
+def matsynth_source():
+    """Describe the external MatSynth PBR source used by the 3D viewer."""
+    return jsonify({
+        "dataset": "gvecchio/MatSynth",
+        "url": "https://huggingface.co/datasets/gvecchio/MatSynth",
+        "maps": ["basecolor", "diffuse", "normal", "height", "roughness", "metallic", "specular", "opacity"],
+        "mode": "external-on-demand",
+        "index": "/matsynth/index.json",
+        "note": "PBR maps remain on Hugging Face and are loaded only for the selected material.",
+    })
+
+
 def authorized() -> bool:
     expected = os.environ.get("FITWELL_API_TOKEN", "")
     supplied = request.headers.get("X-Fitwell-Token", "")
