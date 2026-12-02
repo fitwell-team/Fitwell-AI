@@ -57,6 +57,31 @@ export async function wake(): Promise<boolean> {
   try { await client(); return true; } catch { clientPromise = null; return false; }
 }
 
+/** "HetaKalyani/fitwell-model-server" -> "https://hetakalyani-fitwell-model-server.hf.space" */
+const SPACE_URL = `https://${MODEL_SPACE.toLowerCase().replace(/[/_.]/g, "-")}.hf.space/`;
+
+/** Open the Space's own address, as a visitor would: Hugging Face restarts a sleeping Space on a visit.
+ *  The answer can't be read from here (other site) and isn't needed. */
+function nudge() {
+  try {
+    fetch(SPACE_URL, { mode: "no-cors", cache: "no-store" }).catch(() => { /* asleep or starting: fine */ });
+  } catch { /* very old browser: connecting below still wakes it on most Spaces */ }
+}
+
+/** Wake the Space and wait until it answers, up to `maxMs`. onTick(seconds) drives a timer on the page.
+ *  Free ZeroGPU Spaces sleep after a while unused; waking takes about 1-3 minutes. */
+export async function waitUntilAwake(onTick?: (s: number) => void, maxMs = 240_000): Promise<boolean> {
+  const start = Date.now();
+  let lastNudge = 0;
+  while (Date.now() - start < maxMs) {
+    if (Date.now() - lastNudge > 30_000) { nudge(); lastNudge = Date.now(); }
+    if (await wake()) return true;
+    onTick?.(Math.round((Date.now() - start) / 1000));
+    await new Promise((r) => setTimeout(r, 8_000));
+  }
+  return false;
+}
+
 /** "['wood', 'oak']" (as stored in the MatSynth metadata) -> ["wood", "oak"] */
 export function parseTags(t: string): string[] {
   if (!t) return [];
