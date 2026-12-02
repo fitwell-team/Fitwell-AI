@@ -10,6 +10,7 @@ Writes room3d/demo_site/ (and demo_site.zip):
     materials/                 -> texture library (with thumbnails)
     outputs/rooms.json         -> list of rooms in the demo
     outputs/<room>/            -> room.glb, surfaces.json, photo.jpg, ids.png
+    data/vendor_catalog.json   -> regional vendors (from data/build_vendor_catalog.py)
 Host the folder as static files (website public/ folder, GitHub Pages, Vercel…).
 The touch-up brush cannot save on a static site (it needs serve.py); everything else works.
 """
@@ -35,6 +36,12 @@ if DEMO.exists():
 (DEMO / "outputs").mkdir(parents=True)
 shutil.copytree(HERE / "viewer", DEMO / "viewer")
 shutil.copytree(HERE / "materials", DEMO / "materials")
+catalog = HERE.parent / "data" / "vendor_catalog.json"   # "Vendors near you" in the viewer
+if catalog.exists():
+    (DEMO / "data").mkdir()
+    shutil.copy2(catalog, DEMO / "data" / catalog.name)
+else:
+    print("   no data/vendor_catalog.json: run python data/build_vendor_catalog.py for the vendor panel")
 
 done = []
 for r in rooms:
@@ -63,6 +70,7 @@ for r in rooms:
     '  <iframe src="/room3d-demo/viewer/?room=living_room" style="width:100%;height:80vh;border:0"></iframe>\n\n'
     "Rooms: " + ", ".join(done) + "\n"
     "Works: pick a room, hover/click surfaces, Fitwell matches + material passport, change materials,\n"
+    "       vendors near you (location + radius) with vendor passports and similar products,\n"
     "       apply to all walls / whole sofa, save image.\n"
     "Needs serve.py (not on a static site): touch-up brush Save, uploading new photos or plans.\n")
 shutil.make_archive(str(DEMO), "zip", DEMO)

@@ -1,6 +1,7 @@
 // Fitwell · "Vendors near you" for the static site (same catalogue and rules as web/lib/vendors.ts).
 // Data: ./data/vendor_catalog.json, built by data/build_vendor_catalog.py.
 // Use: FitwellVendors.show("Wood", element) renders location + radius + nearby vendors into element.
+// The same file is copied to room3d/viewer/vendors.js for the 3D viewer: edit docs/vendors.js, then copy.
 (() => {
   const GROUP_WORDS = [
     ['wallpaper', /wallpaper|wallcovering|papel pintado/i], ['ceramic', /ceramic|tile|porcel|gres|terracotta|azulejo/i],
@@ -70,7 +71,12 @@ border-radius:10px;padding:8px 10px;margin:5px 0;font-weight:500;text-align:left
   document.head.append(css);
 
   async function load() {
-    if (!catalog) catalog = await fetch('./data/vendor_catalog.json').then(r => { if (!r.ok) throw Error(); return r.json(); });
+    // pages elsewhere (the 3D viewer) set window.FITWELL_CATALOG_URLS; first one that loads wins
+    for (const u of window.FITWELL_CATALOG_URLS || ['./data/vendor_catalog.json']) {
+      if (catalog) break;
+      try { const r = await fetch(u); if (r.ok) catalog = await r.json(); } catch {}
+    }
+    if (!catalog) throw Error('catalogue not found');
     return catalog;
   }
   function setPlace(p) { place = p; try { localStorage.setItem(KEY, JSON.stringify(p)); } catch {} render(); }
