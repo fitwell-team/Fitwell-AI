@@ -30,7 +30,11 @@ async function shrink(file: File, max = 1600): Promise<Blob> {
 
 let clientPromise: Promise<Client> | null = null;
 function client() {
-  if (!clientPromise) clientPromise = Client.connect(MODEL_SPACE);
+  if (!clientPromise) {
+    clientPromise = Client.connect(MODEL_SPACE);
+    // a failed connection (Space asleep or starting) must not be reused: the next try connects again
+    clientPromise.catch(() => { clientPromise = null; });
+  }
   return clientPromise;
 }
 
