@@ -28,10 +28,17 @@ async function shrink(file: File, max = 1600): Promise<Blob> {
   return await new Promise<Blob>((ok) => c.toBlob((b) => ok(b!), "image/jpeg", 0.9));
 }
 
+/** On localhost go through this server's /hf-space proxy (next.config.mjs): Gradio 5 blocks
+ *  localhost pages from calling an online Space directly. Online, call the Space itself. */
+function spaceAddress(): string {
+  const local = typeof window !== "undefined" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+  return local ? `${window.location.origin}/hf-space` : MODEL_SPACE;
+}
+
 let clientPromise: Promise<Client> | null = null;
 function client() {
   if (!clientPromise) {
-    clientPromise = Client.connect(MODEL_SPACE);
+    clientPromise = Client.connect(spaceAddress());
     // a failed connection (Space asleep or starting) must not be reused: the next try connects again
     clientPromise.catch(() => { clientPromise = null; });
   }
