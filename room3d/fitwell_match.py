@@ -130,6 +130,8 @@ DMS_DECIDES = ("Paint/plaster/enamel", "Glass", "Mirror")
 SURE = 0.9                                             # Fitwell decides when this many neighbours agree
 SOFT = ("cushion", "curtain", "sofa", "armchair", "rug", "throw", "ottoman", "bed", "blanket")
 SOFT_TYPES = ("Fabric", "Leather")                     # a cushion is never metal, whatever the texture says
+HARD = ("table", "shelf", "cabinet", "tv unit", "countertop", "sideboard", "bookshelf", "desk")
+SOFT_DMS = ("Fabric/cloth", "Carpet/rug", "Leather")   # …and a coffee table is never fabric
 
 
 def type_chooser(surface, known):
@@ -143,6 +145,8 @@ def type_chooser(surface, known):
             return dms_type, "DMS46 (plain building surface)"
         if agree >= SURE and not (any(w in base for w in SOFT) and fw_type not in SOFT_TYPES):
             return fw_type, "Fitwell model"
+        if any(w in base for w in HARD) and dms in SOFT_DMS:
+            return fw_type, "Fitwell model (DMS46 said fabric on hard furniture)"
         if dms_type:
             return dms_type, "DMS46 (Fitwell unsure)"
         return fw_type, "Fitwell model"
@@ -192,7 +196,8 @@ def match_room(out_dir, use_server=False, redo=True, space=SPACE):
                             "matches": g["matches"]}
             done += 1
             best = g["matches"][0]["passport"]["name"] if g["matches"] else "(no library samples)"
-            print(f"   {s['name']:20s} -> {g['type']:10s} [{g.get('type_source', '')}] ({len(files)} cut-outs)  best: {best}")
+            said = f"Fitwell said {g['fitwell_type']} {g['type_agreement']:.0%}" if "fitwell_type" in g else ""
+            print(f"   {s['name']:16s} -> {g['type']:9s} [{g.get('type_source', '')}] {said} · best: {best}")
         except Exception as e:
             print(f"   {s['name']:20s} skipped ({type(e).__name__}: {str(e)[:120]})")
     info["fitwell_model"] = "server " + space if use_server else "local bundle"
