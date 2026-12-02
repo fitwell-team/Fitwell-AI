@@ -15,7 +15,14 @@ export type CarbonRef = {
   material: string; value: number; unit: string; record: string; url: string; stage: string; source: string;
   indicator?: string; datasets?: number; surface?: string;
 };
-export type Catalog = { note: string; carbon_reference: Record<string, CarbonRef>; products: Product[] };
+export type Shop = {
+  id: string; name: string; kind: string; groups: string[]; lat: number; lon: number;
+  address: string; website: string; phone: string; opening_hours: string;
+};
+export type Catalog = {
+  note: string; carbon_reference: Record<string, CarbonRef>; products: Product[];
+  shops?: Shop[]; shops_licence?: string;
+};
 export type Place = { lat: number; lon: number; label: string };
 export type Hit = { p: Product; km: number; loc: VendorLocation };
 export type Cluster = { key: string; vendor: string; collection: string; hits: Hit[]; km: number; minPrice: number | null };
@@ -100,6 +107,12 @@ export function clusters(hits: Hit[]): Cluster[] {
     if (h.p.price != null && (c.minPrice == null || h.p.price < c.minPrice)) c.minPrice = h.p.price;
   }
   return [...m.values()].sort((a, b) => a.km - b.km || (a.minPrice ?? 1e9) - (b.minPrice ?? 1e9));
+}
+
+/** Shops without product lists (OpenStreetMap) that may sell this group, within the radius, nearest first. */
+export function shopsNear(cat: Catalog, group: string, at: Place, radius: number): { sh: Shop; km: number }[] {
+  return (cat.shops ?? []).filter((sh) => sh.groups.includes(group))
+    .map((sh) => ({ sh, km: km(at, sh) })).filter((x) => x.km <= radius).sort((a, b) => a.km - b.km);
 }
 
 /** Similar products for a passport: same collection first, then same material, nearest first. */

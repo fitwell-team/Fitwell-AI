@@ -43,6 +43,11 @@ ADDRESSES = {
     "Calders, 215, 08203 Sabadell, Barcelona": (41.5560, 2.1105),
     "Calle de Prat de la Riba 3, 08170 Montornés del Vallés, Barcelona": (41.5420, 2.2670),
     "Carrer d’Aragó 270, 08007 Barcelona": (41.3926, 2.1641),
+    "Carrer de les Ciències, 140, 08908 L'Hospitalet de Llobregat": (41.3563, 2.1287),
+    "Avinguda del Conflent, s/n, 08915 Badalona": (41.4577, 2.2238),
+    "Carrer de la Serra de Galliners, 24, 08205 Sabadell": (41.5297, 2.1268),
+    "Passeig de Potosí, 2 (CC La Maquinista), 08030 Barcelona": (41.4404, 2.1983),
+    "Carrer de Fontanella, 12, 08010 Barcelona": (41.3874, 2.1718),
 }
 
 # One shared set of material groups. The websites map what the model recognised to these groups.
@@ -61,7 +66,8 @@ GROUP_WORDS = [
     ("leather", r"leather|piel"),
 ]
 CATEGORY_GROUP = {"carpet": "fabric", "mirror": "glass", "paint": "paint", "wallpaper": "wallpaper",
-                  "ceramic": "ceramic", "wood": "wood", "metal": "metal", "cork": "cork", "fabric": "fabric"}
+                  "ceramic": "ceramic", "wood": "wood", "metal": "metal", "cork": "cork", "fabric": "fabric",
+                  "stone": "stone", "brick": "brick", "concrete": "concrete"}
 
 
 def groups_for(category, text):
@@ -194,15 +200,33 @@ def carbon_refs():
     return refs
 
 
+def osm_shops(products):
+    """Shops from data/osm_shops_*.json (data/fetch_osm_shops.py). Shops that are already product vendors
+    (same name within ~300 m) are left out, so a store is never listed twice."""
+    shops = []
+    regroup = {"Hardware store": ["metal"]}  # older downloads also listed small hardware stores under paint
+    for f in sorted(Path(__file__).resolve().parent.glob("osm_shops_*.json")):
+        for sh in json.loads(f.read_text(encoding="utf-8")).get("shops", []):
+            sh["groups"] = regroup.get(sh["kind"], sh["groups"])
+            dup = any(p["vendor"].lower().split()[0] in sh["name"].lower()
+                      and abs(l["lat"] - sh["lat"]) < 0.003 and abs(l["lon"] - sh["lon"]) < 0.004
+                      for p in products for l in p["locations"])
+            if not dup:
+                shops.append(sh)
+    return shops
+
+
 def main():
     products = from_csv()
     if XLSX.exists():
         products += from_xlsx()
     else:
         print(f"Skipping {XLSX} (not found)")
+    shops = osm_shops(products)
     data = {"version": 1, "built_from": [str(CSV.relative_to(ROOT)), str(XLSX.relative_to(ROOT))],
             "note": "Coordinates are approximate. Stock and prices are published references, not confirmed.",
-            "carbon_reference": carbon_refs(), "products": products}
+            "carbon_reference": carbon_refs(), "products": products,
+            "shops": shops, "shops_licence": "Shop locations © OpenStreetMap contributors (ODbL)" if shops else ""}
     OUT[0].parent.mkdir(parents=True, exist_ok=True)
     OUT[0].write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     for o in OUT[1:]:
@@ -217,6 +241,11 @@ def main():
         groups[p["group"]] = groups.get(p["group"], 0) + 1
     no_loc = sum(1 for p in products if not p["locations"])
     print(f"{len(products)} products · {len({p['vendor'] for p in products})} vendors · groups: {groups}")
+    per = {}
+    for sh in shops:
+        for g in sh["groups"]:
+            per[g] = per.get(g, 0) + 1
+    print(f"{len(shops)} other shops from OpenStreetMap (data/osm_shops_*.json) · per material: {per}")
     print(f"{no_loc} products without coordinates · CO2 references: {sorted(data['carbon_reference'])}")
     print(f"{OUT[0].stat().st_size / 1e3:.0f} kB written to:\n  " + "\n  ".join(str(o.relative_to(ROOT)) for o in OUT))
 

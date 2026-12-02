@@ -68,6 +68,8 @@ footer{border-top:1px solid var(--line);margin-top:60px;padding:24px 0;color:var
 .prow{padding:6px 10px;font-size:14px;border-radius:8px}
 .prow small,.vcard small{display:block;color:var(--muted);font-size:12px}
 .muted{color:var(--muted);font-size:13px;white-space:nowrap}
+li.shop{padding:6px 2px;border-bottom:1px solid var(--line);font-size:14px}
+li.shop small{display:block;color:var(--muted);font-size:12px}
 details.lookalike summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top:6px}
 .modal .card.vcard{grid-template-columns:1fr;max-width:640px}
 @media (max-width:760px){.group{grid-template-columns:1fr}.matches{grid-template-columns:repeat(2,1fr)}.modal .card{grid-template-columns:1fr}.muted{white-space:normal}.prow,.clhead{flex-direction:column;gap:2px}.hero h1{font-size:32px}}

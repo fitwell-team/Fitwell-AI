@@ -51,6 +51,12 @@
     }
     return [...m.values()].sort((a, b) => a.km - b.km || (a.min ?? 1e9) - (b.min ?? 1e9));
   };
+  // shops without product lists (OpenStreetMap), within the radius, nearest first
+  const shopsNear = group => (catalog.shops || []).filter(sh => sh.groups.includes(group))
+    .map(sh => ({sh, km: km(place, sh)})).filter(x => x.km <= radius).sort((a, b) => a.km - b.km);
+  const shopItem = ({sh, km: d}) => `<li class="shop"><b>${esc(sh.name)}</b> <span>${esc(sh.kind)} · ${kmText(d)}</span>
+    <small>${esc(sh.address || 'Address not given')}${sh.opening_hours ? ' · ' + esc(sh.opening_hours) : ''}
+    · <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${sh.lat}&mlon=${sh.lon}#map=17/${sh.lat}/${sh.lon}">map</a>${sh.website ? ' · <a target="_blank" rel="noopener" href="' + esc(sh.website) + '">website</a>' : ''}</small></li>`;
   const similar = p => catalog.products
     .filter(q => q.id !== p.id && (q.group === p.group || q.looks_like.includes(p.group)))
     .map(q => (place && nearest(q, place)) || {p: q, km: NaN})
@@ -69,7 +75,7 @@
 border-radius:10px;padding:8px 10px;margin:5px 0;font-weight:500;text-align:left;min-height:0}.fv .it span:last-child{color:#587269;font-size:.85rem;white-space:nowrap}
 .fv details{margin:6px 0}.fv summary{cursor:pointer;font-weight:600}.fv dl{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:.9rem}
 .fv dt{color:#587269}.fv dd{margin:0;overflow-wrap:anywhere}.fv .pill{display:inline-block;background:#c8ef88;border-radius:99px;padding:2px 9px;font-size:.8rem;margin-right:4px}
-.fv .pill.soft{background:#eef1e9}.fv .fco2{background:#fff;border:1px solid #dfe5dc;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.fv .pill.soft{background:#eef1e9}.fv li.shop{padding:6px 2px;border-bottom:1px solid #eef1e9}.fv li.shop span{color:#587269;font-size:.85rem}.fv .fco2{background:#fff;border:1px solid #dfe5dc;border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .fv .fco2 b{display:block;font-size:1.2rem;margin:4px 0}.fv .label{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#587269}@media(max-width:600px){.fv .it{flex-direction:column}.fv dl{grid-template-columns:1fr}}`;
   document.head.append(css);
 
@@ -100,12 +106,15 @@ border-radius:10px;padding:8px 10px;margin:5px 0;font-weight:500;text-align:left
     const look = search(group, place, true).filter(h => h.km <= radius);
     const cl = clusters(inside);
     let s = `<h3>${esc(NAMES[group])} · ${inside.length} product${inside.length === 1 ? '' : 's'} within ${radius} km</h3>`;
-    if (!cl.length) s += `<p class="note">Nothing within ${radius} km.${all.length ? ' Nearest: <b>' + esc(all[0].p.vendor) + '</b>, ' + kmText(all[0].km) + ' away. Widen the radius to see it.' : ' The catalogue has no vendors for this material yet.'}</p>`;
+    if (!cl.length) s += `<p class="note">No product lists within ${radius} km.${all.length ? ' Nearest: <b>' + esc(all[0].p.vendor) + '</b>, ' + kmText(all[0].km) + ' away. Widen the radius to see it.' : ' The catalogue has no products for this material yet.'}</p>`;
     s += cl.slice(0, 12).map(c => `<details${cl.length === 1 ? ' open' : ''}><summary>${esc(c.vendor)}${c.collection ? ' · ' + esc(c.collection) : ''}
       <small>${c.hits.length} product${c.hits.length === 1 ? '' : 's'}${c.min != null ? ' · from €' + c.min.toFixed(2) : ''} · ${kmText(c.km)}</small></summary>
       <ul>${c.hits.slice(0, 30).map(item).join('')}</ul></details>`).join('');
     if (cl.length > 12) s += `<p class="note">and ${cl.length - 12} more collections. Lower the radius or open the Next.js site to see all.</p>`;
     if (look.length) s += `<details><summary>Similar look in other materials · ${look.length} nearby</summary><ul>${look.slice(0, 12).map(item).join('')}</ul></details>`;
+    const shops = shopsNear(group);
+    if (shops.length) s += `<details${cl.length ? '' : ' open'}><summary>Other shops nearby that may sell ${esc((NAMES[group] || group).toLowerCase())} · ${shops.length}</summary>
+      <ul>${shops.slice(0, 15).map(shopItem).join('')}</ul><small>No product list or prices for these shops. ${esc(catalog.shops_licence || '')}</small></details>`;
     return s;
   }
 

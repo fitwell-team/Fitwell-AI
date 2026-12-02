@@ -1,0 +1,6695 @@
+{
+ "area": "barcelona",
+ "bbox": [
+  41.25,
+  1.9,
+  41.62,
+  2.35
+ ],
+ "source": "OpenStreetMap via Overpass API",
+ "licence": "© OpenStreetMap contributors, ODbL",
+ "shops": [
+  {
+   "id": "OSM-n364731396",
+   "name": "Servei Estació",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.391528,
+   "lon": 2.164319,
+   "address": "Carrer d'Aragó 272, 08007",
+   "website": "https://serveiestacio.com/",
+   "phone": "+34933932410",
+   "opening_hours": "Mo-Sa 09:00-21:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n660004523",
+   "name": "Arpun - 1",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.441834,
+   "lon": 2.219076,
+   "address": "Ronda de Sant Antoni de Llefià, Badalona",
+   "website": "",
+   "phone": "+34 933 88 02 87",
+   "opening_hours": "Mo-Fr 08:00-13:00,16:00-19:00;Sa 09:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n673969263",
+   "name": "Beca-Medri",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.38447,
+   "lon": 2.168482,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n1043786497",
+   "name": "Merino",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.377004,
+   "lon": 2.169813,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n1374539422",
+   "name": "FECRA",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.421928,
+   "lon": 2.143349,
+   "address": "Carrer d'Arenys 32, 08035 Barcelona",
+   "website": "",
+   "phone": "+34934178732",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n1374638740",
+   "name": "Cofac Rubens",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.42787,
+   "lon": 2.158595,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n1468325084",
+   "name": "A. Grau",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.555575,
+   "lon": 2.006521,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n1623535576",
+   "name": "Maselec Valles S.L.",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.525107,
+   "lon": 2.113495,
+   "address": "JOSEP COMAS 95, 08204",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n1631464899",
+   "name": "Tecser Theimer S.L",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.498968,
+   "lon": 2.140928,
+   "address": "Carretera de Barcelona 163, 08290",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n1667350050",
+   "name": "Travis",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.412657,
+   "lon": 1.968213,
+   "address": "Avinguda Catalunya 52",
+   "website": "",
+   "phone": "+34 936722783",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n1808597908",
+   "name": "Aluminios SerraMart",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.479339,
+   "lon": 1.918527,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n1809160567",
+   "name": "Subministres Telobis",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.481155,
+   "lon": 1.913725,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n1845505629",
+   "name": "Pablos",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.406626,
+   "lon": 2.177506,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n1855696260",
+   "name": "Pinmat",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.609395,
+   "lon": 2.284475,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n1889913725",
+   "name": "rigual",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.392586,
+   "lon": 2.15819,
+   "address": "",
+   "website": "",
+   "phone": "+34 934537220",
+   "opening_hours": "Mo-Sa 09:00-13:30,16:00-20:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n1960326007",
+   "name": "Ferreteria Diagonal",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.399584,
+   "lon": 2.165898,
+   "address": "Carrer del Rosselló 290, 08009 Barcelona",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": "Cadena 88"
+  },
+  {
+   "id": "OSM-n2016906220",
+   "name": "Montseny",
+   "kind": "Glazier",
+   "groups": [
+    "glass"
+   ],
+   "lat": 41.412618,
+   "lon": 1.969323,
+   "address": "Carrer Montseny 4",
+   "website": "",
+   "phone": "+34 936720173",
+   "opening_hours": "Mo-Fr 09:00-13:30,15:30-18:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n2020118989",
+   "name": "MésKpintures",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.40274,
+   "lon": 1.980219,
+   "address": "Carrer Ponent 52",
+   "website": "https://meskpintures.com/",
+   "phone": "+34 936721086",
+   "opening_hours": "Oct-May: 08:00-13:30,15:30-19:30; Jun 01-23: 08:00-13:30,15:30-19:30; Jun 24-30: Mo-Fr 15:30-20:00; Jul-Sep: Mo-Fr 15:30-20:00; Sa 09:00-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n2020170895",
+   "name": "Laia",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.413504,
+   "lon": 1.966139,
+   "address": "Avinguda Catalunya 111",
+   "website": "",
+   "phone": "+34 936720049",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n2091604728",
+   "name": "Würth",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.379684,
+   "lon": 2.148553,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": "Würth"
+  },
+  {
+   "id": "OSM-n2117093417",
+   "name": "Mármoles Montornés",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.451424,
+   "lon": 2.233668,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n2117093420",
+   "name": "Ferreteria Salas",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.450889,
+   "lon": 2.237135,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n2177254789",
+   "name": "Moder-Alum",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.452497,
+   "lon": 2.235741,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n2226307122",
+   "name": "Adai Carpinteria en Aluminio",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.394639,
+   "lon": 2.01014,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n2315663783",
+   "name": "Ple de Tallers",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.481627,
+   "lon": 2.324383,
+   "address": "Passatge Sant Jaume 2, 08320",
+   "website": "http://www.pledetallers.com",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n2383096503",
+   "name": "Ferreteria Segurvi",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.420272,
+   "lon": 2.149324,
+   "address": "Carrer del Santuari 2, 08023",
+   "website": "https://www.segurvi.net/",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n2484328366",
+   "name": "Cadena Els Tigres",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.410685,
+   "lon": 2.138133,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:00-13:30,16:30-20:00; Sa 09:30-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n2576974230",
+   "name": "Hempel",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.400492,
+   "lon": 2.183477,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n2679002655",
+   "name": "Ferreteria Luma",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.416502,
+   "lon": 2.19521,
+   "address": "Carrer de Huelva 54, 08020 Barcelona",
+   "website": "",
+   "phone": "+3493 308 72 55",
+   "opening_hours": "Mo-Fr 09:00-13:30, 16:30-20:00; Sa 09:00-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n2717655748",
+   "name": "Cadena 88",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.412511,
+   "lon": 2.139633,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n2919002463",
+   "name": "La Clau",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.403993,
+   "lon": 2.203575,
+   "address": "Carrer de Pujades 233, 08005",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3006693523",
+   "name": "Ferreteria Electro Europa - Optimus",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.40754,
+   "lon": 2.160877,
+   "address": "Carrer de l'Escorial 35, 08024 Barcelona",
+   "website": "https://www.electroeuropa.com",
+   "phone": "+34 932 84 95 20",
+   "opening_hours": "Mo-Fr 09:00-13:30,16:30-20:00; Sa 10:00-14:00,17:00-20:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3008477520",
+   "name": "Printhatshit",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.378011,
+   "lon": 2.133169,
+   "address": "Carrer de Papin 26, 08028 Barcelona",
+   "website": "http://www.printhatshit.com/",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3059742933",
+   "name": "Ferreteria Torres",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.440323,
+   "lon": 2.225925,
+   "address": "Carrer de Nàpols 20, Badalona",
+   "website": "https://ferreteriatorres.es/",
+   "phone": "+34933871078",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3123673058",
+   "name": "Leroy Merlin",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.441281,
+   "lon": 2.198923,
+   "address": "Paseo Portesí 2",
+   "website": "https://www.leroymerlin.es",
+   "phone": "+34932748484",
+   "opening_hours": "Mo-Sa 09:00-21:00; Jun-Sep Mo-Sa 09:00-22:00",
+   "brand": "Leroy Merlin"
+  },
+  {
+   "id": "OSM-n3129476981",
+   "name": "10xdiez",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.450997,
+   "lon": 2.210711,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3207311406",
+   "name": "Magatzems del Pilar",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.381746,
+   "lon": 2.175099,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3207311409",
+   "name": "Ribes & Casals",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.390146,
+   "lon": 2.172571,
+   "address": "Carrer de Roger de Llúria 7, 08010 Barcelona",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3241092190",
+   "name": "Toldos Ares",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.32082,
+   "lon": 2.100318,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3241092191",
+   "name": "Grúas F. Miguéiz",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.320849,
+   "lon": 2.10043,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3241096471",
+   "name": "Sucoma",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.321991,
+   "lon": 2.102977,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3366882250",
+   "name": "Encofrados J. Alsina, S.A",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.494414,
+   "lon": 2.18918,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3402572179",
+   "name": "Ferretería Ventura",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.493573,
+   "lon": 2.134993,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3534169986",
+   "name": "SUMRRASSA",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.544117,
+   "lon": 2.03055,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 08:00-13:00,15:00-19:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3534169987",
+   "name": "VALPI",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.554009,
+   "lon": 2.026266,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 08:00-13:00,15:00-19:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3556089797",
+   "name": "Maxidecor",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.442014,
+   "lon": 2.226231,
+   "address": "Passeig de la Salut 88, 08914 Badalona",
+   "website": "https://www.maxidecor.es/",
+   "phone": "+34933881236",
+   "opening_hours": "Mo-Fr 09:00-13:30,16:30-20:30; Sa 09:30-13:30,17:00-20:30; PH closed",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3556090093",
+   "name": "Ferreteria La Salut",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.442668,
+   "lon": 2.225752,
+   "address": "Passeig de la Salut 105, 08914 Badalona",
+   "website": "",
+   "phone": "+34933882358",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3595401246",
+   "name": "Teixits i Merceria Telas Clacò",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.443352,
+   "lon": 2.218929,
+   "address": "Avinguda d'Amèrica 57-69, 08913 Badalona",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 10:00-13:00,16:45-20:00; Sa 10:00-13:00; PH closed",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3610841379",
+   "name": "Ferretería Yuste",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.397132,
+   "lon": 2.18137,
+   "address": "Carrer de Sardenya 163-167, 08013 BARCELONA",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3655210225",
+   "name": "Ferreteria Correoso",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.449855,
+   "lon": 2.219332,
+   "address": "Plaça del Rellotge 9, 08923 Santa Coloma de Gramenet",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3680968720",
+   "name": "La Paz",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.439428,
+   "lon": 2.218291,
+   "address": "Carrer de la Pau 6, 08913 Badalona",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Sa 10:00-13:30, Mo-Fr 17:00-20:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3738645923",
+   "name": "Contaval automatismos y componentes electrónicos, S.L.",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.372355,
+   "lon": 2.142907,
+   "address": "Carrer de Sant Pere d'Abanto 22, 08014 Barcelona",
+   "website": "https://www.contaval.es/",
+   "phone": "+34 932969700",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3740185337",
+   "name": "Ferreteria Pedrola",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.511606,
+   "lon": 2.19143,
+   "address": "Plaça de Cirera Voltà",
+   "website": "http://www.ferreteriapedrola.com/",
+   "phone": "+34 935742421",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3755072577",
+   "name": "New Planet Home",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.377322,
+   "lon": 2.121367,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3761151938",
+   "name": "Ferreteria Rodríguez",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.372132,
+   "lon": 2.126748,
+   "address": "Carrer de la Riera Blanca 105-107",
+   "website": "https://www.cadena88.com/es",
+   "phone": "+34 931626903",
+   "opening_hours": "Mo-Fr 09:30-14:00,16:30-20:00; Sa 09:30-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3813694708",
+   "name": "L'eina aixerida",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.581807,
+   "lon": 2.012941,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3833647024",
+   "name": "Ferretería Llamas",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.363705,
+   "lon": 2.084457,
+   "address": "Carrer de les Camèlies 8, 08940 Cornellà de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n3864266257",
+   "name": "Ferretería Anglés",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.362368,
+   "lon": 2.080921,
+   "address": "Carrer de la Buguenvíl·lea 8, 08940 Cornellà de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4005168395",
+   "name": "Ferreteria de la Muñoza, S.C.P.",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.546104,
+   "lon": 2.206592,
+   "address": "Avinguda de Rivoli 15-17",
+   "website": "",
+   "phone": "+34 935933304",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4014312911",
+   "name": "Vazquez Gabalda S.C.P.",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.457869,
+   "lon": 2.064924,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4142783821",
+   "name": "Mil colores",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.373548,
+   "lon": 2.157849,
+   "address": "Carrer de l'Olivera 25",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:00-13:30, 16:30-20:00; Sa 09:30-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4244877770",
+   "name": "El paraíso del retal",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.440642,
+   "lon": 2.216949,
+   "address": "Ronda de Sant Antoni de Llefià 64, 08913 Badalona",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 10:00-13:30,17:00-20:00; Sa 10:00-13:30; PH closed",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4309217789",
+   "name": "sars",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.460889,
+   "lon": 2.25208,
+   "address": "Carrer de l'Energia 25, 08915",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4334598706",
+   "name": "Mertxesites",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.408282,
+   "lon": 2.18775,
+   "address": "Carrer de la Sèquia Comtal 4-6, 08018 Barcelona",
+   "website": "http://mertxesites.com",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4368666460",
+   "name": "Ferretería Méndez 2",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.34028,
+   "lon": 2.044073,
+   "address": "Carrer de la Indústria 22",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4411492290",
+   "name": "Puig",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.512018,
+   "lon": 2.134879,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4448289429",
+   "name": "Casa Cerdanyola",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.492998,
+   "lon": 2.142372,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:00-14:00,16:00-21:00; Sa 09:00-14:30,16:00-21:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4448289435",
+   "name": "Basar Oriental",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.493321,
+   "lon": 2.143618,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4487191396",
+   "name": "Leroy Merlin",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.387354,
+   "lon": 2.040047,
+   "address": "Carretera de Laureà Miró 361, 08980 Sant Feliu de Llobregat",
+   "website": "",
+   "phone": "+34 936 32 50 95",
+   "opening_hours": "Mo-Sa 08:00-21:00",
+   "brand": "Leroy Merlin"
+  },
+  {
+   "id": "OSM-n4522439507",
+   "name": "Pintarama",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.334972,
+   "lon": 2.051188,
+   "address": "Carretera del Prat de Llobregat 15B, 08830 Sant Boi de Llobregat",
+   "website": "https://pintarama.com/",
+   "phone": "",
+   "opening_hours": "Mo-Sa 07:30-19:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4547028114",
+   "name": "Expo Alfombra Irán",
+   "kind": "Carpet shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.395112,
+   "lon": 2.143177,
+   "address": "Carrer de Laforja 109, 08021 Barcelona",
+   "website": "https://www.expoalfombrairan.com/",
+   "phone": "+34 932099580",
+   "opening_hours": "10:00-13:30,17:00-20:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4557976470",
+   "name": "Ferrhogar",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.417305,
+   "lon": 2.19768,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4568258993",
+   "name": "Ferreteria Valls",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.379612,
+   "lon": 2.161666,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4568294691",
+   "name": "Ferreteria Sant Antoni",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.379818,
+   "lon": 2.16343,
+   "address": "Ronda de Sant Antoni 24",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4570128389",
+   "name": "Ferreteria Farran",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.375742,
+   "lon": 2.16823,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4662992797",
+   "name": "Ferretería Mollet",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.54073,
+   "lon": 2.209286,
+   "address": "Rambla Nova 79",
+   "website": "",
+   "phone": "+34 935 93 12 13",
+   "opening_hours": "Mo-Fr 09:00-13:30,16:00-20:00; Sa 09:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4804258477",
+   "name": "ABC Sant Boi",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.338697,
+   "lon": 2.042928,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Su 08:00-18:00; Aug,Dec 25 off",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4881181780",
+   "name": "Ciudad&Cash",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.441369,
+   "lon": 2.182546,
+   "address": "Carrer del Vinyar 20, 08016 Barcelona",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n4911503779",
+   "name": "Vaya Tela",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.415798,
+   "lon": 2.195983,
+   "address": "Rambla de Guipúscoa, 08020 Barcelona",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5006011201",
+   "name": "Ferreteria Feu",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.546472,
+   "lon": 2.104176,
+   "address": "Carrer de Colom 36, 08201 Sabadell",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:00-13:30, Mo-Fr 16:00-20:00, Sa 09:30-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5063475548",
+   "name": "Ferretería Méndez",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.359179,
+   "lon": 2.079083,
+   "address": "Carrer Urgell, 08940 Cornellà de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5082528387",
+   "name": "Solà S.A.",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.387458,
+   "lon": 2.178176,
+   "address": "Carrer dels Mestres Casals i Martorell 20",
+   "website": "https://www.coloripinturasola.com/",
+   "phone": "+34933198404",
+   "opening_hours": "Mo-Fr 09:00-14:00,16:30-19:00; Sa 09:00-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5085548536",
+   "name": "Pinturas Jafep",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.360573,
+   "lon": 2.072985,
+   "address": "Carrer de la Miranda, 08940 Cornellà de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5112757331",
+   "name": "Tapicerías Manolo",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.360324,
+   "lon": 2.075995,
+   "address": "Carrer de Frederic Soler, 08940 Cornellà de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:30-13:30,17:00-20:00; Sa 10:00-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5118126426",
+   "name": "Bellavista",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.44159,
+   "lon": 2.214341,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5121657380",
+   "name": "Bernabé S.L.",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.36233,
+   "lon": 2.08067,
+   "address": "Carrer del Buri, 08940 Cornellà de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5169022110",
+   "name": "Pamolux",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.495769,
+   "lon": 2.162174,
+   "address": "Carrer de Rizal 1, Ripollet",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5169022111",
+   "name": "SEU-B",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.495757,
+   "lon": 2.162704,
+   "address": "Carrer de Rizal 6, Ripollet",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5169022114",
+   "name": "Ferretería Ripollet",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.495366,
+   "lon": 2.16182,
+   "address": "Carrer de Rizal 1, Ripollet",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5172840724",
+   "name": "Sara",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.382103,
+   "lon": 2.175788,
+   "address": "Carrer del Call 10, 08002",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5217988198",
+   "name": "Pintures Can Cuiàs",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.462202,
+   "lon": 2.170527,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5218828497",
+   "name": "Ideas",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.44209,
+   "lon": 2.225386,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5233237418",
+   "name": "Optimus",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.492936,
+   "lon": 2.14453,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5270600304",
+   "name": "Decoració Lober",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.51303,
+   "lon": 2.193483,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5270601215",
+   "name": "Suministros Hercal, S.L.",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.511534,
+   "lon": 2.191956,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5270601328",
+   "name": "Decoració Lober",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.512577,
+   "lon": 2.192525,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5273675242",
+   "name": "Grup Lober",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.496754,
+   "lon": 2.161875,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5279765723",
+   "name": "Euroconsumo",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.381375,
+   "lon": 2.162528,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Sa 09:30-21:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5298404578",
+   "name": "Ferretería Javier",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.438307,
+   "lon": 2.22412,
+   "address": "",
+   "website": "",
+   "phone": "+34933987518",
+   "opening_hours": "Mo-Fr 09:30-13:30,17:00-20:30; Sa 09:30-14:00; PH closed",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5299921734",
+   "name": "Ferreteria Salouan",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.434617,
+   "lon": 2.219541,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5299921795",
+   "name": "Ferretería Vidal",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.434543,
+   "lon": 2.218853,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:30-13:30,16:30-20:30; Sa 09:30-13:30; PH closed",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5381790778",
+   "name": "Ferretería Suárez",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.434738,
+   "lon": 2.215297,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5386842627",
+   "name": "Lloifer",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.566894,
+   "lon": 2.024279,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5448091281",
+   "name": "Merceria Adelina",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.454065,
+   "lon": 2.207028,
+   "address": "Carrer de Sant Jeroni 8, 08921 Santa Coloma de Gramenet",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5448091320",
+   "name": "Teixits Casa Reus",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.449961,
+   "lon": 2.206777,
+   "address": "Carrer de Pompeu Fabra 40, 08922 Santa Coloma de Gramenet",
+   "website": "",
+   "phone": "+34 933860278",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5448091628",
+   "name": "Metalras",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.467313,
+   "lon": 2.19165,
+   "address": "camí de les Canyes 1-2-3, 08924 Santa Coloma de Gramenet",
+   "website": "",
+   "phone": "+34 933920102",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5448091638",
+   "name": "Ferreteria Pascual",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.449014,
+   "lon": 2.218274,
+   "address": "Carrer de Mossèn Cinto Verdaguer 138, 08923 Santa Coloma de Gramenet",
+   "website": "",
+   "phone": "+34 933921253",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5448091656",
+   "name": "La Lampisteria By Climalectric",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.453384,
+   "lon": 2.208091,
+   "address": "Carrer Major 17, 08921 Santa Coloma de Gramenet",
+   "website": "https://www.climalectric.com",
+   "phone": "+34 933861689",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5448091680",
+   "name": "Pinturas y Suministros Cabello",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.447097,
+   "lon": 2.21087,
+   "address": "Avinguda de la Generalitat 53, 08922 Santa Coloma de Gramenet",
+   "website": "",
+   "phone": "+34 933850111",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5448091684",
+   "name": "Lozano Materials per a la construcció",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.442715,
+   "lon": 2.210778,
+   "address": "Avinguda de la Generalitat 129, 08923 Santa Coloma de Gramenet",
+   "website": "",
+   "phone": "+34 933860311",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5448091709",
+   "name": "Febricat",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.458418,
+   "lon": 2.202264,
+   "address": "Carrer d'Enric Granados 32, 08924 Santa Coloma de Gramenet",
+   "website": "",
+   "phone": "+34 934681060",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5448091714",
+   "name": "Ferreteria Medina",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.454921,
+   "lon": 2.206447,
+   "address": "Carrer del Doctor Ferran 21, 08921 Santa Coloma de Gramenet",
+   "website": "",
+   "phone": "+34 934683358",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5448091722",
+   "name": "Vial Public",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.469634,
+   "lon": 2.19111,
+   "address": "Carretera de la Roca, 08924 Santa Coloma de Gramenet",
+   "website": "",
+   "phone": "+34 934685854",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5469439888",
+   "name": "Recanvis Frankjo",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.491738,
+   "lon": 2.150509,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5557366064",
+   "name": "Brico Center",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.499214,
+   "lon": 2.160459,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5571047629",
+   "name": "Hornos de Leña",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.560164,
+   "lon": 2.128285,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5595137122",
+   "name": "Cortines Kari",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.441639,
+   "lon": 2.21987,
+   "address": "Carrer de la Muntanya 10 B, 08914 Badalona",
+   "website": "",
+   "phone": "+34 630 36 88 06",
+   "opening_hours": "Mo-Fr 09:30-13:30,16:30-20:00; PH closed",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5623177321",
+   "name": "Servicios de Ferretería VIPE",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.548549,
+   "lon": 2.08978,
+   "address": "Carrer de Manuel de Falla 16, 08206",
+   "website": "",
+   "phone": "+34 937451095",
+   "opening_hours": "Mo-Fr 08:00-13:00, 15:00-19:00; Sa 09:00-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5644360321",
+   "name": "Recambios Mollet",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.544262,
+   "lon": 2.217427,
+   "address": "Avinguda d'Antoni Gaudí 2, 08100 Mollet del Vallès",
+   "website": "https://www.recambiosmollet.es",
+   "phone": "+34 935705414",
+   "opening_hours": "Mo-Fr 09:00-13:30, 15:30-20:00; Sa 09:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5691082284",
+   "name": "CALSI",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.506461,
+   "lon": 2.148707,
+   "address": "",
+   "website": "http://www.calsi.com/",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5856760211",
+   "name": "Ferreteria Industrial Besós",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.447151,
+   "lon": 2.199819,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5885043037",
+   "name": "VOLTA, S.L.",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.494689,
+   "lon": 2.153013,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5885240219",
+   "name": "Keerl",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.398576,
+   "lon": 2.150112,
+   "address": "Carrer de Marià Cubí 42",
+   "website": "https://www.cadena88.com/es/store/keerl",
+   "phone": "+34 93 2373 225",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n5893680063",
+   "name": "Ferreteria Marina",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.35179,
+   "lon": 2.107967,
+   "address": "Rambla de la Marina 301, L'Hospitalet de Llobregat",
+   "website": "https://ferreterias.cadena88.com/tiendas/ferreteria-marina",
+   "phone": "+34933362709",
+   "opening_hours": "Mo-Fr 09:00-13:30,17:00-20:00; Sa 09:00-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6018117702",
+   "name": "Cortinatges Tapisseries",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.420551,
+   "lon": 2.189788,
+   "address": "Carrer de la Ciutat d'Elx 7, 08027 Barcelona",
+   "website": "",
+   "phone": "+34933513718",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6039573703",
+   "name": "Cofac",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.614032,
+   "lon": 2.08857,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6049156339",
+   "name": "LookMan",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.430157,
+   "lon": 2.177009,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6066258250",
+   "name": "M. Sáez Ferretería",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.445055,
+   "lon": 2.21867,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:30-13:30,16:30-20:00; Sa 10:00-14:00; PH closed",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6066258256",
+   "name": "Subministres Salouan",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.443369,
+   "lon": 2.224135,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6076673890",
+   "name": "Ferretería Sampere",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.614862,
+   "lon": 2.088339,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6076673900",
+   "name": "Piscines Catellar",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.61327,
+   "lon": 2.083119,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6080027006",
+   "name": "La botiga de les llanes",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.613506,
+   "lon": 2.08735,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6080027009",
+   "name": "Didals & fils",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.613383,
+   "lon": 2.08714,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6083453988",
+   "name": "Tendals i cortines",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.615266,
+   "lon": 2.090331,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6085207314",
+   "name": "D.T. Komett \"outlet\"",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.614393,
+   "lon": 2.09112,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6085285515",
+   "name": "La Merceria",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.614848,
+   "lon": 2.089042,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6110998840",
+   "name": "El Botonet",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.615167,
+   "lon": 2.08592,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6118581138",
+   "name": "La Botigueta",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.613323,
+   "lon": 2.086131,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6130679860",
+   "name": "Tott'spin",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.614698,
+   "lon": 2.091676,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6157629902",
+   "name": "La Chispa",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.409377,
+   "lon": 2.188743,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6173991782",
+   "name": "Ferreteria Santos",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.373646,
+   "lon": 2.105628,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6184164262",
+   "name": "Reformes Stils",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.612978,
+   "lon": 2.085639,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6192404930",
+   "name": "Lledó Ferreters",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.526509,
+   "lon": 2.227404,
+   "address": "avinguda de Badalona 30, 08105 Sant Fost de Campsentelles",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6209019705",
+   "name": "Alcer",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.385743,
+   "lon": 2.137958,
+   "address": "Carrer de Nicaragua 103, 08029 Barcelona",
+   "website": "http://www.alcerferreteria.net/",
+   "phone": "+34 934397094",
+   "opening_hours": "Mo-Fr 09:00-20:15; Sa 09:00-14:15",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6210190371",
+   "name": "Mariona Brodats",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.612211,
+   "lon": 2.087351,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6331347841",
+   "name": "Ferreteria Bruc",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.39629,
+   "lon": 2.166697,
+   "address": "Bruc 115",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6333756779",
+   "name": "Moncolor",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.400373,
+   "lon": 2.183355,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6398778600",
+   "name": "Mina",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.404803,
+   "lon": 2.157009,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6462991411",
+   "name": "El Cinturón",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.367671,
+   "lon": 2.134003,
+   "address": "Rambla de Badal 46, 08014 Barcelona",
+   "website": "https://elcinturon.es",
+   "phone": "+34 934 21 45 63",
+   "opening_hours": "Mo-Fr 08:00-13:00,15:30-19:30; Sa 09:00-13:30; Su off",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6466129501",
+   "name": "Ferreteria Adam",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.380391,
+   "lon": 2.170368,
+   "address": "Hospital 73",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6474187876",
+   "name": "Subministraments Vimor",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.43284,
+   "lon": 2.218814,
+   "address": "",
+   "website": "",
+   "phone": "+34935067066",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6479178486",
+   "name": "Dilmar",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.400093,
+   "lon": 2.170608,
+   "address": "Carrer de Roger de Flor 185",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6479191885",
+   "name": "Seguritek",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.394215,
+   "lon": 2.172346,
+   "address": "Carrer de la Diputació 312",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:00-20:00; Sa 09:00-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6479191886",
+   "name": "Mon Clau",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.389304,
+   "lon": 2.154487,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6488928684",
+   "name": "Superlux",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.366946,
+   "lon": 2.134446,
+   "address": "08014 Barcelona",
+   "website": "https://www.pulidoresbarcelona.com/",
+   "phone": "+34934212294",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6579582186",
+   "name": "Isabdaretillo",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.52679,
+   "lon": 2.114072,
+   "address": "Carrer d'Elcano 79, 08204",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Sa 09:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6585234685",
+   "name": "Brico Express",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.612958,
+   "lon": 2.305718,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6610269035",
+   "name": "ISE40",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.447333,
+   "lon": 2.20808,
+   "address": "Carrer de la Cultura 40, 08922",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6655577516",
+   "name": "Cadena 88",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.36792,
+   "lon": 2.018513,
+   "address": "Avinguda Santa Coloma 20, 08690 Santa Coloma de Cervelló",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6708496889",
+   "name": "La Broca",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.409621,
+   "lon": 2.146034,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6708697592",
+   "name": "Midas",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.411481,
+   "lon": 2.141997,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6724669047",
+   "name": "Ferrer & Ponce",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.365651,
+   "lon": 2.130031,
+   "address": "Plaça de Milagros Consarnau i Sabaté 35, 08902 l'Hospitalet de Llobregat",
+   "website": "",
+   "phone": "+34 93 331 24 99",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6746867495",
+   "name": "Talleres Juca",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.448856,
+   "lon": 2.208374,
+   "address": "Carrer de Francesc Moragas 31, 08922 Santa Coloma de Gramenet",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6746867498",
+   "name": "Cortinas Romera",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.454157,
+   "lon": 2.207429,
+   "address": "Carrer de Santa Coloma 28",
+   "website": "",
+   "phone": "+34933 91 01 56",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6768676685",
+   "name": "Font",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.614238,
+   "lon": 2.305683,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6871542729",
+   "name": "El Clau",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.385001,
+   "lon": 2.130531,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:00-13:30,16:30-20:00; Sa 10:00-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6938990985",
+   "name": "Leñas Manel Francàs",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.574193,
+   "lon": 2.208596,
+   "address": "Carretera de Palaudàries a la C-155, 08185",
+   "website": "http://www.llenyesmanel.amawebs.com/",
+   "phone": "+34935737006",
+   "opening_hours": "Sa 09:00-13:00; Mo-Fr 09:00-12:00; Su 10:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n6964879377",
+   "name": "Instalaciones Moreira",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.616658,
+   "lon": 2.281495,
+   "address": "Carrer del Prat 26, Canovelles",
+   "website": "https://www.instalacionesmoreira.com/",
+   "phone": "+34938491748",
+   "opening_hours": "Mo-Fr 09:00-13:00,17:00-20:00; Sa 09:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7008151106",
+   "name": "Tauró",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.443063,
+   "lon": 2.224522,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7011813143",
+   "name": "Leroy Merlin",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.602308,
+   "lon": 2.259115,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Sa 07:30-22:00; Su 10:00-22:00",
+   "brand": "Leroy Merlin"
+  },
+  {
+   "id": "OSM-n7012498979",
+   "name": "Ralpe fàbrica de pintures",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.434496,
+   "lon": 2.214898,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 07:30-13:00,16:00-19:00; Sa 08:00-13:00; PH closed",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7015627539",
+   "name": "Ferreteria Oliva",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.447426,
+   "lon": 2.212664,
+   "address": "Carrer de les Roselles 21, 08923",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7023809585",
+   "name": "Leroy Merlin",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.603307,
+   "lon": 2.259707,
+   "address": "Comerç 3, 08186",
+   "website": "",
+   "phone": "+34 938 80 84 00",
+   "opening_hours": "Mo-Sa 07:30-22:00; Su 10:00-22:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7085967063",
+   "name": "Onix",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.398028,
+   "lon": 2.166548,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7117690276",
+   "name": "Provertic",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.39662,
+   "lon": 2.185142,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7169725351",
+   "name": "Joica",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.617264,
+   "lon": 2.092248,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7169725352",
+   "name": "J. Rocabert electric",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.617241,
+   "lon": 2.092154,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7191680235",
+   "name": "Ferreteria can fatjó",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.490436,
+   "lon": 2.025041,
+   "address": "Avinguda de Castellbisbal 34, 08191 Rubí",
+   "website": "",
+   "phone": "+34 935884741",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7519076657",
+   "name": "Ferreteries Ustrell",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.359782,
+   "lon": 2.100704,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7682519780",
+   "name": "Decoración Viñas",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.348704,
+   "lon": 2.039339,
+   "address": "Carrer Doctor Antoni Pujades 2-10, 08830 Sant Boi de Llobregat",
+   "website": "https://decoracionvinas.com/",
+   "phone": "+34 93 630 31 69",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7714319968",
+   "name": "La llar del pintor",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.377015,
+   "lon": 2.125282,
+   "address": "Avinguda de Madrid 44, 08028 Barcelona",
+   "website": "",
+   "phone": "+34677386217",
+   "opening_hours": "Mo-Fr 08:00-13:30,16:00-20:00; Sa 08:00-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7716896414",
+   "name": "Ferreteria Amin",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.375757,
+   "lon": 2.12373,
+   "address": "Carrer de Sants 346, 08028 Barcelona",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7716896421",
+   "name": "Textura Interiors",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.37554,
+   "lon": 2.123083,
+   "address": "Carrer de Sants 417, 08028 Barcelona",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n7894847775",
+   "name": "Com-Cal",
+   "kind": "Building supplies (trade)",
+   "groups": [
+    "concrete",
+    "brick",
+    "stone",
+    "ceramic",
+    "wood"
+   ],
+   "lat": 41.543553,
+   "lon": 2.13015,
+   "address": "Avinguda de Can Bordoll 55, 08202 Sabadell",
+   "website": "https://com-cal.com/",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n8049732486",
+   "name": "Maryant",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.401336,
+   "lon": 2.203159,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n8089948768",
+   "name": "Ferreteria Carmona",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.448678,
+   "lon": 1.972497,
+   "address": "Carrer de la Riera de Canals 9, 08740 Sant Andreu de la Barca",
+   "website": "",
+   "phone": "+34 93 653 04 36",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n8089948771",
+   "name": "Optimus La Roda",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.447995,
+   "lon": 1.972544,
+   "address": "Carrer de Parera 21, 08740 Sant Andreu de la Barca",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n8230791146",
+   "name": "Ferreteria J. Farreny",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.396127,
+   "lon": 2.154183,
+   "address": "Carrer del Comte de Salvatierra 2",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n8392187188",
+   "name": "Ferreteria la nova",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.389872,
+   "lon": 1.936813,
+   "address": "Carrer Major 169, 08759 Vallirana",
+   "website": "",
+   "phone": "+34 936834824",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n8399383546",
+   "name": "Ferreteria Vallespir",
+   "kind": "Building supplies (trade)",
+   "groups": [
+    "concrete",
+    "brick",
+    "stone",
+    "ceramic",
+    "wood"
+   ],
+   "lat": 41.380741,
+   "lon": 2.13605,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n8434177503",
+   "name": "La Finestra",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.398462,
+   "lon": 2.151268,
+   "address": "Carrer de Balmes 224",
+   "website": "https://www.lafinestra-cortines.com/",
+   "phone": "+34 93 2179293",
+   "opening_hours": "Mo-Fr 10:30-13:30,16:30-20:00; Sa 10:30-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n8434215028",
+   "name": "Lino Gris",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.398584,
+   "lon": 2.151197,
+   "address": "Carrer de Balmes 224",
+   "website": "https://linogris.com/",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n8450180455",
+   "name": "La Pau Cortines",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.401809,
+   "lon": 2.158748,
+   "address": "Travessera de Gràcia 182",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n8544879042",
+   "name": "ARM Reformes",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.438182,
+   "lon": 2.167464,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n8587103688",
+   "name": "Decorestil",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.386866,
+   "lon": 1.931632,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n8791356560",
+   "name": "Mariona",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.399826,
+   "lon": 2.14939,
+   "address": "Carrer de Balmes 251",
+   "website": "",
+   "phone": "+34 93 4151430",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n8832442082",
+   "name": "El Tucan",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.387069,
+   "lon": 2.13789,
+   "address": "Carrer del Berguedà 7, 08029 Barcelona",
+   "website": "https://eltucan.es",
+   "phone": "+34 674855937",
+   "opening_hours": "Mo-Fr 09:00-18:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9040148067",
+   "name": "Leroy Merlin",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.387634,
+   "lon": 2.172241,
+   "address": "Carrer de Fontanella 12",
+   "website": "https://leroymerlin.es",
+   "phone": "+34 938825555",
+   "opening_hours": "",
+   "brand": "Leroy Merlin"
+  },
+  {
+   "id": "OSM-n9230671340",
+   "name": "julián lópez",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.391669,
+   "lon": 2.177323,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9235057512",
+   "name": "Moix",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.396043,
+   "lon": 2.143689,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9238843802",
+   "name": "julián lópez",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.391177,
+   "lon": 2.177434,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9309654607",
+   "name": "Armengol, pintures i decoracio",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.609193,
+   "lon": 2.301336,
+   "address": "Carrer Turó de l'Home 4",
+   "website": "https://www.armengol.com",
+   "phone": "+34 938616800",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9350983247",
+   "name": "Jalema",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.519647,
+   "lon": 1.900131,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9410026115",
+   "name": "La Comarca Ganollers",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.604826,
+   "lon": 2.285592,
+   "address": "Carrer Sant Jaume 102",
+   "website": "",
+   "phone": "+34 93 87 07 864",
+   "opening_hours": "Mo-Fr 08:30-13:30, 16:00-20:30; Sa 09:00-13:30, 16:30-20:00",
+   "brand": "Cafec"
+  },
+  {
+   "id": "OSM-n9417718736",
+   "name": "Ferreteria de la Muñoza",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.54508,
+   "lon": 2.208099,
+   "address": "Carrer de Sant Andreu 21, 08100 Mollet del Vallès",
+   "website": "https://ferreteriadelamunoza.com/ca",
+   "phone": "+34 935 934 304",
+   "opening_hours": "Mo-Fr 08:30-14:00,16:30-20:30; Sa 08:30-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9427139841",
+   "name": "Ferretería Catalunya",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.358594,
+   "lon": 2.073644,
+   "address": "Carrer de Catalunya, 08940 Cornellà de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9472477550",
+   "name": "Duchas Inox",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.453032,
+   "lon": 1.970769,
+   "address": "Passatge de Màlaga 2-4, 08740 Sant Andreu de la Barca",
+   "website": "https://duchasinox.com",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9729280498",
+   "name": "DKT",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.38225,
+   "lon": 2.131625,
+   "address": "Carrer de Joan Güell",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Sa 10:00-20:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9779711494",
+   "name": "pintumar",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.450074,
+   "lon": 1.964872,
+   "address": "Avinguda Constitució 49, 08740 Sant Andreu de la Barca",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9800347096",
+   "name": "Línea Hogar",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.463616,
+   "lon": 1.950932,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9802616445",
+   "name": "Arte Sara",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.448171,
+   "lon": 1.971062,
+   "address": "Carrer de Catalunya 17, 08740 Sant Andreu de la Barca",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9806609017",
+   "name": "Chepen",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.38487,
+   "lon": 2.142309,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9807002421",
+   "name": "Ferreteria Leo",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.373122,
+   "lon": 2.142328,
+   "address": "08014 Barcelona",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Sa 09:30-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9823273717",
+   "name": "Ferretería Provenza",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.389545,
+   "lon": 2.154825,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9835563317",
+   "name": "BucofiGrup - portes de seguretat - bústies - caixes fortes - panys",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.382275,
+   "lon": 2.134393,
+   "address": "08014",
+   "website": "http://www.bucofigrup.com",
+   "phone": "+34 934254545;+34 628409003",
+   "opening_hours": "Mo-Fr 09:00-13:30, 16:00-19:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9846921617",
+   "name": "Novahome",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.404812,
+   "lon": 2.135873,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9859852969",
+   "name": "Azulejos Porcar",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.369898,
+   "lon": 2.136542,
+   "address": "Carrer de la Constitució 40, 08014 Barcelona",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9872065417",
+   "name": "Sanisans",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.375376,
+   "lon": 2.131724,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Sa,Su,PH off",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9913888521",
+   "name": "Bolibar ferreteria",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.389966,
+   "lon": 2.164545,
+   "address": "08007",
+   "website": "https://www.ferreteriabolibar.com/",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9942780542",
+   "name": "Ferreteria A. Ruiz",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.350097,
+   "lon": 2.11287,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Sa 09:00-13:30; Mo-Fr 17:00-20:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9971870352",
+   "name": "FerreterÍa ROIG",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.359338,
+   "lon": 1.980974,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n9995591003",
+   "name": "Teixits Bellvitge",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.354058,
+   "lon": 2.109581,
+   "address": "Carrer de Portugal 46, 08907 L'Hospitalet de Llobregat",
+   "website": "",
+   "phone": "+34932635152",
+   "opening_hours": "Tu-Fr 10:00-13:30,17:00-20:00; Mo 17:00-20:00; Sa 10:00-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10169357568",
+   "name": "Ferreteria Armengol & Vilumara",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.388601,
+   "lon": 2.176945,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10175898600",
+   "name": "Ferreteria Llanza",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.397117,
+   "lon": 2.172135,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10278482626",
+   "name": "Aluminis Paviplas",
+   "kind": "Glazier",
+   "groups": [
+    "glass"
+   ],
+   "lat": 41.359308,
+   "lon": 2.100182,
+   "address": "Carrer de les Roselles 4, 08901 l'Hospitalet de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10280404650",
+   "name": "Joan Garcia",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.364865,
+   "lon": 2.126754,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10300692470",
+   "name": "InstalDou",
+   "kind": "Flooring shop",
+   "groups": [
+    "wood",
+    "ceramic",
+    "fabric",
+    "cork"
+   ],
+   "lat": 41.495369,
+   "lon": 2.159034,
+   "address": "Carrer del Calvari 87",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10548891309",
+   "name": "Lampisteria Segre",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.434514,
+   "lon": 2.192186,
+   "address": "08030",
+   "website": "",
+   "phone": "+34930025733",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10568433479",
+   "name": "Cadena 88 - SEF",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.482881,
+   "lon": 2.317783,
+   "address": "Carrer d'Itàlia 18, 08320 El Masnou",
+   "website": "https://www.cadena88.com/",
+   "phone": "+34 935 599 562",
+   "opening_hours": "Mo-Fr 08:30-13:30, Mo-Fr 15:30-20:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10601732405",
+   "name": "Mobles a mida",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.385739,
+   "lon": 2.149078,
+   "address": "Carrer de Viladomat 227",
+   "website": "http://www.moblesamidamd.com",
+   "phone": "+34934105255",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10612621081",
+   "name": "Ferreteria",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.354068,
+   "lon": 2.113273,
+   "address": "Avinguda d'Europa 95, 08907 L'Hospitalet de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10612621093",
+   "name": "Ferreteria Marina",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.353262,
+   "lon": 2.113532,
+   "address": "Avinguda d'Europa 23, 08907 L'Hospitalet de Llobregat",
+   "website": "https://ferreterias.cadena88.com/tiendas/ferreteria-marina-0",
+   "phone": "+34936313013",
+   "opening_hours": "Mo-Fr 09:00-14:00,17:00-20:00; Sa 09:00-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10657385294",
+   "name": "CottonReus",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.406854,
+   "lon": 2.17423,
+   "address": "Avinguda de Gaudí 33;35",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10721729338",
+   "name": "Soto",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.376295,
+   "lon": 2.121204,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10729341742",
+   "name": "Ferreteria Jordi",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.494312,
+   "lon": 2.294858,
+   "address": "Torrent Vallbona 5",
+   "website": "https://www.cadena88.com/ferrejordi",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10760644885",
+   "name": "Tendals Livimas",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.480358,
+   "lon": 2.305074,
+   "address": "Carrer d'Amadeu I 32A, 08320 El Masnou",
+   "website": "",
+   "phone": "+34 93 540 1202",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10761697605",
+   "name": "Planet Parquets",
+   "kind": "Flooring shop",
+   "groups": [
+    "wood",
+    "ceramic",
+    "fabric",
+    "cork"
+   ],
+   "lat": 41.400066,
+   "lon": 2.159826,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10772900430",
+   "name": "Artic",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.403647,
+   "lon": 2.161941,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10782583827",
+   "name": "Ferretería Sant Antoni",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.379779,
+   "lon": 2.163444,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10821503705",
+   "name": "Elias",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.41048,
+   "lon": 2.173588,
+   "address": "Carrer de Sant Antoni Maria Claret 202",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 07:30-19:00; Sa 09:00-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10844225205",
+   "name": "SEGURCLAU",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.410374,
+   "lon": 2.178058,
+   "address": "Carrer de Còrsega 634",
+   "website": "https://www.segurclau.com/",
+   "phone": "+34935330732",
+   "opening_hours": "Mo-Fr 09:30-13:30, 15:30-19:30; Sa 10:00-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10919506905",
+   "name": "Ferreteria Gaudí",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.410347,
+   "lon": 2.174177,
+   "address": "Avinguda de Gaudí 79",
+   "website": "http://www.fdferreterias.com",
+   "phone": "+34 934366413",
+   "opening_hours": "Mo-Sa 09:30-14:00, 16:30-20:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10942683375",
+   "name": "Ferreteria Optimus",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.414872,
+   "lon": 2.164979,
+   "address": "Avinguda de la Mare de Déu de Montserrat 73, 08024 Barcelona",
+   "website": "",
+   "phone": "+34 673046250",
+   "opening_hours": "Mo-Fr 09:00-14:00; Mo-Fr 17:00-20:00; Sa 09:30-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10973267206",
+   "name": "Ferretería Tarantino",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.563965,
+   "lon": 2.006727,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n10974208608",
+   "name": "Innova",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.40971,
+   "lon": 2.17665,
+   "address": "Carrer de Còrsega 631 - 633",
+   "website": "https://www.innovareformes.es/",
+   "phone": "+34 935178423",
+   "opening_hours": "Mo-Fr 09:30-13:30, 16:00-19:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11035329851",
+   "name": "Yves Delorme",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.39333,
+   "lon": 2.142766,
+   "address": "Avinguda de Pau Casals 11",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11054508808",
+   "name": "Ferreteria Hijano",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.37199,
+   "lon": 2.121126,
+   "address": "Carrer del Progrés 88, l'Hospitalet de Llobregat",
+   "website": "",
+   "phone": "+34 934401879",
+   "opening_hours": "Mo-Fr 09:00-13:30,16:30-20:30;Sa 09:00-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11078410403",
+   "name": "Ferreteria Canal",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.60901,
+   "lon": 2.288579,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11134262899",
+   "name": "Ferretería els Martells",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.400845,
+   "lon": 2.158165,
+   "address": "Carrer del Penedès 8-6",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11194911045",
+   "name": "Ferreteria Deco",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.447267,
+   "lon": 1.975982,
+   "address": "Carretera de Barcelona 103, 08740 Sant Andreu de la Barca",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11241766375",
+   "name": "Ferretería Riad",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.40235,
+   "lon": 2.159353,
+   "address": "Travessera de Gràcia 187, 08012 Barcelona",
+   "website": "",
+   "phone": "+34 932 10 64 22",
+   "opening_hours": "Mo-Sa 09:00-21:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11245342018",
+   "name": "Sirvent",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.612502,
+   "lon": 2.289962,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:00-13:30,16:00-20:00; Sa 09:30-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11281710830",
+   "name": "Ferreteria Llull",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.40096,
+   "lon": 2.202316,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11331969624",
+   "name": "Ferretería Berlín",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.383808,
+   "lon": 2.139747,
+   "address": "Berlín 69, 08029 Barcelona",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Sa 09:00-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11355246698",
+   "name": "Camps",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.400104,
+   "lon": 2.154988,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11355246704",
+   "name": "Optimus",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.400053,
+   "lon": 2.155053,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11355461358",
+   "name": "Optimus",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.401979,
+   "lon": 2.153215,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11358060966",
+   "name": "Ruby Textil",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.390286,
+   "lon": 2.172379,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11358060967",
+   "name": "Donna Teixits",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.390047,
+   "lon": 2.173139,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11358060968",
+   "name": "La Casa Del Retall",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.390206,
+   "lon": 2.172497,
+   "address": "Carrer de Roger de Llúria 9",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11541920001",
+   "name": "Cortines Vallés",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.373874,
+   "lon": 2.117751,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11602219212",
+   "name": "Bricolatge",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.37065,
+   "lon": 2.120791,
+   "address": "Carrer del Montseny 97, 08904 L'Hospitalet de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11609718117",
+   "name": "Ferretería Enric Granados",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.404907,
+   "lon": 2.175861,
+   "address": "Carrer de Lepant 279",
+   "website": "",
+   "phone": "+34 931 25 35 76; +34 625 19 07 81",
+   "opening_hours": "Mo-Sa 08:30-21:00; Su 09:00-17:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11659704890",
+   "name": "Optimus",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.430387,
+   "lon": 2.178618,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:00-14:00,16:45-20:00; Sa 10:00-14:00,17:00-20:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11676551699",
+   "name": "Llenceria L'Abella",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.401566,
+   "lon": 2.161856,
+   "address": "Carrer de Milà i Fontanals 35",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11780238721",
+   "name": "Obramat",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.348493,
+   "lon": 2.11588,
+   "address": "Carrer de les Ciències 140, 08908 L'Hospitalet de Llobregat",
+   "website": "https://www.obramat.es/almacenes/obramat-hospitalet.html",
+   "phone": "+34938804490",
+   "opening_hours": "Mo-Sa 07:00-21:00",
+   "brand": "Bricoman"
+  },
+  {
+   "id": "OSM-n11786851570",
+   "name": "Instal·lacions & Reformes",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.407788,
+   "lon": 2.172468,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11810032131",
+   "name": "Vda de W. Vila",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.399772,
+   "lon": 2.163889,
+   "address": "Carrer de Còrsega 396",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11821931778",
+   "name": "Pelayo",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.401723,
+   "lon": 2.157552,
+   "address": "Carrer del Torrent de L'Olla 89",
+   "website": "",
+   "phone": "+34 691 638 536",
+   "opening_hours": "Mo-Fr 09:30-13:30,17:00-20:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11834721569",
+   "name": "Carles Cloquell",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.429788,
+   "lon": 2.159888,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11866829533",
+   "name": "Ferreteria Les Corts",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.37851,
+   "lon": 2.126769,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n11915759875",
+   "name": "Ferreteria Ingear",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.396862,
+   "lon": 2.164514,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12013225542",
+   "name": "Can Safari",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.403752,
+   "lon": 2.156327,
+   "address": "Carrer de les Guilleries 28, 08012 Barcelona",
+   "website": "https://can-safari.com",
+   "phone": "+34 937 21 22 26",
+   "opening_hours": "Mo-Sa 10:00-14:00 17:00-20:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12023111232",
+   "name": "Solà",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.402883,
+   "lon": 2.153661,
+   "address": "Carrer d'Astúries 18",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:00-14:00,16:30-20:15; Sa 09:00-14:15,17:00-20:15",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12088794663",
+   "name": "CELO Fixings España",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.604335,
+   "lon": 2.090863,
+   "address": "Carrer del Rosselló 7, 08211 Castellar del Vallès",
+   "website": "https://www.celofixings.es",
+   "phone": "+34 937 15 83 83",
+   "opening_hours": "Mo-Fr 09:00-18:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12095709714",
+   "name": "Mengual",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.594043,
+   "lon": 2.279973,
+   "address": "Carrer Ronçana 12, 08400 Granollers",
+   "website": "https://www.mengual.com/",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12177533029",
+   "name": "Ferreteria Ca n'Oriol",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.496389,
+   "lon": 2.039737,
+   "address": "Carrer de la Pastora 13, 08191 Rubí",
+   "website": "https://ferreteriacanoriol.com/",
+   "phone": "+34936995067",
+   "opening_hours": "Mo-Sa 08:00-13:30, 16:30-20:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12177533031",
+   "name": "Ferretería y Suministros Industriales Ruma",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.494755,
+   "lon": 2.037452,
+   "address": "Carrer de la Mare de Déu de Lourdes 17, 08191 Rubí",
+   "website": "http://www.ferreteriaruma.es/",
+   "phone": "",
+   "opening_hours": "Mo-Fr 08:00-13:30,15:00-20:30; Sa 08:00-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12201241501",
+   "name": "Aluminios CRESMAR S.L.",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.37079,
+   "lon": 2.137573,
+   "address": "Carrer d'Olzinelles 95-97, 08014 Barcelona",
+   "website": "",
+   "phone": "+34934322181",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12209266404",
+   "name": "Ferreteria Edifesa",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.406366,
+   "lon": 2.170002,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:00-14:00, 16:30-20:00; Sa 10:00-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12214117798",
+   "name": "Materials Homs",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.493843,
+   "lon": 2.322836,
+   "address": "Avinguda de José Roca Suárez-Llanos 43, 08329 Teià",
+   "website": "",
+   "phone": "+34 93 540 37 69",
+   "opening_hours": "Mo-Fr 09:00-13:00  15:00-19:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12278996701",
+   "name": "EDUPOLMA",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.375928,
+   "lon": 2.1056,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12376467601",
+   "name": "Ferreteria Cardeñosa",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.435093,
+   "lon": 2.204318,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo, We 09:30-13:30, 16:30-19:30; Tu, Th-Sa 09:30-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12384759680",
+   "name": "Plata Service",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.300821,
+   "lon": 2.007667,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 07:30-13:00,15:00-19:00; Sa 09:00-13:00+",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12456454460",
+   "name": "Karim",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.372765,
+   "lon": 2.120406,
+   "address": "carrer del Progrés 80, 08904 L'Hospitalet de Llobregat",
+   "website": "",
+   "phone": "+34 931 42 80 32",
+   "opening_hours": "Mo-Sa 09:00-14:30; Mo-Sa 15:00-20:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12519190601",
+   "name": "Factotum",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.392874,
+   "lon": 2.178637,
+   "address": "Passeig de Sant Joan 24, 08010",
+   "website": "http://www.factotum168.com",
+   "phone": "+34932453991",
+   "opening_hours": "Mo-Sa 08:15-13:30, 15:30-19:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12593749269",
+   "name": "Obramat",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.517904,
+   "lon": 2.10016,
+   "address": "Carrer de la Serra de Galliners 24, 08205 Sabadell",
+   "website": "https://www.obramat.es/almacenes/obramat-sabadell.html",
+   "phone": "+34 937 48 39 59",
+   "opening_hours": "Mo-Sa 07:00-21:00",
+   "brand": "Bricoman"
+  },
+  {
+   "id": "OSM-n12600769805",
+   "name": "Matiz de Color",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.389183,
+   "lon": 2.163392,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12855660301",
+   "name": "Leroy Merlin - ENTREGA DE MERCADERIA",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.328886,
+   "lon": 2.047992,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12865082645",
+   "name": "Fustes Bellavista",
+   "kind": "Flooring shop",
+   "groups": [
+    "wood",
+    "ceramic",
+    "fabric",
+    "cork"
+   ],
+   "lat": 41.553791,
+   "lon": 2.254011,
+   "address": "Carrer de la Indústria 32, 08160 Montmeló",
+   "website": "http://www.efebegroup.com/",
+   "phone": "+34 93 572 3020",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12914386297",
+   "name": "Lampisteria Josep M. Albentosa",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.403285,
+   "lon": 2.135307,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12914485225",
+   "name": "Modolell",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.401187,
+   "lon": 2.137473,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo 16:00-20:00; Tu,Th,Fr 10:00-14:00,17:00-20:00; Sa 10:00-13:30; We 10:00-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12977869445",
+   "name": "Pintures Cabanas",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.472938,
+   "lon": 2.084197,
+   "address": "Carrer de Santiago Rusiñol 56, 08172 Sant Cugat del Vallès",
+   "website": "",
+   "phone": "+34936752525",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n12981079870",
+   "name": "Ferreteria Sabadell",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.474219,
+   "lon": 2.089761,
+   "address": "Passeig de la Torre Blanca 35, 08172 Sant Cugat del Vallès",
+   "website": "https://laferresantcugat.com/",
+   "phone": "+34936745648",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13016692411",
+   "name": "Alfons Juyol",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.353704,
+   "lon": 2.103538,
+   "address": "del Mig 159",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13041798568",
+   "name": "Villegas",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.400587,
+   "lon": 2.145632,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:00-14:00,16:00-19:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13041801236",
+   "name": "Duet Cortines",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.399221,
+   "lon": 2.143478,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:30-14:00,15:00-19:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13070524859",
+   "name": "Ferretería Dalmau",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.356507,
+   "lon": 2.03088,
+   "address": "Carrer Primer de Maig 79, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13072210051",
+   "name": "La Casa de las Cortinas",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.35642,
+   "lon": 2.033543,
+   "address": "Carrer Ramon Llull 18, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13078093881",
+   "name": "Reformas Eralins Reformas Barcelona",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.485693,
+   "lon": 2.066476,
+   "address": "Carrer de Roc Codó, 08174 sant cugat del vallès",
+   "website": "https://reformaseralins.com",
+   "phone": "+34931815051",
+   "opening_hours": "Mo-Fr 08:00-20:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13155133311",
+   "name": "Aplicagas",
+   "kind": "Flooring shop",
+   "groups": [
+    "wood",
+    "ceramic",
+    "fabric",
+    "cork"
+   ],
+   "lat": 41.344889,
+   "lon": 2.027652,
+   "address": "Plaça de la Bóbila 3, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13167045259",
+   "name": "Constructora Hermanos Cabello",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.347873,
+   "lon": 2.025523,
+   "address": "Carrer de Johan Pfaff 28, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13167294380",
+   "name": "Lober",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.348986,
+   "lon": 2.027445,
+   "address": "Ronda de Sant Ramon 88, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13167294382",
+   "name": "Lober",
+   "kind": "Flooring shop",
+   "groups": [
+    "wood",
+    "ceramic",
+    "fabric",
+    "cork"
+   ],
+   "lat": 41.349037,
+   "lon": 2.027288,
+   "address": "Ronda de Sant Ramon 88, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13167294383",
+   "name": "Lober",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.348909,
+   "lon": 2.027466,
+   "address": "Ronda de Sant Ramon 88, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13167305737",
+   "name": "Cortinas Mari",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.347813,
+   "lon": 2.02773,
+   "address": "Ronda de Sant Ramon 92, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13176510325",
+   "name": "Ferretería Gaudí",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.348432,
+   "lon": 2.028521,
+   "address": "Carrer Antoni Gaudí 75, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13180011136",
+   "name": "Sumibat",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.404622,
+   "lon": 2.203501,
+   "address": "Carrer Lope de Vega 106",
+   "website": "",
+   "phone": "+34 934 57 64 46",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13197436233",
+   "name": "Ferretería Piqueras",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.350633,
+   "lon": 2.029946,
+   "address": "Carrer de Girona 31, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13202523305",
+   "name": "Habitat Servi",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.349954,
+   "lon": 2.030643,
+   "address": "Carrer Llibertat 37, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13203487301",
+   "name": "Retales Txiki",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.449816,
+   "lon": 2.233517,
+   "address": "Passatge del Riu Mogent, 08917",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:00-14:30, 17:00-19:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13203682536",
+   "name": "TC Interiors",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.378929,
+   "lon": 2.133452,
+   "address": "",
+   "website": "https://tc-interiors.es/",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13227421182",
+   "name": "Keymer",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.348639,
+   "lon": 2.029273,
+   "address": "Carrer Antoni Gaudí 64, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13233239116",
+   "name": "Sant Boi Studi",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.351885,
+   "lon": 2.030872,
+   "address": "Plaça de Teresa Valls i Diví 5, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13250823334",
+   "name": "Tallers Joan",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.37281,
+   "lon": 2.163155,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13259828872",
+   "name": "Construcciones Lyon MM",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.349708,
+   "lon": 2.033944,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13279236462",
+   "name": "Drogueria Pinturas Mafd",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.347526,
+   "lon": 2.033598,
+   "address": "Carrer Eusebi Güell 39, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13279509510",
+   "name": "Drogueria Pinturas Mafd",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.347437,
+   "lon": 2.033606,
+   "address": "Carrer de Montmany 14, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13282637544",
+   "name": "Interiorismo y Reformas Cover",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.347055,
+   "lon": 2.035738,
+   "address": "Carrer de Francesc Pi i Margall 76, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13282680232",
+   "name": "Grupo 3G",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.3478,
+   "lon": 2.035767,
+   "address": "Carrer Eusebi Güell 5, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13288814099",
+   "name": "Corbacho",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.387624,
+   "lon": 2.157887,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13294128682",
+   "name": "Gallegos Vargas 2020",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.356396,
+   "lon": 2.03163,
+   "address": "Carrer Primer de Maig 48, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13406379102",
+   "name": "Mar-Pa",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.437196,
+   "lon": 2.159243,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13437859902",
+   "name": "Marite Cortinas y Ropa de Hogar",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.44907,
+   "lon": 2.233369,
+   "address": "Passatge del Riu Congost 8, 08917",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13444480459",
+   "name": "Ferretería Nuria",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.436931,
+   "lon": 2.189557,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13444480467",
+   "name": "La Casa Gran",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.43718,
+   "lon": 2.190951,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13504619801",
+   "name": "Cadena 88",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.445703,
+   "lon": 2.243778,
+   "address": "Carrer de Guifré 110-116, 08912",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:00-13:30, 16:30-20:00; Sa 09:30-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13524711560",
+   "name": "Ferreteria Jacquard",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.563574,
+   "lon": 2.019612,
+   "address": "Avinguda de Jacquard 42, 08222 Terrassa",
+   "website": "",
+   "phone": "+34 937 869 426",
+   "opening_hours": "Mo-Fr 09:00-13:30,17:00-20:00; Sa 09:00-13:30; PH off",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13570800901",
+   "name": "ELIM Home",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.44892,
+   "lon": 2.248616,
+   "address": "Carrer de Mar, 08911",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Sa 09:30-21:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13613850536",
+   "name": "Ferreteria Flavià",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.449097,
+   "lon": 1.966683,
+   "address": "Plaça Charlie Rivel 17, 08740 Sant Andreu de la Barca",
+   "website": "www.cadena88.com/flavia",
+   "phone": "+34 936825755",
+   "opening_hours": "Mo-Fr 08:30-13:30,16:00-20:30; Sa 08:30-14:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13649439401",
+   "name": "Toldos i Cortines Bàrbara",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.448437,
+   "lon": 2.237483,
+   "address": "Rambla de Sant Joan 45, 08912",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13686933838",
+   "name": "Obramat",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.461788,
+   "lon": 2.235367,
+   "address": "Avinguda del Conflent, 08915 Badalona",
+   "website": "https://www.obramat.es/almacenes/obramat-badalona.html",
+   "phone": "+34 934003131",
+   "opening_hours": "Mo-Sa 07:00-21:00",
+   "brand": "Bricoman"
+  },
+  {
+   "id": "OSM-n13723535378",
+   "name": "Taller Jual",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.379677,
+   "lon": 2.132598,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Th 09:30-13:30,16:30-19:00; Fr 09:30-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13723553002",
+   "name": "Rehabilitaciones",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.343099,
+   "lon": 2.036795,
+   "address": "Carrer Joan Miró 27, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13730019144",
+   "name": "Copincat",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.343604,
+   "lon": 2.037779,
+   "address": "Carrer Bonavista 22, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13743421962",
+   "name": "Ferreteria Verdun",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.440117,
+   "lon": 2.174725,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13745908953",
+   "name": "Cortinas Carmen",
+   "kind": "Curtain shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.343753,
+   "lon": 2.038261,
+   "address": "Carrer Bonavista 3-5, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13755466001",
+   "name": "Ferretería El Casal",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.418647,
+   "lon": 2.17242,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13770716579",
+   "name": "Jordi Fernández Rehabilitaciones",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.34495,
+   "lon": 2.038075,
+   "address": "Carrer d'Anselm Clavé 17, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13775846656",
+   "name": "Jordi Fernández Rehabilitaciones",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.344932,
+   "lon": 2.038405,
+   "address": "Carrer d'Anselm Clavé 13, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13790185014",
+   "name": "Cool Reformes",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.34264,
+   "lon": 2.040728,
+   "address": "Carrer de Marià Fortuny 11-15, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13790322720",
+   "name": "H&L",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.34303,
+   "lon": 2.041065,
+   "address": "Carrer Joan Salvat i Papasseit 56, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13793753374",
+   "name": "Ingsol",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.343808,
+   "lon": 2.040196,
+   "address": "Carrer Jaume I 71-73, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13813359909",
+   "name": "MGM Reformas",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.341696,
+   "lon": 2.039857,
+   "address": "Carrer de Mossèn Jacint Verdaguer 73, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13899458578",
+   "name": "Cerámicas Lanau",
+   "kind": "Tile shop",
+   "groups": [
+    "ceramic",
+    "stone"
+   ],
+   "lat": 41.443037,
+   "lon": 2.176103,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13899465353",
+   "name": "Cerámicas Lanau",
+   "kind": "Tile shop",
+   "groups": [
+    "ceramic",
+    "stone"
+   ],
+   "lat": 41.44292,
+   "lon": 2.175671,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13924562301",
+   "name": "Cadena 88",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.460119,
+   "lon": 1.958625,
+   "address": "Polígon Can Fuster 8, 08740 Sant Andreu de la Barca",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 08:00-17:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13926013214",
+   "name": "TodoGres",
+   "kind": "Flooring shop",
+   "groups": [
+    "wood",
+    "ceramic",
+    "fabric",
+    "cork"
+   ],
+   "lat": 41.452885,
+   "lon": 1.970553,
+   "address": "Passatge de Màlaga 2-4, 08740 Sant Andreu de la Barca",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n13965819646",
+   "name": "Proinver Reformes Catalunya",
+   "kind": "Stonemason",
+   "groups": [
+    "stone"
+   ],
+   "lat": 41.34527,
+   "lon": 2.038143,
+   "address": "Carrer Cardenal Vidal i Barraquer 3, 08830 Sant Boi de Llobregat",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14063469269",
+   "name": "Saltoki",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.296081,
+   "lon": 2.012268,
+   "address": "",
+   "website": "https://www.saltoki.com",
+   "phone": "+34 936 33 53 81",
+   "opening_hours": "Mo-Fr 06:30-19:30; Sa 08:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14063469286",
+   "name": "Saltoki",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.355364,
+   "lon": 2.091898,
+   "address": "",
+   "website": "https://www.saltoki.com",
+   "phone": "+34 932 96 81 17",
+   "opening_hours": "Mo-Fr 06:30-19:30; Sa 08:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14063469287",
+   "name": "Saltoki",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.532375,
+   "lon": 2.103104,
+   "address": "",
+   "website": "https://www.saltoki.com",
+   "phone": "+34 937 46 46 34",
+   "opening_hours": "Mo-Fr 07:00-19:30; Sa 08:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14063469296",
+   "name": "Saltoki",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.387237,
+   "lon": 2.037712,
+   "address": "",
+   "website": "https://www.saltoki.com",
+   "phone": "+34 938 40 52 01",
+   "opening_hours": "Mo-Fr 06:30-19:30; Sa 08:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14210306139",
+   "name": "Ferreteria Terrassa",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.569356,
+   "lon": 2.018929,
+   "address": "Passeig del Vint-i-dos de Juliol 534, 08222 Terrassa",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:30-13:30,17:00-20:30; Sa 10:00-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14219780738",
+   "name": "Ferreteria Ali",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.369274,
+   "lon": 2.133785,
+   "address": "Carrer de la Constitució 113",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Sa 09:00-19:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14257728704",
+   "name": "Ferreteria Badalonesa",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.447612,
+   "lon": 2.235908,
+   "address": "Carrer d'Osca 6-1, 08912",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 09:30-13:30, 16:30-20:00; Sa 09:30-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14274338801",
+   "name": "Tot Color",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.403881,
+   "lon": 2.206285,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 08:00-13:00, 15:30-18:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14275334903",
+   "name": "TUTU Studio",
+   "kind": "Carpet shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.394757,
+   "lon": 2.172617,
+   "address": "Carrer de la Diputació 341, 08009 Barcelona",
+   "website": "https://tutustudio.es",
+   "phone": "+34 622 21 19 29",
+   "opening_hours": "Mo-Su 11:30-21:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14302334668",
+   "name": "El Instalador",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.413959,
+   "lon": 2.183153,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14354505601",
+   "name": "Alaball",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.377276,
+   "lon": 2.155038,
+   "address": "Carrer de Sepúlveda 46, 08015 Barcelona",
+   "website": "https://alaballtools.com",
+   "phone": "+34 623 97 89 25",
+   "opening_hours": "Mo-Fr 08:30-14:00,15:30-18:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14365399559",
+   "name": "refora",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.41176,
+   "lon": 2.181179,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14371102686",
+   "name": "SiaBiosca",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.478465,
+   "lon": 1.924179,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14377588301",
+   "name": "Ferretería Enric Granados",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.393601,
+   "lon": 2.154982,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14387331201",
+   "name": "Oscars Colors",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.409675,
+   "lon": 2.181296,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-n14431738965",
+   "name": "Würth",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.54606,
+   "lon": 2.029016,
+   "address": "Carrer de l'Anoia local, 08223 Terrassa",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 07:00-19:00",
+   "brand": "Würth"
+  },
+  {
+   "id": "OSM-w24728217",
+   "name": "Leroy Merlin",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.32964,
+   "lon": 2.048502,
+   "address": "Avinguda de la Marina 17",
+   "website": "https://www.leroymerlin.es/",
+   "phone": "+34 936548830",
+   "opening_hours": "Mo-Sa 09:45-22:00",
+   "brand": "Leroy Merlin"
+  },
+  {
+   "id": "OSM-w49249796",
+   "name": "Bricocentro",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.506217,
+   "lon": 1.903372,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w125697703",
+   "name": "Saltoki",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.609981,
+   "lon": 2.303356,
+   "address": "",
+   "website": "https://www.saltoki.com",
+   "phone": "+34 938 40 52 00",
+   "opening_hours": "Mo-Fr 07:00-19:30; Sa 08:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w142642880",
+   "name": "Bauhaus",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.294018,
+   "lon": 2.008495,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Sa 08:30-21:00",
+   "brand": "Bauhaus"
+  },
+  {
+   "id": "OSM-w178539162",
+   "name": "La Plataforma de la Construcción",
+   "kind": "Building supplies (trade)",
+   "groups": [
+    "concrete",
+    "brick",
+    "stone",
+    "ceramic",
+    "wood"
+   ],
+   "lat": 41.427144,
+   "lon": 2.231465,
+   "address": "",
+   "website": "https://www.laplataforma.es/",
+   "phone": "+34 93 462 72 10",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w187012626",
+   "name": "Leroy Merlin",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.512372,
+   "lon": 2.10518,
+   "address": "Centre Comercial Via Sabadell, 08205 Sabadell",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": "Leroy Merlin"
+  },
+  {
+   "id": "OSM-w208021189",
+   "name": "Prodelec",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.547952,
+   "lon": 2.229529,
+   "address": "carrer Octavi Lecante 8-10, 08100",
+   "website": "http://www.prodelec.es/",
+   "phone": "+34 935707254",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w208267445",
+   "name": "Brico Dépôt",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.580276,
+   "lon": 2.251478,
+   "address": "carrer La Bassa, 08150 Parets del Vallès",
+   "website": "",
+   "phone": "+34 935739272",
+   "opening_hours": "Mo-Sa 09:00-21:00",
+   "brand": "Brico Dépôt"
+  },
+  {
+   "id": "OSM-w218202319",
+   "name": "Cementos Mollet",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.537899,
+   "lon": 2.203088,
+   "address": "Avinguda de Rafael Casanova 116",
+   "website": "http://www.gamma.es/",
+   "phone": "+34 935931154",
+   "opening_hours": "Mo-Fr 07:00-13:00,14:30-19:00; Sa 08:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w218755183",
+   "name": "Mausa",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.50952,
+   "lon": 2.189088,
+   "address": "Carrer de Can Milans 2, 08110 Montcada i Reixac",
+   "website": "www.mausa.es",
+   "phone": "+34 935650555",
+   "opening_hours": "Mo-Th 07:00-18:15; Fr 07:00-17:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w234908179",
+   "name": "Leroy Merlin",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.459286,
+   "lon": 2.227736,
+   "address": "Carrer de Dinamarca 4, 08917",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Sa 07:00-21:00",
+   "brand": "Leroy Merlin"
+  },
+  {
+   "id": "OSM-w295239026",
+   "name": "Prolians Metalco",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.328301,
+   "lon": 2.084077,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w297092736",
+   "name": "Bauhaus",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.42676,
+   "lon": 2.186407,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w365148076",
+   "name": "Leroy Merlin",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.481845,
+   "lon": 2.045254,
+   "address": "Carrertera de Rubí 7, 08174 Sant Cugat del Vallès",
+   "website": "",
+   "phone": "+34 935 63 51 51",
+   "opening_hours": "Mo-Sa 07:00-22:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w368106640",
+   "name": "Ferrolan",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.469252,
+   "lon": 2.188912,
+   "address": "Carretera de la Roca 5.6",
+   "website": "https://ferrolan.es/",
+   "phone": "+34 933919011",
+   "opening_hours": "Mo-Fr 07:30-13:00,15:00-20:00; Sa 08:00-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w396363434",
+   "name": "Grupo Schröder",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.576899,
+   "lon": 2.252691,
+   "address": "Carretera C-17 16.667",
+   "website": "http://www.gruposchroder.com",
+   "phone": "+34 935731003",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w521581823",
+   "name": "Azumay",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.547087,
+   "lon": 2.159631,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w531843975",
+   "name": "Leroy Merlin",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.329274,
+   "lon": 2.047946,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": "Leroy Merlin"
+  },
+  {
+   "id": "OSM-w586657877",
+   "name": "Saltoki",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.518401,
+   "lon": 2.156008,
+   "address": "",
+   "website": "https://www.saltoki.com",
+   "phone": "+34 936 25 96 00",
+   "opening_hours": "Mo-Fr 06:30-19:30; Sa 08:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w639332222",
+   "name": "Amigó",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.606538,
+   "lon": 2.085355,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w646905271",
+   "name": "Saltoki",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.428104,
+   "lon": 2.201485,
+   "address": "",
+   "website": "https://www.saltoki.com",
+   "phone": "+34 934 98 77 13",
+   "opening_hours": "Mo-Fr 06:30-19:30; Sa 08:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w647457042",
+   "name": "Bauhaus",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.357571,
+   "lon": 2.140009,
+   "address": "",
+   "website": "",
+   "phone": "+34 932231923",
+   "opening_hours": "Mo-Sa 07:00-21:00",
+   "brand": "Bauhaus"
+  },
+  {
+   "id": "OSM-w707305727",
+   "name": "Dicopex",
+   "kind": "Building supplies (trade)",
+   "groups": [
+    "concrete",
+    "brick",
+    "stone",
+    "ceramic",
+    "wood"
+   ],
+   "lat": 41.356427,
+   "lon": 2.110654,
+   "address": "Narcís Monturiol 6, 08950 Esplugues de Llobregat",
+   "website": "https://www.dicopex.com",
+   "phone": "+34 933 35 93 53",
+   "opening_hours": "Mo-Tu 08:30-13:30,15:00-18:00; Fr 08:30-13:30",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w769705302",
+   "name": "Ferreteria Maranges",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.492573,
+   "lon": 2.148713,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w772850314",
+   "name": "Ferreteria Bacarisas",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.474576,
+   "lon": 1.932282,
+   "address": "",
+   "website": "https://bacarisas.com/",
+   "phone": "+34 93 775 02 25",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w902145879",
+   "name": "Salvador Escoda",
+   "kind": "Hardware store",
+   "groups": [
+    "metal",
+    "paint"
+   ],
+   "lat": 41.523611,
+   "lon": 2.128231,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w986362659",
+   "name": "Valentine Decocenter Mollet",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.537563,
+   "lon": 2.216905,
+   "address": "Carrer de Can Fàbregas 8, 08100 Mollet del Vallès",
+   "website": "https://pmontcada.com/",
+   "phone": "+34935701349",
+   "opening_hours": "Mo-Fr 08:30-13:00,16:00-19:00; Sa 10:30-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w1091779670",
+   "name": "Obramat",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.562917,
+   "lon": 2.036199,
+   "address": "Avinguda del Vallès 484-490, 08227 Terrassa",
+   "website": "https://www.obramat.es/nuestros-almacenes/bm-terrassa.html",
+   "phone": "+34938294301",
+   "opening_hours": "Mo-Sa 07:00-21:00",
+   "brand": "Bricoman"
+  },
+  {
+   "id": "OSM-w1186002287",
+   "name": "Leroy Merlin",
+   "kind": "DIY store",
+   "groups": [
+    "wood",
+    "ceramic",
+    "paint",
+    "wallpaper",
+    "metal",
+    "fabric",
+    "concrete",
+    "brick"
+   ],
+   "lat": 41.513483,
+   "lon": 2.105354,
+   "address": "Centre Comercial Via Sabadell, 08205 Sabadell",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": "Leroy Merlin"
+  },
+  {
+   "id": "OSM-w1245832904",
+   "name": "Industrial Vimatex",
+   "kind": "Fabric shop",
+   "groups": [
+    "fabric"
+   ],
+   "lat": 41.61328,
+   "lon": 2.140576,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w1245832908",
+   "name": "Gescoven",
+   "kind": "Flooring shop",
+   "groups": [
+    "wood",
+    "ceramic",
+    "fabric",
+    "cork"
+   ],
+   "lat": 41.611723,
+   "lon": 2.141216,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w1300777443",
+   "name": "Montó",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.353482,
+   "lon": 2.105697,
+   "address": "",
+   "website": "",
+   "phone": "",
+   "opening_hours": "Mo-Fr 07:30-13:00,16:00-19:30; Sa 09:00-13:00",
+   "brand": ""
+  },
+  {
+   "id": "OSM-w1494606055",
+   "name": "BigMat City Sant Fost (ForceMat)",
+   "kind": "Building supplies (trade)",
+   "groups": [
+    "concrete",
+    "brick",
+    "stone",
+    "ceramic",
+    "wood"
+   ],
+   "lat": 41.529424,
+   "lon": 2.222754,
+   "address": "Carrer de Barcelona 168, 08105 Sant Fost de Campsentelles",
+   "website": "",
+   "phone": "",
+   "opening_hours": "",
+   "brand": "BigMat"
+  },
+  {
+   "id": "OSM-w1517222261",
+   "name": "Centro Procolor",
+   "kind": "Paint shop",
+   "groups": [
+    "paint"
+   ],
+   "lat": 41.369453,
+   "lon": 2.076814,
+   "address": "Carrer dels Frares 5, 08970 Sant Joan Despí",
+   "website": "http://www.pintaydecora.es/",
+   "phone": "+34 931929753",
+   "opening_hours": "Mo-Fr 07:30-13:00,15:30-19:00; Sa 09:00-13:00; Su,PH off",
+   "brand": ""
+  }
+ ]
+}

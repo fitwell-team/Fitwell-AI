@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  clusters, findPlace, GROUP_NAMES, groupFor, kmText, loadCatalog, myLocation, priceText, savePlace, search, similar,
-  unitText,
+  clusters, findPlace, GROUP_NAMES, groupFor, kmText, loadCatalog, myLocation, priceText, savePlace, search, shopsNear,
+  similar, unitText,
   type Catalog, type Hit, type Place, type Product,
 } from "@/lib/vendors";
 
@@ -86,13 +86,14 @@ export function NearbyVendors({ labels, place, radius, onOpen }: {
   const inside = all.filter((h) => h.km <= radius);
   const look = search(cat, group, place, true).filter((h) => h.km <= radius);
   const shown = clusters(inside);
+  const shops = shopsNear(cat, group, place, radius);
   return (
     <div className="vendors">
       <h3>{GROUP_NAMES[group] ?? group} · {inside.length} product{inside.length === 1 ? "" : "s"} within {radius} km</h3>
       {shown.length === 0 && (
         <p className="status">
-          Nothing within {radius} km.
-          {all.length > 0 ? <> Nearest: <b>{all[0].p.vendor}</b>, {kmText(all[0].km)} away. Widen the radius to see it.</> : " The catalogue has no vendors for this material yet."}
+          No product lists within {radius} km.
+          {all.length > 0 ? <> Nearest: <b>{all[0].p.vendor}</b>, {kmText(all[0].km)} away. Widen the radius to see it.</> : " The catalogue has no products for this material yet."}
         </p>
       )}
       {(showAll ? shown : shown.slice(0, 8)).map((c) => (
@@ -112,6 +113,18 @@ export function NearbyVendors({ labels, place, radius, onOpen }: {
         <button className="btn light" style={{ margin: "8px 0" }} onClick={() => setShowAll(!showAll)}>
           {showAll ? "Show fewer" : `Show all ${shown.length} collections`}
         </button>
+      )}
+      {shops.length > 0 && (
+        <details className="lookalike" open={shown.length === 0}>
+          <summary>Other shops nearby that may sell {(GROUP_NAMES[group] ?? group).toLowerCase()} · {shops.length}</summary>
+          <ul>{shops.slice(0, 15).map(({ sh, km: d }) => (
+            <li key={sh.id} className="shop"><b>{sh.name}</b> <span className="muted">{sh.kind} · {kmText(d)}</span>
+              <small>{sh.address || "Address not given"}{sh.opening_hours ? ` · ${sh.opening_hours}` : ""}
+                {" · "}<a href={`https://www.openstreetmap.org/?mlat=${sh.lat}&mlon=${sh.lon}#map=17/${sh.lat}/${sh.lon}`} target="_blank" rel="noreferrer">map</a>
+                {sh.website && <>{" · "}<a href={sh.website} target="_blank" rel="noreferrer">website</a></>}</small>
+            </li>))}</ul>
+          <small>No product list or prices for these shops. {cat.shops_licence}</small>
+        </details>
       )}
       {look.length > 0 && (
         <details className="lookalike">
