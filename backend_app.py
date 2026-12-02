@@ -11,6 +11,9 @@ import tempfile
 import csv
 import urllib.error
 import urllib.request
+import io
+import json
+import re
 from pathlib import Path
 
 from flask import Flask, jsonify, request, send_file
@@ -19,9 +22,16 @@ from flask_cors import CORS
 from fitwell_interior_design import redesign_room
 
 app = Flask(__name__)
-origins = os.environ.get("FITWELL_ALLOWED_ORIGINS", "http://localhost:8000")
+origins = os.environ.get("FITWELL_ALLOWED_ORIGINS", "*")
 CORS(app, resources={r"/api/*": {"origins": [item.strip() for item in origins.split(",")]}})
 ROOT = Path(__file__).resolve().parent
+ROOM3D = ROOT / "room3d"
+ROOM3D_OUT = ROOM3D / "outputs"
+
+
+def room_slug(name: str) -> str:
+    value = re.sub(r"[^A-Za-z0-9_-]+", "-", name or "").strip("-")[:60]
+    return value or "plan"
 
 
 @app.get("/api/features")
@@ -61,6 +71,71 @@ def projects():
         {"name": "meltflex_skills", "role": "external design and 3D API skills"},
         {"name": "AIA25_Studio", "role": "sustainability and GWP research"},
     ]})
+
+
+@app.get("/api/room3d/projects")
+def room3d_projects():
+    """List saved floor-plan projects for the browser 2D-to-3D planner."""
+    ROOM3D_OUT.mkdir(parents=True, exist_ok=True)
+    return jsonify(sorted((p.parent.name for p in ROOM3D_OUT.glob("*/plan.json")),
+                          key=lambda name: (ROOM3D_OUT / name / "plan.json").stat().st_mtime,
+                          reverse=True))
+
+
+@app.get("/api/room3d/projects/<name>/plan.json")
+def room3d_plan(name):
+    safe = room_slug(name)
+    if safe != name:
+        return jsonify({"error": "invalid project name"}), 400
+    path = ROOM3D_OUT / safe / "plan.json"
+    if not path.is_file():
+        return jsonify({"error": "project not found"}), 404
+    return app.response_class(path.read_bytes(), mimetype="application/json")
+
+
+@app.post("/api/room3d/detect")
+def room3d_detect():
+    """Run the repository's room3d/plan_to_room.py detector on an uploaded plan."""
+    from PIL import Image
+    import sys
+    sys.path.insert(0, str(ROOM3D))
+    import plan_to_room
+
+    name = room_slug(request.args.get("name", "plan"))
+    width = request.args.get("width_m", type=float)
+    upload = request.get_data()
+    if not upload:
+        return jsonify({"error": "upload a PNG or JPG floor plan"}), 400
+    ROOM3D_OUT.mkdir(parents=True, exist_ok=True)
+    folder = ROOM3D_OUT / name
+    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        image = Image.open(io.BytesIO(upload)).convert("RGB")
+    except Exception:
+        return jsonify({"error": "Fitwell could not read that plan image"}), 422
+    source = folder / "plan_source.png"
+    image.save(source)
+    try:
+        detected = plan_to_room.detect(source, width_m=width)
+    except SystemExit as error:
+        return jsonify({"error": str(error)}), 422
+    plan = detected["plan"]
+    plan.update({"name": name, "image": "plan_source.png"})
+    (folder / "plan.json").write_text(json.dumps(plan, indent=1), encoding="utf-8")
+    return jsonify({"name": name, "plan": plan})
+
+
+@app.post("/api/room3d/save")
+def room3d_save():
+    data = request.get_json(silent=True) or {}
+    name = room_slug(data.get("name"))
+    plan = data.get("plan")
+    if not isinstance(plan, dict):
+        return jsonify({"error": "plan is required"}), 400
+    folder = ROOM3D_OUT / name
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "plan.json").write_text(json.dumps(plan, indent=1), encoding="utf-8")
+    return jsonify({"ok": True, "name": name})
 
 
 @app.get("/api/matsynth/source")
