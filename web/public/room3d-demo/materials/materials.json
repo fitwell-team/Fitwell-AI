@@ -1,0 +1,247 @@
+[
+  {
+    "name": "0325 Marble Wall 01",
+    "category": "ceramic",
+    "file": "ceramic/0325_marble_wall_01.jpg",
+    "thumb": "ceramic/0325_marble_wall_01_thumb.jpg",
+    "tile_m": 0.6
+  },
+  {
+    "name": "1257 Dark Stone Tiles",
+    "category": "ceramic",
+    "file": "ceramic/1257_dark_stone_tiles.jpg",
+    "thumb": "ceramic/1257_dark_stone_tiles_thumb.jpg",
+    "tile_m": 0.6
+  },
+  {
+    "name": "Cgbc Grey Matte Tiles 001",
+    "category": "ceramic",
+    "file": "ceramic/cgbc_grey_matte_tiles_001.jpg",
+    "thumb": "ceramic/cgbc_grey_matte_tiles_001_thumb.jpg",
+    "tile_m": 0.6
+  },
+  {
+    "name": "St Ceramic Tiling 032",
+    "category": "ceramic",
+    "file": "ceramic/st_ceramic_tiling_032.jpg",
+    "thumb": "ceramic/st_ceramic_tiling_032_thumb.jpg",
+    "tile_m": 0.6
+  },
+  {
+    "name": "Acg Asphalt 027 B",
+    "category": "concrete",
+    "file": "concrete/acg_asphalt_027_b.jpg",
+    "thumb": "concrete/acg_asphalt_027_b_thumb.jpg",
+    "tile_m": 1.5
+  },
+  {
+    "name": "Ms Concrete 005  Moss 002",
+    "category": "concrete",
+    "file": "concrete/ms_concrete_005__moss_002.jpg",
+    "thumb": "concrete/ms_concrete_005__moss_002_thumb.jpg",
+    "tile_m": 1.5
+  },
+  {
+    "name": "Ms Concrete 042 D  Moss 003",
+    "category": "concrete",
+    "file": "concrete/ms_concrete_042_d__moss_003.jpg",
+    "thumb": "concrete/ms_concrete_042_d__moss_003_thumb.jpg",
+    "tile_m": 1.5
+  },
+  {
+    "name": "Th Concrete Wall 008",
+    "category": "concrete",
+    "file": "concrete/th_concrete_wall_008.jpg",
+    "thumb": "concrete/th_concrete_wall_008_thumb.jpg",
+    "tile_m": 1.5
+  },
+  {
+    "name": "1782 Fabric Silk",
+    "category": "fabric",
+    "file": "fabric/1782_fabric_silk.jpg",
+    "thumb": "fabric/1782_fabric_silk_thumb.jpg",
+    "tile_m": 0.4
+  },
+  {
+    "name": "Acg Fabric 007",
+    "category": "fabric",
+    "file": "fabric/acg_fabric_007.jpg",
+    "thumb": "fabric/acg_fabric_007_thumb.jpg",
+    "tile_m": 0.4
+  },
+  {
+    "name": "Acg Fabric 071",
+    "category": "fabric",
+    "file": "fabric/acg_fabric_071.jpg",
+    "thumb": "fabric/acg_fabric_071_thumb.jpg",
+    "tile_m": 0.4
+  },
+  {
+    "name": "1160 Fake Croc",
+    "category": "leather",
+    "file": "leather/1160_fake_croc.jpg",
+    "thumb": "leather/1160_fake_croc_thumb.jpg",
+    "tile_m": 0.5
+  },
+  {
+    "name": "Acg Leather 013",
+    "category": "leather",
+    "file": "leather/acg_leather_013.jpg",
+    "thumb": "leather/acg_leather_013_thumb.jpg",
+    "tile_m": 0.5
+  },
+  {
+    "name": "Acg Leather 028",
+    "category": "leather",
+    "file": "leather/acg_leather_028.jpg",
+    "thumb": "leather/acg_leather_028_thumb.jpg",
+    "tile_m": 0.5
+  },
+  {
+    "name": "Ms Leatherstitch 082",
+    "category": "leather",
+    "file": "leather/ms_leatherstitch_082.jpg",
+    "thumb": "leather/ms_leatherstitch_082_thumb.jpg",
+    "tile_m": 0.5
+  },
+  {
+    "name": "Acg Terrazzo 006",
+    "category": "marble",
+    "file": "marble/acg_terrazzo_006.jpg",
+    "thumb": "marble/acg_terrazzo_006_thumb.jpg",
+    "tile_m": 1.0
+  },
+  {
+    "name": "Cgbc Granite 008 Large",
+    "category": "marble",
+    "file": "marble/cgbc_granite_008_large.jpg",
+    "thumb": "marble/cgbc_granite_008_large_thumb.jpg",
+    "tile_m": 1.0
+  },
+  {
+    "name": "0193 Aluminium Brushed",
+    "category": "metal",
+    "file": "metal/0193_aluminium_brushed.jpg",
+    "thumb": "metal/0193_aluminium_brushed_thumb.jpg",
+    "tile_m": 1.0
+  },
+  {
+    "name": "0500 Sci Fi 007",
+    "category": "metal",
+    "file": "metal/0500_sci_fi_007.jpg",
+    "thumb": "metal/0500_sci_fi_007_thumb.jpg",
+    "tile_m": 1.0
+  },
+  {
+    "name": "0911 Metal Portcullis Gate Damaged",
+    "category": "metal",
+    "file": "metal/0911_metal_portcullis_gate_damaged.jpg",
+    "thumb": "metal/0911_metal_portcullis_gate_damaged_thumb.jpg",
+    "tile_m": 1.0
+  },
+  {
+    "name": "Th Green Metal Rust",
+    "category": "metal",
+    "file": "metal/th_green_metal_rust.jpg",
+    "thumb": "metal/th_green_metal_rust_thumb.jpg",
+    "tile_m": 1.0
+  },
+  {
+    "name": "1391 Brickswith Paint",
+    "category": "plaster",
+    "file": "plaster/1391_brickswith_paint.jpg",
+    "thumb": "plaster/1391_brickswith_paint_thumb.jpg",
+    "tile_m": 1.5
+  },
+  {
+    "name": "Cgbc White Stucco Wall 001",
+    "category": "plaster",
+    "file": "plaster/cgbc_white_stucco_wall_001.jpg",
+    "thumb": "plaster/cgbc_white_stucco_wall_001_thumb.jpg",
+    "tile_m": 1.5
+  },
+  {
+    "name": "Js Wall Padded 001",
+    "category": "plaster",
+    "file": "plaster/js_wall_padded_001.jpg",
+    "thumb": "plaster/js_wall_padded_001_thumb.jpg",
+    "tile_m": 1.5
+  },
+  {
+    "name": "0309 Concrete 010",
+    "category": "stone",
+    "file": "stone/0309_concrete_010.jpg",
+    "thumb": "stone/0309_concrete_010_thumb.jpg",
+    "tile_m": 0.8
+  },
+  {
+    "name": "0484 Concrete 085",
+    "category": "stone",
+    "file": "stone/0484_concrete_085.jpg",
+    "thumb": "stone/0484_concrete_085_thumb.jpg",
+    "tile_m": 0.8
+  },
+  {
+    "name": "1283 Modern Concrete 001",
+    "category": "stone",
+    "file": "stone/1283_modern_concrete_001.jpg",
+    "thumb": "stone/1283_modern_concrete_001_thumb.jpg",
+    "tile_m": 0.8
+  },
+  {
+    "name": "Acg Paving Stones 017",
+    "category": "stone",
+    "file": "stone/acg_paving_stones_017.jpg",
+    "thumb": "stone/acg_paving_stones_017_thumb.jpg",
+    "tile_m": 0.8
+  },
+  {
+    "name": "2188 Bruno Copacabana",
+    "category": "terracotta",
+    "file": "terracotta/2188_bruno_copacabana.jpg",
+    "thumb": "terracotta/2188_bruno_copacabana_thumb.jpg",
+    "tile_m": 0.6
+  },
+  {
+    "name": "Acg Tiles 065",
+    "category": "terracotta",
+    "file": "terracotta/acg_tiles_065.jpg",
+    "thumb": "terracotta/acg_tiles_065_thumb.jpg",
+    "tile_m": 0.6
+  },
+  {
+    "name": "Th Brick Wall 002",
+    "category": "terracotta",
+    "file": "terracotta/th_brick_wall_002.jpg",
+    "thumb": "terracotta/th_brick_wall_002_thumb.jpg",
+    "tile_m": 0.6
+  },
+  {
+    "name": "0431 Pw Wood Log",
+    "category": "wood",
+    "file": "wood/0431_pw_wood_log.jpg",
+    "thumb": "wood/0431_pw_wood_log_thumb.jpg",
+    "tile_m": 1.2
+  },
+  {
+    "name": "0707 Deck Metal Gripstrips",
+    "category": "wood",
+    "file": "wood/0707_deck_metal_gripstrips.jpg",
+    "thumb": "wood/0707_deck_metal_gripstrips_thumb.jpg",
+    "tile_m": 1.2
+  },
+  {
+    "name": "1640 Coconut Palm Tree V3",
+    "category": "wood",
+    "file": "wood/1640_coconut_palm_tree_v3.jpg",
+    "thumb": "wood/1640_coconut_palm_tree_v3_thumb.jpg",
+    "tile_m": 1.2
+  },
+  {
+    "name": "1828 Wood Stylized Planks",
+    "category": "wood",
+    "file": "wood/1828_wood_stylized_planks.jpg",
+    "thumb": "wood/1828_wood_stylized_planks_thumb.jpg",
+    "tile_m": 1.2
+  }
+]
