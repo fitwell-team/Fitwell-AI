@@ -12,6 +12,8 @@ import json
 import os
 import re
 import urllib.request
+import urllib.error
+import urllib.parse
 from pathlib import Path
 
 from datasets import Image, load_dataset
@@ -45,14 +47,18 @@ def image_bytes(value) -> bytes | None:
 
 
 def upload(base: str, token: str, bucket: str, key: str, data: bytes, content_type: str) -> None:
-    url = f"{base.rstrip('/')}/storage/v1/object/{bucket}/{key}"
+    url = f"{base.rstrip('/')}/storage/v1/object/{urllib.parse.quote(bucket, safe='')}/{urllib.parse.quote(key, safe='/')}"
     req = urllib.request.Request(url, data=data, method="POST", headers={
         "Authorization": f"Bearer {token}", "apikey": token,
         "Content-Type": content_type, "x-upsert": "true",
     })
-    with urllib.request.urlopen(req, timeout=180) as response:
-        if response.status >= 300:
-            raise RuntimeError(f"upload failed for {key}: HTTP {response.status}")
+    try:
+        with urllib.request.urlopen(req, timeout=180) as response:
+            if response.status >= 300:
+                raise RuntimeError(f"upload failed for {key}: HTTP {response.status}")
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", "replace")[:1000]
+        raise RuntimeError(f"Supabase rejected {key}: HTTP {error.code}: {detail}. Check that bucket '{bucket}' exists and the service-role key belongs to this project.") from error
 
 
 def main() -> None:
