@@ -70,7 +70,7 @@
   css.textContent = `.fv{margin-top:16px;border-top:1px solid #bdcbbf;padding-top:12px}.fv h3{margin:4px 0 8px;font-size:1.05rem}
 .fv .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fv form{display:flex;gap:6px;flex:1;min-width:220px}
 .fv input[type=text]{flex:1;padding:9px 12px;border:1px solid #bdcbbf;border-radius:10px;font:inherit;min-width:0}
-.fv label{display:flex;gap:8px;align-items:center;font-size:.9rem}.fv small,.fv .note{display:block;color:#587269;font-size:.82rem}
+.fv label{display:flex;gap:8px;align-items:center;font-size:.9rem}.fv button:not(.it){border:1.5px solid #16200F;background:#fff;color:#16200F;border-radius:999px;padding:7px 14px;font:inherit;font-size:.85rem;font-weight:500;cursor:pointer;white-space:nowrap}.fv button:not(.it):hover{background:#E6EFDC}.fv input[type=range]{accent-color:#5C8A3E;flex:1}.fv a{color:#4E7A35}.fv label{margin-top:8px}.fv small,.fv .note{display:block;color:#587269;font-size:.82rem}
 .fv ul{list-style:none;margin:6px 0;padding:0}.fv .it{display:flex;justify-content:space-between;gap:10px;width:100%;background:#fff;border:1px solid #dfe5dc;
 border-radius:10px;padding:8px 10px;margin:5px 0;font-weight:500;text-align:left;min-height:0}.fv .it span:last-child{color:#587269;font-size:.85rem;white-space:nowrap}
 .fv details{margin:6px 0}.fv summary{cursor:pointer;font-weight:600}.fv dl{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:.9rem}
