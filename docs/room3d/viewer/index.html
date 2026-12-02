@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitwell · Room 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#16200F;--side:#1F2B1B;--acc:#5C8A3E;--acc2:#7FB069;--bg:#F4F6F0;--line:#E3E7DE;--mute:#9AA394}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font:14px/1.45 "DM Sans",Inter,system-ui,sans-serif;color:var(--ink);background:var(--side);display:grid;grid-template-columns:300px 1fr;gap:10px;padding:10px}
+  aside{color:#E8EDE4;display:flex;flex-direction:column;gap:14px;overflow:auto;padding:8px 6px}
+  .brand{font-weight:700;letter-spacing:.32em;font-size:18px;padding:4px 8px}
+  .brand small{display:block;letter-spacing:.04em;font-weight:400;color:var(--mute);font-size:12px;margin-top:2px}
+  h3{font-size:11px;letter-spacing:.14em;color:var(--mute);margin:6px 8px 2px;font-weight:500}
+  select,button,input[type=range]{font:inherit}
+  select{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #3A4836;background:#2B3627;color:#fff}
+  #surfaces button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin:2px 0;padding:7px 10px;border-radius:9px;border:0;background:transparent;color:#C9CFC4;cursor:pointer}
+  #surfaces button:hover{background:#2B3627}
+  #surfaces button.on{background:#2B3627;color:#fff;box-shadow:inset 3px 0 0 var(--acc2)}
+  #surfaces button i{font-style:normal;font-size:11px;color:var(--mute)}
+  #surfaces button.locked{opacity:.45}
+  main{position:relative;background:var(--bg);border-radius:18px;overflow:hidden}
+  canvas{display:block;width:100%;height:100%}
+  .top{position:absolute;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+  .crumb{background:rgba(255,255,255,.88);padding:8px 14px;border-radius:12px;pointer-events:auto}
+  .crumb b{font-weight:700}
+  .actions{display:flex;gap:8px;pointer-events:auto}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+  .btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .panel{position:absolute;right:16px;bottom:16px;width:340px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(22,32,15,.12);display:none}
+  .panel.show{display:block}
+  .panel h2{margin:0;font-size:17px}
+  .panel .meta{color:#5C6B57;font-size:12px;margin:2px 0 10px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:210px;overflow:auto;padding:2px}
+  .sw{aspect-ratio:1;border-radius:10px;background-size:cover;background-position:center;cursor:pointer;border:2px solid transparent;position:relative}
+  .sw:hover{border-color:var(--acc2)}
+  .sw.on{border-color:var(--acc)}
+  .sw span{position:absolute;left:0;right:0;bottom:0;font-size:9px;line-height:1.2;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));padding:10px 4px 3px;border-radius:0 0 8px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sw.add{display:flex;align-items:center;justify-content:center;background:#ECEFE8;color:#5C6B57;font-size:22px}
+  .row{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:#5C6B57}
+  .row input{flex:1;accent-color:var(--acc)}
+  .row .btn{padding:6px 10px;font-size:12px}
+  .hint{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.9);border-radius:10px;padding:7px 12px;font-size:12px;color:#5C6B57}
+  .empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;color:#5C6B57;padding:40px}
+  .empty code{background:#ECEFE8;padding:2px 6px;border-radius:6px}
+  .fw h4{margin:4px 0 6px;font-size:11px;letter-spacing:.12em;color:#5C6B57;font-weight:500}
+  .fw .grid{grid-template-columns:repeat(5,1fr);max-height:none}
+  .pass{background:#F4F6F0;border-radius:10px;padding:8px 10px;margin:8px 0 6px;font-size:12px;color:#33402E;display:none}
+  .pass b{display:block;font-size:13px;color:var(--ink)}
+  .pass a{color:var(--acc)}
+  .furn{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 6px}
+  .furn button{padding:7px 8px;border-radius:9px;border:1px solid #3A4836;background:#2B3627;color:#E8EDE4;cursor:pointer;font:inherit;font-size:12px;text-align:left}
+  .furn button:hover{border-color:var(--acc2)}
+  .furn button.wide{grid-column:span 2;text-align:center;color:var(--acc2)}
+  .btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  #tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:4px 8px;border-radius:8px;display:none;white-space:nowrap}
+</style>
+<script>window.FITWELL_CATALOG_URLS=['../data/vendor_catalog.json','../../data/vendor_catalog.json']</script>
+<script src="vendors.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@sparkjsdev/spark":"https://sparkjs.dev/releases/spark/2.1.0/spark.module.js"}}
+</script>
+</head>
+<body>
+<aside>
+  <div class="brand">FITWELL<small>Room 3D · change materials</small></div>
+  <div><h3>ROOM</h3><select id="room"></select></div>
+  <div><h3>SURFACES</h3><div id="surfaces"></div></div>
+  <div><h3>FURNITURE · click one, then click the floor</h3><div class="furn" id="furnList"></div>
+    <input type="file" id="glbUp" accept=".glb,.gltf" hidden></div>
+  <div style="margin-top:auto;font-size:12px;color:var(--mute);padding:4px 8px">Floor plans: <a href="../planner/" style="color:var(--acc2)">Fitwell planner</a></div>
+</aside>
+<main>
+  <canvas id="c"></canvas>
+  <div class="top">
+    <div class="crumb">Rooms / <b id="roomName">–</b> <span id="models" style="color:#8F968A;font-size:12px;margin-left:8px"></span></div>
+    <div class="actions">
+      <button class="btn" id="exploreBtn" style="display:none" title="Walk around the full world World Labs Marble imagined from this photo">Explore (Marble)</button>
+      <button class="btn" id="flipBtn" style="display:none" title="Turn the Marble world the right way up">Flip world</button>
+      <button class="btn" id="eyeBtn" style="display:none" title="Stand in the room at eye height and look around">Eye level</button>
+      <button class="btn" id="ceilBtn" style="display:none" title="Show or hide ceilings">Ceilings: off</button>
+      <button class="btn" id="viewBtn" title="Back to the starting view">Photo view</button>
+      <button class="btn" id="resetAll">Reset all</button>
+      <button class="btn dark" id="shot">Save image</button>
+    </div>
+  </div>
+  <div class="panel" id="panel">
+    <h2 id="pName">Surface</h2>
+    <div class="meta" id="pMeta"></div>
+    <div class="fw" id="fw" style="display:none"><h4>FITWELL MATCHES · <span id="fwType"></span></h4><div class="grid" id="fwMats"></div>
+      <div class="pass" id="pass"></div><h4>LIBRARY</h4></div>
+    <div class="grid" id="mats"></div>
+    <div class="row">Tile size <input type="range" id="tile" min="0.1" max="3" step="0.05" value="0.8"><b id="tileV">0.8 m</b></div>
+    <div class="row"><button class="btn" id="rot">Rotate 90°</button><button class="btn" id="resetOne">Original</button><button class="btn" id="sameAll" style="display:none"></button><button class="btn" id="wholeObj" style="display:none"></button><span style="flex:1"></span><span id="matName"></span></div>
+    <div class="row" id="touchRow" style="display:none">Touch-up <button class="btn" id="brAdd">+ Add</button><button class="btn" id="brDel">− Remove</button>
+      <input type="range" id="brSize" min="3" max="40" value="10" title="Brush size"><button class="btn" id="brSave">Save</button></div>
+    <input type="file" id="upload" accept="image/*" hidden>
+    <div id="vendors"></div>
+  </div>
+  <div class="panel" id="fpanel">
+    <h2 id="fName">Furniture</h2>
+    <div class="meta">Drag to move · R rotates · Delete removes</div>
+    <div class="row" style="margin:0 0 8px"><button class="btn on" id="partBody">Upholstery / top</button><button class="btn" id="partFrame">Legs / frame</button></div>
+    <div class="grid" id="fMats"></div>
+    <div class="row">Size <input type="range" id="fScale" min="0.6" max="1.5" step="0.05" value="1"><b id="fScaleV">100%</b></div>
+    <div class="row">Pattern size <input type="range" id="fTile" min="0.1" max="2" step="0.05" value="0.5"><b id="fTileV">0.5 m</b></div>
+    <div class="row"><button class="btn" id="fRot">Rotate 45°</button><button class="btn" id="fDup">Duplicate</button><button class="btn" id="fDel">Remove</button></div>
+    <input type="file" id="fUpload" accept="image/*" hidden>
+  </div>
+  <div class="hint" id="hint">Hover to see surfaces · click one to change its material · drag to look around</div>
+  <div class="empty" id="empty"><div>No rooms built yet.<br><br>From the repo root run<br><code>python room3d/build_room.py path\to\room.jpg</code><br>then refresh this page.</div></div>
+  <div id="tip"></div>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+const $=id=>document.getElementById(id);
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xF4F6F0);
+const cam=new THREE.PerspectiveCamera(50,1,0.05,400);
+const ctl=new OrbitControls(cam,canvas); ctl.enableDamping=true; ctl.rotateSpeed=0.5;
+const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
+const texLoader=new THREE.TextureLoader();
+let root=null, surfaces=[], info=null, sel=null, hover=null, materials=[], home=null, kind='photo', showCeil=false;
+scene.add(new THREE.HemisphereLight(0xffffff,0xd9d4c8,1.6));
+const sun=new THREE.DirectionalLight(0xffffff,1.4);sun.position.set(4,8,5);scene.add(sun);
+
+function resize(){const r=canvas.parentElement.getBoundingClientRect();renderer.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+addEventListener('resize',resize); resize();
+(function loop(){ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)})();
+
+const srgb2lin=c=>c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);
+
+// blurred brightness of the photo: keeps the room's light and shadows, drops the old pattern (veins, weave…)
+async function shadeMap(url,frac=0.018,minPx=6){
+  const im=new Image(); im.src=url; await im.decode();
+  const c=document.createElement('canvas'); c.width=im.width; c.height=im.height;
+  const x=c.getContext('2d',{willReadFrequently:true}); x.filter=`grayscale(1) blur(${Math.max(minPx,Math.round(im.width*frac))}px)`;
+  x.drawImage(im,0,0); return {d:x.getImageData(0,0,c.width,c.height).data,w:c.width,h:c.height};
+}
+// soft things: their light and shadow IS their shape (folds, pleats, cushions) -> keep it sharp
+const SOFT=/curtain|drape|sofa|couch|cushion|pillow|armchair|chair|bed|blanket|throw/i;
+// texture coordinates in metres, projected onto each face of the object from its own side (top, front, sides)
+function boxUV(g){
+  const p=g.attributes.position.array, uv=new Float32Array(p.length/3*2);
+  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3();
+  for(let t=0;t<p.length/9;t++){
+    a.fromArray(p,9*t);b.fromArray(p,9*t+3);c.fromArray(p,9*t+6);
+    n.copy(b).sub(a).cross(c.clone().sub(a)); const ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);
+    for(let k=0;k<3;k++){const i=3*(3*t+k),j=2*(3*t+k);
+      if(ay>=ax&&ay>=az){uv[j]=p[i];uv[j+1]=p[i+2]}else if(ax>=az){uv[j]=p[i+2];uv[j+1]=p[i+1]}else{uv[j]=p[i];uv[j+1]=p[i+1]}}
+  }
+  g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
+}
+// photo rooms: cut each surface along its pixel-sharp outline (ids.png, full photo resolution)
+function clipToOutline(mat,ids,sid,tanH,asp){
+  mat.onBeforeCompile=sh=>{
+    Object.assign(sh.uniforms,{idMap:{value:ids},sid:{value:sid},tanH:{value:tanH},asp:{value:asp}});
+    sh.vertexShader='varying vec3 vW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  vW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader='uniform sampler2D idMap;uniform float sid,tanH,asp;varying vec3 vW;\n'+sh.fragmentShader.replace('void main() {',
+      'void main() {\n  vec2 q=vec2(0.5+vW.x/(-vW.z)/(2.0*tanH),0.5+vW.y/(-vW.z)*asp/(2.0*tanH));\n  if(abs(texture2D(idMap,q).r*255.0-sid)>0.5) discard;');
+  };
+  mat.customProgramCacheKey=()=>'clip'+sid; mat.needsUpdate=true;
+}
+// ---- editable outline map (touch-up brush) ----
+let idsArr=null, idsW=0, idsH=0, idsTex=null, curTanH=1, curAsp=1.33, curRoom='', brush=null, painting=false, brushFill=0, brushDirty=false;
+async function loadIds(url){
+  const im=new Image(); im.src=url; await im.decode();
+  const c=document.createElement('canvas'); c.width=im.width; c.height=im.height;
+  const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(im,0,0);
+  const d=x.getImageData(0,0,c.width,c.height).data; idsW=c.width; idsH=c.height;
+  idsArr=new Uint8Array(idsW*idsH);  // rows flipped: row 0 = bottom, as the shader reads it
+  for(let y=0;y<idsH;y++)for(let i=0;i<idsW;i++)idsArr[(idsH-1-y)*idsW+i]=d[4*(y*idsW+i)];
+  idsTex=new THREE.DataTexture(idsArr,idsW,idsH,THREE.RedFormat,THREE.UnsignedByteType);
+  idsTex.minFilter=idsTex.magFilter=THREE.NearestFilter; idsTex.generateMipmaps=false; idsTex.needsUpdate=true;
+  return idsTex;
+}
+function photoPixel(e){ // pointer -> pixel of the outline map (GL rows)
+  ndc(e); const d=ray.ray.direction; if(d.z>=0)return null;
+  const u=0.5+d.x/(-d.z)/(2*curTanH), v=0.5+d.y/(-d.z)*curAsp/(2*curTanH);
+  return [u*idsW, v*idsH];
+}
+function brushRadius(){return +$('brSize').value*idsW/1000}
+function startStroke(e){
+  const p=photoPixel(e); if(!p||!sel)return false;
+  const sid=sel.userData.meta.id+1;
+  if(brush==='del'){ // pixels taken away go to the surface most common around the brush (usually the wall behind)
+    const r=brushRadius()*1.8, cnt={};
+    for(let a=0;a<64;a++){const x=Math.round(p[0]+r*Math.cos(a/64*6.283)), y=Math.round(p[1]+r*Math.sin(a/64*6.283));
+      if(x<0||y<0||x>=idsW||y>=idsH)continue; const v=idsArr[y*idsW+x]; if(v!==sid)cnt[v]=(cnt[v]||0)+1}
+    brushFill=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||0;
+  }
+  painting=true; paintAt(e); return true;
+}
+function paintAt(e){
+  const p=photoPixel(e); if(!p||!sel)return;
+  const sid=sel.userData.meta.id+1, r=brushRadius(), r2=r*r;
+  for(let y=Math.max(0,Math.floor(p[1]-r));y<=Math.min(idsH-1,Math.ceil(p[1]+r));y++)
+    for(let x=Math.max(0,Math.floor(p[0]-r));x<=Math.min(idsW-1,Math.ceil(p[0]+r));x++){
+      if((x-p[0])**2+(y-p[1])**2>r2)continue; const k=y*idsW+x;
+      if(brush==='add')idsArr[k]=sid; else if(idsArr[k]===sid)idsArr[k]=brushFill;
+    }
+  idsTex.needsUpdate=true; brushDirty=true; $('brSave').textContent='Save touch-ups';
+}
+function setBrush(b){brush=brush===b?null:b;$('brAdd').classList.toggle('on',brush==='add');$('brDel').classList.toggle('on',brush==='del');
+  canvas.style.cursor=brush?'crosshair':'';
+  $('hint').textContent=brush?`Touch-up: paint to ${brush==='add'?'ADD pixels to':'REMOVE pixels from'} ${sel?.userData.meta.name} · click the button again to stop`:'Hover to see surfaces · click one to change its material'}
+async function saveIds(){
+  const c=document.createElement('canvas'); c.width=idsW; c.height=idsH; const x=c.getContext('2d'); const im=x.createImageData(idsW,idsH);
+  for(let y=0;y<idsH;y++)for(let i=0;i<idsW;i++){const v=idsArr[(idsH-1-y)*idsW+i],k=4*(y*idsW+i);im.data[k]=im.data[k+1]=im.data[k+2]=v;im.data[k+3]=255}
+  x.putImageData(im,0,0); const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
+  const r=await fetch(`/api/save_ids?room=${encodeURIComponent(curRoom)}`,{method:'POST',body:blob});
+  $('brSave').textContent=r.ok?'Saved ✓':'Could not save'; brushDirty=!r.ok;
+}
+async function loadJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(u);return r.json()}
+
+async function init(){
+  try{materials=await loadJSON('../materials/materials.json')}catch{materials=[]}
+  let rooms=[];try{rooms=await loadJSON('../outputs/rooms.json')}catch{}
+  if(!rooms.length){$('empty').style.display='flex';$('hint').style.display='none';return}
+  $('room').innerHTML=rooms.map(r=>`<option>${r}</option>`).join('');
+  const want=new URLSearchParams(location.search).get('room');
+  if(want&&rooms.includes(want))$('room').value=want;
+  $('room').onchange=()=>loadRoom($('room').value);
+  loadRoom($('room').value);
+}
+
+async function loadRoom(name){
+  $('roomName').textContent=name; $('panel').classList.remove('show'); sel=hover=null; if(brush)setBrush(brush);
+  info=await loadJSON(`../outputs/${name}/surfaces.json`);
+  kind=info.kind||'photo';
+  exitExplore();
+  $('exploreBtn').style.display=info.world?'':'none';
+  const md=info.models||{};$('models').textContent=[md.geometry&&('3D: '+md.geometry.split('/').pop()),md.surfaces&&('surfaces: '+md.surfaces.split('/').pop())].filter(Boolean).join(' · ');
+  const gltf=await new GLTFLoader().loadAsync(`../outputs/${name}/room.glb`);
+  if(root){scene.remove(root);root.traverse(o=>{o.geometry?.dispose()})}
+  root=gltf.scene; scene.add(root); surfaces=[];
+  let SMhard=null, SMsoft=null; if(kind==='photo'){const u=`../outputs/${name}/${info.image||'photo.jpg'}?v=${Date.now()}`;
+    try{SMhard=await shadeMap(u)}catch{} try{SMsoft=await shadeMap(u,0.0025,1)}catch{}}
+  const tanH=Math.tan((info.fov_deg||60)*Math.PI/360);
+  let IDS=null; idsArr=null; curTanH=tanH; curAsp=info.aspect||1.33; curRoom=name;
+  const outlineFile=new URLSearchParams(location.search).get('outline')==='v2'?'ids_v2.png':info.ids;  // ?outline=v2 = 'most likely surface' rule
+  if(kind==='photo'&&info.ids){try{IDS=await loadIds(`../outputs/${name}/${outlineFile}?v=${Date.now()}`)}catch{IDS=null}}
+  root.traverse(o=>{
+    if(!o.isMesh)return;
+    const id=o.parent?.userData?.surface_id ?? o.userData?.surface_id ?? surfaces.length;
+    const meta=info.surfaces[id]||{name:o.name,detected_material:'',changeable:true,size_m:[0,0],image_area_pct:0};
+    if(kind==='photo'&&!meta.flat){o.geometry=o.geometry.toNonIndexed();boxUV(o.geometry)}
+    const g=o.geometry, src=g.attributes.color.array, P=g.attributes.position.array;
+    const SM=SOFT.test(meta.name||'')||/fabric|leather/i.test(meta.fitwell?.type||'')&&!meta.flat?SMsoft:SMhard;
+    const photo=new Float32Array(src.length), shade=new Float32Array(src.length);
+    let sum=0; const n=src.length/3, lum=new Float32Array(n);
+    for(let i=0;i<n;i++){const r=srgb2lin(src[3*i]),gg=srgb2lin(src[3*i+1]),b=srgb2lin(src[3*i+2]);photo[3*i]=r;photo[3*i+1]=gg;photo[3*i+2]=b;
+      let l=0.2126*r+0.7152*gg+0.0722*b;
+      if(SM){const z=-P[3*i+2]||1e-6, u=0.5+P[3*i]/z/(2*tanH), v=0.5-P[3*i+1]/z*(SM.w/SM.h)/(2*tanH);
+        const px=Math.min(SM.w-1,Math.max(0,Math.round(u*(SM.w-1)))), py=Math.min(SM.h-1,Math.max(0,Math.round(v*(SM.h-1))));
+        l=srgb2lin(SM.d[4*(py*SM.w+px)]/255)}
+      lum[i]=l;sum+=l}
+    const mean=sum/n||1;
+    for(let i=0;i<n;i++){const s=Math.min(1.5,Math.max(0.3,lum[i]/mean));shade[3*i]=shade[3*i+1]=shade[3*i+2]=s}
+    const lit=kind==='plan';  // plans have no photo light, so light them; photos and scans already carry their light
+    o.material=lit?new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:0.85,metalness:0})
+                  :new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
+    if(lit){g.computeVertexNormals();shade.fill(1)}
+    if(IDS)clipToOutline(o.material,IDS,id+1,tanH,info.aspect||1.33);
+    if(kind!=='photo'&&(meta.kind==='ceiling'||/^ceiling|· ceiling/i.test(meta.name)))o.userData.isCeiling=true;
+    g.setAttribute('color',new THREE.BufferAttribute(photo,3));
+    o.userData={...o.userData,meta,photo,shade,tex:null,tile:0.8,rot:0,matName:'',isCeiling:o.userData.isCeiling};
+    o.visible=!o.userData.isCeiling||showCeil;
+    surfaces.push(o);
+  });
+  if(kind==='photo'){
+    // photo mode: the camera is locked exactly where the photo was taken, and the original photo sits
+    // behind the 3D surfaces, so any gap in the 3D shows the real photo instead of a hole
+    const vfov=2*Math.atan(Math.tan((info.fov_deg||60)*Math.PI/360)/(info.aspect||1.33))*180/Math.PI;
+    cam.fov=vfov; cam.updateProjectionMatrix();
+    const D=150, h=2*D*Math.tan(vfov*Math.PI/360), w=h*(info.aspect||1.33);
+    const bt=texLoader.load(`../outputs/${name}/${info.image||'photo.jpg'}?v=${Date.now()}`);bt.colorSpace=THREE.SRGBColorSpace;
+    const back=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:bt,toneMapped:false,depthWrite:false}));
+    back.position.set(0,0,-D); back.renderOrder=-1; root.add(back);
+    const d=info.median_depth_m||3;
+    home={pos:new THREE.Vector3(0,0,0.0001),target:new THREE.Vector3(0,0,-d)};
+    Object.assign(ctl,{enableRotate:false,enableZoom:false,enablePan:false,minDistance:0,maxDistance:Infinity,
+      minAzimuthAngle:-Infinity,maxAzimuthAngle:Infinity,minPolarAngle:0,maxPolarAngle:Math.PI});
+    $('viewBtn').style.display='none';
+  }else{
+    // plan / scan: a dollhouse you can turn all the way round
+    Object.assign(ctl,{enableRotate:true,enableZoom:true}); $('viewBtn').style.display='';
+    const box=new THREE.Box3().setFromObject(root), c=box.getCenter(new THREE.Vector3()), sz=box.getSize(new THREE.Vector3());
+    const r=Math.max(sz.x,sz.z);
+    cam.fov=50; cam.updateProjectionMatrix();
+    home={pos:new THREE.Vector3(c.x+r*0.55,r*0.95,c.z+r*0.75),target:new THREE.Vector3(c.x,0.6,c.z)};
+    Object.assign(ctl,{minAzimuthAngle:-Infinity,maxAzimuthAngle:Infinity,minPolarAngle:0.05,maxPolarAngle:Math.PI/2-0.03,
+      minDistance:0.2,maxDistance:r*3,enablePan:true});
+    $('viewBtn').textContent='Overview';
+  }
+  $('eyeBtn').style.display=kind==='photo'?'none':'';
+  $('ceilBtn').style.display=kind==='photo'?'none':'';
+  goHome(); paintTints();
+  listSurfaces();
+  setupFloor(name);
+}
+function goHome(){if(kind!=='photo'){const box=new THREE.Box3().setFromObject(root),sz=box.getSize(new THREE.Vector3());Object.assign(ctl,{minDistance:0.2,maxDistance:Math.max(sz.x,sz.z)*3,minPolarAngle:0.05,maxPolarAngle:Math.PI/2-0.03})}
+  cam.position.copy(home.pos);ctl.target.copy(home.target);ctl.update();$('hint').textContent=kind==='photo'?'Hover to see surfaces · click one to change its material':'Hover to see surfaces · click one to change its material · drag to turn · right-drag to move'}
+
+function listSurfaces(){
+  $('surfaces').innerHTML='';
+  surfaces.forEach(o=>{const m=o.userData.meta,b=document.createElement('button');
+    b.innerHTML=`<span>${m.name}</span><i>${o.userData.matName||m.image_area_pct+'%'}</i>`;
+    if(!m.changeable)b.classList.add('locked');
+    b.onclick=()=>select(o); b.onmouseenter=()=>setHover(o); b.onmouseleave=()=>setHover(null); b._o=o;
+    $('surfaces').appendChild(b)});
+}
+function paintTints(){
+  surfaces.forEach(o=>{
+    if(kind==='photo'){
+      // untouched surfaces stay invisible so you see the sharp original photo; changed ones show their new material
+      const changed=!!o.userData.matName, on=o===sel||o===hover;
+      o.material.transparent=true;
+      o.material.opacity=changed?1:on?0.5:0;
+      o.material.depthWrite=o.material.opacity>0;
+      o.material.color.set(changed?(o===sel?0xd9f0c8:o===hover?0xe9f5df:0xffffff):0x9fe08a);
+      o.material.needsUpdate=true;
+    }else o.material.color.set(o===sel?0xd9f0c8:o===hover?0xe9f5df:0xffffff);
+  });
+  document.querySelectorAll('#surfaces button').forEach(b=>b.classList.toggle('on',b._o===sel));
+}
+function setHover(o){hover=o;paintTints()}
+
+function select(o){
+  sel=o; paintTints(); if(!o){$('panel').classList.remove('show');return}
+  const m=o.userData.meta;
+  $('pName').textContent=m.name;
+  $('pMeta').textContent=`Detected: ${m.fitwell?.type||m.detected_material}${m.fitwell?.type_source?' ('+m.fitwell.type_source.replace(/ \(.*\)/,'')+')':''}  ·  about ${m.size_m[0]} × ${m.size_m[1]} m  ·  ${m.image_area_pct}% of photo`+(m.changeable?'':'  ·  not a building surface');
+  $('tile').value=o.userData.tile; $('tileV').textContent=o.userData.tile+' m';
+  $('matName').textContent=o.userData.matName||'Original photo';
+  const fw=m.fitwell; $('fw').style.display=fw?'':'none'; $('pass').style.display='none';
+  if(fw){ $('fwType').textContent=fw.type; const g2=$('fwMats'); g2.innerHTML='';
+    if(!fw.matches.length)g2.innerHTML=`<p class="meta">No ${fw.type.toLowerCase()} samples in the Fitwell library yet. Pick one from the library below.</p>`;
+    fw.matches.forEach(x=>{const p=x.passport, d=document.createElement('div');
+      d.className='sw'+(o.userData.matName===p.name?' on':''); d.style.backgroundImage=`url(${x.thumb})`;
+      d.innerHTML=`<span>${p.name}</span>`; d.title=`${p.name} · ${Math.round(x.score*100)}% similar`;
+      const cm=parseFloat(p.physical_size), tile=isFinite(cm)?cm/100:0.8;
+      const hi=sharpFile(p); if(hi)d.title+=' · sharp texture';
+      d.onclick=()=>{applyMaterial(o,hi||x.thumb,p.name,tile);showPassport(x)}; g2.appendChild(d)});
+  }
+  const grid=$('mats'); grid.innerHTML='';
+  const order=[...materials].sort((a,b)=>score(b,m)-score(a,m));
+  order.forEach(t=>{const d=document.createElement('div');d.className='sw'+(o.userData.matName===t.name?' on':'');
+    d.style.backgroundImage=`url(../materials/${t.thumb||t.file})`;d.innerHTML=`<span>${t.name}</span>`;d.title=t.name;
+    d.onclick=()=>applyMaterial(o,`../materials/${t.file}`,t.name,t.tile_m);grid.appendChild(d)});
+  const add=document.createElement('div');add.className='sw add';add.textContent='+';add.title='Use your own texture image';
+  add.onclick=()=>$('upload').click();grid.appendChild(add);
+  $('touchRow').style.display=(kind==='photo'&&idsArr)?'':'none'; if(brush)setBrush(brush);
+  const kids=parts(o); $('wholeObj').style.display=kids.length?'':'none';
+  $('wholeObj').textContent=`Apply to whole ${baseName(m.name).toLowerCase()} (+${kids.length} part${kids.length>1?'s':''})`;
+  const sibs=siblings(o); $('sameAll').style.display=sibs.length?'':'none';
+  $('sameAll').textContent=`Apply to all ${baseName(m.name).toLowerCase()}s (${sibs.length+1})`;
+  $('vendors').innerHTML='';
+  if(m.changeable&&window.FitwellVendors)FitwellVendors.show(m.fitwell?.type||m.detected_material,$('vendors'));
+  $('panel').classList.add('show');
+}
+const baseName=n=>(n||'').replace(/\s*\d+$/,'');
+function parts(o){const id=o.userData.meta.id;return surfaces.filter(x=>x.userData.meta.part_of===id)}
+function siblings(o){const b=baseName(o.userData.meta.name);return surfaces.filter(x=>x!==o&&x.userData.meta.changeable&&baseName(x.userData.meta.name)===b)}
+// a Fitwell match that is also in room3d/materials -> use the sharp 1K file instead of the 160 px thumbnail
+const PREFIX=/^(acg|ms|th|st|cgbc|cgb|ph|tc|\d+)_/;
+const keyOf=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/(^|[a-z])0+(\d)/g,'$1$2');
+let libIndex=null;
+function sharpFile(p){
+  if(!libIndex){libIndex={};materials.forEach(t=>{const stem=t.file.split('/').pop().replace(/\.[^.]+$/,'');
+    libIndex[keyOf(stem.replace(PREFIX,'').replace(PREFIX,''))]=t;libIndex[keyOf(t.name)]=t})}
+  const t=libIndex[keyOf(p.name)];return t?`../materials/${t.file}`:null}
+function showPassport(x){const p=x.passport, tags=(p.tags||'').replace(/[\[\]']/g,'');
+  const cm=parseFloat(p.physical_size);
+  $('pass').innerHTML=`<b>Material passport · ${p.name}</b>${p.category} · ${Math.round(x.score*100)}% similar`+
+    (p.description?`<br>${p.description}`:'')+`<br>Sample size: ${isFinite(cm)?cm+' cm':'not given'} · Licence: ${p.license||'–'} · Source: ${p.source||'–'}`+
+    (tags?`<br>Tags: ${tags}`:'')+(p.link?`<br><a href="${p.link}" target="_blank" rel="noreferrer">Open source page</a>`:'');
+  $('pass').style.display='block'}
+function score(t,m){const a=(m.fitwell?.type||m.detected_material||'').toLowerCase(),c=(t.category||'').toLowerCase();
+  const map={wood:['wood'],ceramic:['ceramic','tile'],stone:['stone','marble','engineered'],marble:['stone','marble','polished'],
+    fabric:['fabric','carpet','cloth'],plaster:['paint','plaster','wallpaper'],concrete:['concrete','plaster'],terracotta:['ceramic','tile','brick'],leather:['leather']};
+  return (map[c]||[c]).some(k=>a.includes(k))?1:0}
+
+function applyMaterial(o,url,name,tile){
+  texLoader.load(url,t=>{
+    t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;
+    o.userData.tex=t;o.userData.matName=name;o.userData.url=url;if(tile)o.userData.tile=tile;
+    o.geometry.setAttribute('color',new THREE.BufferAttribute(o.userData.shade,3));
+    o.material.map=t;o.material.needsUpdate=true;updateTex(o);
+    if(o===sel)select(o);listSurfaces();paintTints();
+  });
+}
+function updateTex(o){const t=o.userData.tex;if(!t)return;const s=1/o.userData.tile;t.repeat.set(s,s);t.center.set(.5,.5);t.rotation=o.userData.rot;t.needsUpdate=true}
+function resetSurface(o){o.material.map=null;o.material.needsUpdate=true;o.userData.tex=null;o.userData.matName='';
+  o.geometry.setAttribute('color',new THREE.BufferAttribute(o.userData.photo,3))}
+
+$('tile').oninput=e=>{if(!sel)return;sel.userData.tile=+e.target.value;$('tileV').textContent=sel.userData.tile+' m';updateTex(sel)};
+$('rot').onclick=()=>{if(!sel)return;sel.userData.rot+=Math.PI/2;updateTex(sel)};
+$('resetOne').onclick=()=>{if(sel){resetSurface(sel);select(sel);listSurfaces();paintTints()}};
+$('resetAll').onclick=()=>{surfaces.forEach(resetSurface);if(sel)select(sel);listSurfaces();paintTints()};
+$('sameAll').onclick=()=>{if(!sel||!sel.userData.url)return;
+  siblings(sel).forEach(x=>{x.userData.rot=sel.userData.rot;applyMaterial(x,sel.userData.url,sel.userData.matName,sel.userData.tile)})};
+$('wholeObj').onclick=()=>{if(!sel||!sel.userData.url)return;
+  parts(sel).forEach(x=>{x.userData.rot=sel.userData.rot;applyMaterial(x,sel.userData.url,sel.userData.matName,sel.userData.tile)})};
+$('brAdd').onclick=()=>setBrush('add'); $('brDel').onclick=()=>setBrush('del'); $('brSave').onclick=saveIds;
+$('viewBtn').onclick=goHome;
+$('eyeBtn').onclick=()=>{ // stand in the middle of the room at 1.6 m and look around
+  const box=new THREE.Box3().setFromObject(root), c=box.getCenter(new THREE.Vector3());
+  cam.position.set(c.x,1.6,c.z+0.01); ctl.target.set(c.x,1.6,c.z); ctl.minDistance=0.01; ctl.maxDistance=0.02; ctl.minPolarAngle=0.3; ctl.maxPolarAngle=Math.PI-0.3; ctl.update();
+  $('hint').textContent='Eye level · drag to look around · Overview to go back';
+};
+$('ceilBtn').onclick=()=>{showCeil=!showCeil;$('ceilBtn').textContent='Ceilings: '+(showCeil?'on':'off');surfaces.forEach(o=>{if(o.userData.isCeiling)o.visible=showCeil})};
+$('upload').onchange=e=>{const f=e.target.files[0];if(f&&sel)applyMaterial(sel,URL.createObjectURL(f),f.name.replace(/\.[^.]+$/,''),0.8);e.target.value=''};
+$('shot').onclick=()=>{paintTintsFor(null);renderer.render(scene,cam);const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download=`fitwell_${$('roomName').textContent}.png`;a.click();paintTints()};
+function paintTintsFor(x){surfaces.forEach(o=>o.material.color.set(0xffffff))}
+
+function pick(e){if(exploring)return null;const r=canvas.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+  ray.setFromCamera(ptr,cam);return ray.intersectObjects(surfaces.filter(o=>o.visible),false)[0]?.object||null}
+let down=null;
+canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];
+  if(exploring)return;
+  if(brush&&sel&&idsArr){if(startStroke(e)){canvas.setPointerCapture(e.pointerId);down=null}return}
+  if(placing){const p=floorHit(e);if(p){placeAt(placing,p);finishPlacing()}down=null;return}
+  const f=pickFurn(e);
+  if(f){selectFurn(f);dragging=true;ctl.enabled=false;canvas.setPointerCapture(e.pointerId);down=null}});
+canvas.addEventListener('pointerup',e=>{
+  if(painting){painting=false;return}
+  if(brush){down=null;return}
+  if(dragging){dragging=false;ctl.enabled=true;saveFurniture();return}
+  if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){selectFurn(null);select(pick(e))}down=null});
+canvas.addEventListener('pointermove',e=>{if(painting){paintAt(e);return}if(placing||dragging){moveFurn(e);return}const o=pick(e);if(o!==hover)setHover(o);const tip=$('tip');
+  if(o){const r=canvas.getBoundingClientRect();tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px';
+    tip.textContent=o.userData.meta.name+(o.userData.matName?' → '+o.userData.matName:'')}else tip.style.display='none'});
+canvas.addEventListener('pointerleave',()=>{setHover(null);$('tip').style.display='none'});
+// ---- Explore (Marble): full world as Gaussian splats, rendered with Spark ----
+let splat=null, spark=null, exploring=false, flipped=true, roomName='';
+const savedLimits={};
+async function enterExplore(){
+  const w=info.world; if(!w)return;
+  const {SparkRenderer,SplatMesh}=await import('@sparkjsdev/spark');
+  if(!spark){spark=new SparkRenderer({renderer});scene.add(spark)}
+  if(!splat||splat.userData.room!==$('room').value){
+    if(splat){scene.remove(splat);splat.dispose?.()}
+    splat=new SplatMesh({url:`../outputs/${$('room').value}/${w.splat}`});splat.userData.room=$('room').value;
+    const k=w.metric_scale_factor||1;splat.scale.setScalar(k);applyFlip();scene.add(splat);
+  }
+  splat.visible=true; if(root)root.visible=false; fGroup.visible=false; exploring=true;
+  Object.assign(savedLimits,{a:ctl.minAzimuthAngle,b:ctl.maxAzimuthAngle,c:ctl.minPolarAngle,d:ctl.maxPolarAngle,e:ctl.maxDistance});
+  ctl.minAzimuthAngle=-Infinity;ctl.maxAzimuthAngle=Infinity;ctl.minPolarAngle=0.2;ctl.maxPolarAngle=Math.PI-0.2;ctl.maxDistance=50;
+  $('exploreBtn').textContent='Back to materials';$('flipBtn').style.display='';$('panel').classList.remove('show');
+  $('hint').textContent='Marble world · drag to look around · scroll to move · materials can be changed in the normal view';
+}
+function exitExplore(){
+  if(!exploring){return}
+  exploring=false; if(splat)splat.visible=false; if(root)root.visible=true; fGroup.visible=true;
+  ctl.minAzimuthAngle=savedLimits.a;ctl.maxAzimuthAngle=savedLimits.b;ctl.minPolarAngle=savedLimits.c;ctl.maxPolarAngle=savedLimits.d;ctl.maxDistance=savedLimits.e;
+  $('exploreBtn').textContent='Explore (Marble)';$('flipBtn').style.display='none';
+  $('hint').textContent='Hover to see surfaces · click one to change its material · drag to look around';goHome();
+}
+function applyFlip(){if(splat)splat.quaternion.set(flipped?1:0,0,0,flipped?0:1)}
+$('exploreBtn').onclick=()=>exploring?exitExplore():enterExplore();
+$('flipBtn').onclick=()=>{flipped=!flipped;applyFlip()};
+// ---------------- Furniture: pick, place, move, rotate, re-finish ----------------
+const FURN=[['sofa','Sofa'],['armchair','Armchair'],['coffee','Coffee table'],['side','Side table'],['dining','Dining table'],
+  ['chair','Chair'],['bed','Bed'],['rug','Rug'],['cabinet','Sideboard'],['shelf','Bookshelf'],['lamp','Floor lamp'],['plant','Plant']];
+const COLOURS=[['Warm white',0xEDE8DF],['Sand',0xD6C6A8],['Sage',0x9DAA8C],['Terracotta',0xB86A4B],['Charcoal',0x3E3F3D],['Navy',0x2E3B55]];
+const Y=new THREE.Vector3(0,1,0);
+const fGroup=new THREE.Group(); scene.add(fGroup);
+let furn=[], fSel=null, placing=null, dragging=false, fPart='body', roomKey='';
+const floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0), upVec=new THREE.Vector3(0,1,0);
+const std=(c,r=0.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0});
+function bx(g,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o}
+function cy(g,r1,r2,h,m,x,y,z,seg=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);g.add(o);return o}
+function legs(g,w,d,h,m,inset=0.07){for(const sx of[-1,1])for(const sz of[-1,1])cy(g,0.025,0.02,h,m,sx*(w/2-inset),h/2,sz*(d/2-inset),12)}
+function makeFurniture(type){
+  const g=new THREE.Group(), body=std(0xD9D2C5,0.95), frame=std(0x6B4A32,0.6);
+  switch(type){
+    case 'sofa': legs(g,2.1,0.9,0.1,frame); bx(g,2.1,0.32,0.9,body,0,0.26,0); bx(g,2.1,0.45,0.22,body,0,0.645,-0.34);
+      bx(g,0.2,0.24,0.9,body,-0.95,0.54,0); bx(g,0.2,0.24,0.9,body,0.95,0.54,0); break;
+    case 'armchair': legs(g,0.85,0.85,0.12,frame); bx(g,0.85,0.3,0.85,body,0,0.27,0); bx(g,0.85,0.45,0.18,body,0,0.645,-0.335);
+      bx(g,0.15,0.22,0.85,body,-0.35,0.53,0); bx(g,0.15,0.22,0.85,body,0.35,0.53,0); break;
+    case 'coffee': body.color.set(0xBFA889); body.roughness=0.5; legs(g,1.1,0.6,0.37,frame); bx(g,1.1,0.05,0.6,body,0,0.395,0); break;
+    case 'side': body.color.set(0xBFA889); body.roughness=0.5; cy(g,0.05,0.07,0.5,frame,0,0.25,0); cy(g,0.26,0.26,0.04,body,0,0.52,0,40); break;
+    case 'dining': body.color.set(0xBFA889); body.roughness=0.5; legs(g,1.8,0.9,0.72,frame); bx(g,1.8,0.04,0.9,body,0,0.74,0); break;
+    case 'chair': legs(g,0.45,0.45,0.44,frame,0.04); bx(g,0.45,0.05,0.45,body,0,0.465,0); bx(g,0.45,0.42,0.04,body,0,0.7,-0.205); break;
+    case 'bed': bx(g,1.7,0.3,2.1,frame,0,0.15,0); bx(g,1.6,0.22,2.0,body,0,0.41,0.02); bx(g,1.7,0.7,0.08,frame,0,0.65,-1.01);
+      bx(g,0.7,0.12,0.4,std(0xF2EFEA),-0.4,0.58,-0.75); bx(g,0.7,0.12,0.4,std(0xF2EFEA),0.4,0.58,-0.75); break;
+    case 'rug': body.color.set(0xCFC6B6); bx(g,2.0,0.012,1.4,body,0,0.006,0); break;
+    case 'cabinet': body.color.set(0xBFA889); body.roughness=0.5; legs(g,1.6,0.45,0.12,frame); bx(g,1.6,0.62,0.45,body,0,0.43,0); break;
+    case 'shelf': body.color.set(0xBFA889); body.roughness=0.5;
+      for(const x of[-0.39,0.39])bx(g,0.02,1.8,0.32,body,x,0.9,0); for(const y of[0.02,0.45,0.9,1.35,1.79])bx(g,0.8,0.02,0.32,body,0,y,0); break;
+    case 'lamp': frame.color.set(0x2E2E2E); frame.metalness=0.4; cy(g,0.16,0.18,0.03,frame,0,0.015,0); cy(g,0.012,0.012,1.45,frame,0,0.74,0,10);
+      body.color.set(0xF3EEE4); body.emissive=new THREE.Color(0x3a3020); cy(g,0.17,0.24,0.28,body,0,1.55,0,32); break;
+    case 'plant': body.color.set(0xB86A4B); cy(g,0.17,0.13,0.38,body,0,0.19,0,28);
+      const leaf=std(0x4E6B3A,0.9); for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(0.16+0.05*Math.sin(i*2.3),12,10),leaf);
+        m.position.set(0.14*Math.cos(i*0.9),0.62+0.12*(i%3),0.14*Math.sin(i*0.9));g.add(m)} break;
+  }
+  g.userData={type,name:(FURN.find(f=>f[0]===type)||[0,type])[1],body,frame,yaw:0,scale:1,fin:{body:null,frame:null}};
+  g.traverse(m=>{if(m.isMesh)m.userData.furn=g});
+  return g;
+}
+function orient(g){const q=new THREE.Quaternion().setFromUnitVectors(Y,upVec), qy=new THREE.Quaternion().setFromAxisAngle(Y,g.userData.yaw);
+  g.quaternion.copy(q).multiply(qy); g.scale.setScalar(g.userData.scale)}
+function placeAt(g,p){g.position.copy(p);orient(g)}
+function ndc(e){const r=canvas.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam)}
+function floorHit(e){ndc(e);return ray.ray.intersectPlane(floorPlane,new THREE.Vector3())}
+function pickFurn(e){ndc(e);const h=ray.intersectObjects(furn,true)[0];return h?h.object.userData.furn:null}
+function moveFurn(e){const p=floorHit(e);if(p)placeAt(placing||fSel,p);$('tip').style.display='none'}
+
+function setupFloor(name){
+  furn.forEach(f=>fGroup.remove(f)); furn=[]; fSel=null; placing=null; $('fpanel').classList.remove('show'); roomKey=name;
+  upVec.set(0,1,0); let pt=new THREE.Vector3(0,0,0);
+  if(kind==='photo'){ // biggest flat, roughly horizontal surface below the camera = the floor
+    let best=null;
+    surfaces.forEach(o=>{const m=o.userData.meta,n=m.normal;if(!n||!m.flat||Math.abs(n[1])<0.75)return;
+      const c=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());if(c.y>=0)return;
+      if(!best||m.image_area_pct>best.a)best={a:m.image_area_pct,n:new THREE.Vector3(...n).normalize(),c}});
+    if(best){upVec.copy(best.n);if(upVec.dot(best.c.clone().negate())<0)upVec.negate();pt=best.c}
+    else pt.set(0,-1.4,0);
+  }
+  floorPlane.setFromNormalAndCoplanarPoint(upVec,pt);
+  loadFurniture();
+}
+function startPlacing(g){
+  if(placing){fGroup.remove(placing);furn=furn.filter(f=>f!==placing)}
+  placing=g; fGroup.add(g); furn.push(g);
+  ray.setFromCamera(new THREE.Vector2(0,-0.3),cam); const p=ray.ray.intersectPlane(floorPlane,new THREE.Vector3());
+  if(p)placeAt(g,p); select(null);
+  $('hint').textContent='Move the mouse to the spot on the floor and click to place it · Esc cancels';
+}
+function finishPlacing(){const g=placing;placing=null;selectFurn(g);saveFurniture();
+  $('hint').textContent='Drag furniture to move it · R rotates · Delete removes · click a wall or floor to change its material'}
+function cancelPlacing(){if(!placing)return;fGroup.remove(placing);furn=furn.filter(f=>f!==placing);placing=null;goHome()}
+
+function selectFurn(g){
+  fSel=g; furn.forEach(f=>f.traverse(m=>{if(m.isMesh)m.material.emissiveIntensity=(f===g?1:1)}));
+  if(!g){$('fpanel').classList.remove('show');return}
+  select(null);
+  $('fName').textContent=g.userData.name; $('fScale').value=g.userData.scale; $('fScaleV').textContent=Math.round(g.userData.scale*100)+'%';
+  $('partBody').classList.toggle('on',fPart==='body'); $('partFrame').classList.toggle('on',fPart==='frame');
+  const fin=g.userData.fin[fPart]; $('fTile').value=fin?.tile||0.5; $('fTileV').textContent=(fin?.tile||0.5)+' m';
+  const want=fPart==='body'?['fabric','leather','wood','marble']:['wood','metal','marble','stone'];
+  const lib=[...materials].sort((a,b)=>(want.indexOf(a.category)+1||9)-(want.indexOf(b.category)+1||9));
+  const grid=$('fMats'); grid.innerHTML='';
+  COLOURS.forEach(([n,c])=>{const d=document.createElement('div');d.className='sw';d.style.background='#'+c.toString(16).padStart(6,'0');
+    d.innerHTML=`<span>${n}</span>`;d.onclick=()=>finish(g,fPart,{color:c,name:n});grid.appendChild(d)});
+  lib.forEach(t=>{const d=document.createElement('div');d.className='sw'+(fin?.name===t.name?' on':'');
+    d.style.backgroundImage=`url(../materials/${t.thumb||t.file})`;d.innerHTML=`<span>${t.name}</span>`;d.title=t.name;
+    d.onclick=()=>finish(g,fPart,{url:`../materials/${t.file}`,name:t.name,tile:t.tile_m>1?0.5:t.tile_m});grid.appendChild(d)});
+  const add=document.createElement('div');add.className='sw add';add.textContent='+';add.title='Use your own texture image';
+  add.onclick=()=>$('fUpload').click();grid.appendChild(add);
+  $('fpanel').classList.add('show');
+}
+function finish(g,part,f,save=true){
+  const m=g.userData[part]; if(!m)return;
+  g.userData.fin[part]={...(g.userData.fin[part]||{}),...f};
+  const apply=t=>{m.map=t;m.color.set(t?0xffffff:(f.color??0xffffff));m.needsUpdate=true;fTile(g,part);if(save)saveFurniture();if(g===fSel)selectFurn(g)};
+  if(f.url)texLoader.load(f.url,t=>{t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;apply(t)});
+  else apply(null);
+}
+function fTile(g,part){const m=g.userData[part],f=g.userData.fin[part];if(m?.map){const s=1/(f?.tile||0.5);m.map.repeat.set(s,s);m.map.needsUpdate=true}}
+function saveFurniture(){try{const data=furn.filter(f=>f!==placing&&f.userData.type!=='glb').map(f=>({type:f.userData.type,p:f.position.toArray(),
+    yaw:f.userData.yaw,scale:f.userData.scale,fin:Object.fromEntries(Object.entries(f.userData.fin).filter(([,v])=>v&&!(v.url||'').startsWith('blob:')))}));
+  localStorage.setItem('fitwell_furniture_'+roomKey,JSON.stringify(data))}catch{}}
+function loadFurniture(){let data=[];try{data=JSON.parse(localStorage.getItem('fitwell_furniture_'+roomKey)||'[]')}catch{}
+  data.forEach(d=>{const g=makeFurniture(d.type);g.userData.yaw=d.yaw||0;g.userData.scale=d.scale||1;fGroup.add(g);furn.push(g);
+    placeAt(g,new THREE.Vector3(...d.p));for(const[part,f]of Object.entries(d.fin||{}))finish(g,part,f,false)})}
+
+// buttons
+FURN.forEach(([id,n])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>startPlacing(makeFurniture(id));$('furnList').appendChild(b)});
+{const b=document.createElement('button');b.className='wide';b.textContent='+ Your own 3D model (.glb)';b.onclick=()=>$('glbUp').click();$('furnList').appendChild(b)}
+$('glbUp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const gl=await new GLTFLoader().loadAsync(URL.createObjectURL(f));const g=new THREE.Group();g.add(gl.scene);
+  const box=new THREE.Box3().setFromObject(gl.scene);gl.scene.position.y-=box.min.y;
+  let first=null;gl.scene.traverse(m=>{if(m.isMesh){m.material=m.material.clone();first??=m.material}});
+  g.userData={type:'glb',name:f.name.replace(/\.[^.]+$/,''),body:first,frame:null,yaw:0,scale:1,fin:{body:null,frame:null}};
+  g.traverse(m=>{if(m.isMesh)m.userData.furn=g});startPlacing(g)};
+$('partBody').onclick=()=>{fPart='body';if(fSel)selectFurn(fSel)};
+$('partFrame').onclick=()=>{fPart='frame';if(fSel)selectFurn(fSel)};
+$('fScale').oninput=e=>{if(!fSel)return;fSel.userData.scale=+e.target.value;$('fScaleV').textContent=Math.round(fSel.userData.scale*100)+'%';orient(fSel);saveFurniture()};
+$('fTile').oninput=e=>{if(!fSel)return;const f=fSel.userData.fin[fPart];if(!f)return;f.tile=+e.target.value;$('fTileV').textContent=f.tile+' m';fTile(fSel,fPart);saveFurniture()};
+const rotate=()=>{if(!fSel)return;fSel.userData.yaw+=Math.PI/4;orient(fSel);saveFurniture()};
+const remove=()=>{if(!fSel)return;fGroup.remove(fSel);furn=furn.filter(f=>f!==fSel);selectFurn(null);saveFurniture()};
+$('fRot').onclick=rotate; $('fDel').onclick=remove;
+$('fDup').onclick=()=>{if(!fSel||fSel.userData.type==='glb')return;const s=fSel,g=makeFurniture(s.userData.type);g.userData.yaw=s.userData.yaw;g.userData.scale=s.userData.scale;
+  fGroup.add(g);furn.push(g);placeAt(g,s.position.clone().addScaledVector(new THREE.Vector3(1,0,0).applyQuaternion(s.quaternion),0.6));
+  for(const[part,f]of Object.entries(s.userData.fin))if(f)finish(g,part,f,false);selectFurn(g);saveFurniture()};
+$('fUpload').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&fSel)finish(fSel,fPart,{url:URL.createObjectURL(f),name:f.name,tile:0.5})};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+  if(e.key==='Escape')cancelPlacing(); if(e.key==='r'||e.key==='R')rotate(); if(e.key==='Delete'||e.key==='Backspace')remove()});
+
+init();
+</script>
+</body>
+</html>

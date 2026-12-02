@@ -18,6 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <nav className="links">
               <Link href="/moodboard">Mood board</Link>
               <Link href="/material">Single material</Link>
+              <Link href="/room">Room photo</Link>
               <Link href="/planner">3D studio</Link>
             </nav>
           </div>
