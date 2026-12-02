@@ -33,7 +33,7 @@ body.scanning{overflow:hidden}
 <div class="controls"><button id="upload" type="button">Upload photo</button><input id="photo-file" type="file" accept="image/*" hidden><button id="start">Open camera</button><button id="capture" hidden>Capture room</button><button id="stop" disabled>Stop camera</button></div>
 <p id="status" role="status">Camera frames stay on your device. Connect to Wi-Fi for the first model download.</p>
 <section aria-labelledby="room-title"><h2 id="room-title">Room scan <span id="count">· 0 material types</span></h2><p id="empty">Suggested materials will appear here as you scan.</p><div id="room-list" class="controls"></div></section>
-<section id="impact" aria-live="polite" hidden><button id="close-impact" type="button">Close</button><h2 id="material"></h2><p id="spec"></p><p id="value"></p><p id="details"></p><a id="source" target="_blank" rel="noopener">View example ÖKOBAUDAT source record</a><small id="note"></small></section>
+<section id="impact" aria-live="polite" hidden><button id="close-impact" type="button">Close</button><h2 id="material"></h2><p id="spec"></p><p id="value"></p><p id="details"></p><a id="source" target="_blank" rel="noopener">View example ÖKOBAUDAT source record</a><small id="note"></small><div id="vendors"></div></section>
 </section></main>
 <script>
 if (new URLSearchParams(location.search).has('camera')) document.body.classList.add('camera-route');
@@ -94,6 +94,7 @@ function showImpact(name) {
   get('source').href = url;
   get('note').textContent = 'The camera suggests a material category. This reference estimate depends on the actual product and covers the stated lifecycle stage.' + (Number(value)<0 ? ' A negative production-stage value can reflect stored biogenic carbon. Later stages can change the total.' : '');
   get('impact').hidden = false;
+  window.FitwellVendors?.show(name, get('vendors'));
   if (!document.body.classList.contains('scanning')) get('impact').scrollIntoView({block:'nearest'});
 }
 
@@ -442,4 +443,5 @@ async function openCamera(retrying = false) {
   }
 };
 </script>
+<script src="./vendors.js"></script>
 </html>
