@@ -32,13 +32,14 @@ nav.links a:hover,nav.links a.on{color:var(--ink)}
 .drop img{max-height:260px;max-width:100%;border-radius:10px;margin-top:12px}
 .status{color:var(--muted);margin:14px 0}
 .error{color:var(--warn);margin:14px 0}
-.group{display:grid;grid-template-columns:220px 1fr;gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.group{display:grid;grid-template-columns:240px 1fr;gap:22px;padding:22px 0;border-top:1px solid var(--line)}
+.recognition-panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;align-self:start}.recognition-meta{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.recognition-meta b{color:var(--ink);font-weight:600;text-align:right}.repository-matches>.label{margin-bottom:8px}
 .group .samples{display:flex;gap:6px;flex-wrap:wrap}
 .group .samples img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .matches{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .match{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit}
 .match img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-.match div{padding:8px 10px;font-size:13px}
+.match div{padding:8px 10px;font-size:13px}.match span,.match small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.match small{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .match b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .match:hover{border-color:var(--ink)}
 details.flagged summary{cursor:pointer;color:var(--warn);font-weight:500;margin:18px 0 0}
