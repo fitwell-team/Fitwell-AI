@@ -12,12 +12,39 @@ One query per run, well inside the Overpass API usage policy. Do not run it from
 import argparse
 import json
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OVERPASS = "https://overpass-api.de/api/interpreter"
+# main server first, then public mirrors of the same OpenStreetMap data (the main one is often busy)
+OVERPASS = ["https://overpass-api.de/api/interpreter",
+            "https://overpass.kumi.systems/api/interpreter",
+            "https://overpass.private.coffee/api/interpreter"]
+
+
+def ask(body):
+    """One query; on a busy server (429/502/503/504 or timeout) wait and try the next mirror."""
+    last = None
+    for attempt in range(2):
+        for url in OVERPASS:
+            req = urllib.request.Request(url, data=body, headers={"User-Agent": "Fitwell-catalogue-builder/1.0 (one query per city)"})
+            try:
+                with urllib.request.urlopen(req, timeout=180) as r:
+                    return json.load(r)
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 502, 503, 504):
+                    raise
+                last = f"{url.split('/')[2]} busy (HTTP {e.code})"
+            except (urllib.error.URLError, TimeoutError) as e:
+                last = f"{url.split('/')[2]} not reachable ({e})"
+            print(f"   {last}, trying the next server…")
+            time.sleep(5)
+        print("   all servers busy, waiting 30 s and trying once more…")
+        time.sleep(30)
+    sys.exit(f"OpenStreetMap servers are busy right now ({last}). Try again in a few minutes.")
 
 # OpenStreetMap tag -> catalogue groups the shop probably sells (same groups as build_vendor_catalog.py)
 KINDS = {
@@ -62,10 +89,8 @@ def main():
     a = ap.parse_args()
     bbox = [float(x) for x in a.bbox.split(",")]
     body = urllib.parse.urlencode({"data": query(bbox)}).encode()
-    req = urllib.request.Request(OVERPASS, data=body, headers={"User-Agent": "Fitwell-catalogue-builder/1.0 (one query per city)"})
     print(f"Asking OpenStreetMap for material shops in {a.name}…")
-    with urllib.request.urlopen(req, timeout=180) as r:
-        data = json.load(r)
+    data = ask(body)
 
     shops = []
     for el in data.get("elements", []):
