@@ -91,7 +91,8 @@ SAM3_PROMPTS = [("floor", True), ("wall", True), ("ceiling", True), ("window", T
                 ("rug", True), ("sofa", True), ("armchair", True), ("chair", True), ("coffee table", True),
                 ("table", True), ("cabinet", True), ("shelf", True), ("bed", True), ("curtain", True),
                 ("kitchen countertop", True), ("cushion", True), ("plant", False), ("television", False),
-                ("lamp", False)]
+                ("lamp", False), ("painting", False), ("picture frame", False), ("wall panel", True),
+                ("tv unit", True), ("ottoman", True), ("throw blanket", True)]
 
 
 def moge_geometry(img, model_id, device):
@@ -123,12 +124,23 @@ def sam3_surfaces(img, labels, names, prompts, device, min_area_pct, threshold):
     h, w = labels.shape
     min_px = h * w * min_area_pct / 100
     found = []
-    for prompt, changeable in prompts:
-        inputs = proc(images=img, text=prompt, return_tensors="pt").to(device)
+    # read the photo once and reuse it for every word (the slow part); older transformers: per word
+    img_inputs = proc(images=img, return_tensors="pt").to(device)
+    sizes = img_inputs.get("original_sizes").tolist()
+    try:
         with torch.inference_mode():
-            out = model(**inputs)
+            vision = model.get_vision_features(pixel_values=img_inputs.pixel_values)
+    except (AttributeError, TypeError) as e:
+        print(f"   (photo features not reusable in this transformers version: {type(e).__name__}; slower path)")
+        vision = None
+    for prompt, changeable in prompts:
+        with torch.inference_mode():
+            if vision is not None:
+                out = model(vision_embeds=vision, **proc(text=prompt, return_tensors="pt").to(device))
+            else:
+                out = model(**proc(images=img, text=prompt, return_tensors="pt").to(device))
         res = proc.post_process_instance_segmentation(out, threshold=threshold, mask_threshold=0.5,
-                                                      target_sizes=inputs.get("original_sizes").tolist())[0]
+                                                      target_sizes=sizes)[0]
         n = 0
         for m, sc in zip(res["masks"], res["scores"]):
             m = np.asarray(m.cpu() if hasattr(m, "cpu") else m).astype(bool)
@@ -164,6 +176,46 @@ def sam3_surfaces(img, labels, names, prompts, device, min_area_pct, threshold):
         surfaces.append(f)
     rest = owner < 0
     return surfaces, rest
+
+
+MOBILE_SAM = REPO / "fitwell-v2" / "mobile_sam.pt"   # Ugo's MobileSAM checkpoint (40 MB, in the repo)
+
+
+def mobile_sam_fill(img, labels, names, rest, min_area_pct):
+    """Areas SAM 3 has no word for (paintings, wall panels, throws…): take MobileSAM's object outlines
+    inside them and name each one by its DMS46 material. Returns (surfaces, what is still unclaimed)."""
+    if not MOBILE_SAM.is_file():
+        return [], rest
+    try:
+        from ultralytics import SAM
+    except ImportError:
+        print("   (MobileSAM gap fill skipped: pip install ultralytics)")
+        return [], rest
+    h, w = labels.shape
+    min_px = h * w * min_area_pct / 100
+    try:
+        r = SAM(str(MOBILE_SAM))(np.asarray(img)[:, :, ::-1], verbose=False)[0]  # BGR, segment everything
+    except Exception as e:
+        print(f"   (MobileSAM failed: {type(e).__name__}: {str(e)[:120]})")
+        return [], rest
+    if r.masks is None:
+        return [], rest
+    masks = []
+    for m in r.masks.data.cpu().numpy():
+        m = m > 0.5
+        if m.shape != (h, w):
+            m = np.array(Image.fromarray(m.astype(np.uint8) * 255).resize((w, h), Image.NEAREST)) > 127
+        masks.append(m)
+    out, left = [], rest.copy()
+    for m in sorted(masks, key=lambda m: m.sum()):  # small first: a painting before the wall area around it
+        own = m & left
+        if own.sum() < min_px or own.sum() < 0.6 * m.sum():  # mostly SAM 3's already, or too small
+            continue
+        mat = names[int(np.bincount(labels[own], minlength=len(names)).argmax())]
+        out.append({"mask": own, "material": mat, "group": mat, "changeable": mat not in NOT_A_SURFACE})
+        left &= ~own
+    print(f"   MobileSAM · {len(out)} extra surfaces in areas SAM 3 left unnamed")
+    return out, left
 
 
 # -------------------------------------------------------------- surfaces ---
@@ -550,7 +602,7 @@ def build(image_path, out_root, size=512, fov=None, step=2, min_area=0.8, edge_r
     img = ImageOps.exif_transpose(Image.open(image_path)).convert("RGB")
     s = size / max(img.size)
     img = img.resize((round(img.width * s) // 2 * 2, round(img.height * s) // 2 * 2), Image.LANCZOS)
-    name = Path(image_path).stem
+    name = Path(image_path).stem + ("_mobilesam" if surfaces_mode == "mobilesam" else "")
     out = Path(out_root) / name
     out.mkdir(parents=True, exist_ok=True)
     img.save(out / "photo.jpg", quality=92)
@@ -604,9 +656,18 @@ def build(image_path, out_root, size=512, fov=None, step=2, min_area=0.8, edge_r
             print(f"   SAM 3 unavailable ({type(e).__name__}: {str(e)[:160]})\n"
                   "   -> using material regions instead. See README 'SAM 3 access'.")
             surfaces, rest = [], None
-    if not surfaces:
+    if surfaces_mode == "mobilesam":  # Ugo's segmentation alone, to compare with SAM 3 in the viewer
+        print("3/5 Surfaces (MobileSAM only, named by material)…")
+        rest = np.ones(labels.shape, bool)
+        used["surfaces"] = "MobileSAM (fitwell-v2/mobile_sam.pt)"
+    elif not surfaces:
         print("3/5 Surfaces (material regions)…")
         used["surfaces"] = "DMS46 regions"
+    if rest is not None and rest.any():
+        extra, rest = mobile_sam_fill(img, labels, names, rest, min_area)
+        surfaces += extra
+        if extra:
+            used["gap_fill"] = "MobileSAM (fitwell-v2/mobile_sam.pt)"
     if rest is None or rest.any():
         surfaces += find_surfaces(labels, names, min_area, region=rest)
 
@@ -676,8 +737,8 @@ if __name__ == "__main__":
     ap.add_argument("--geometry", choices=["moge", "depth-anything"], default="moge")
     ap.add_argument("--moge-model", default=MOGE_DEFAULT,
                     help="default: vitl (best) on an NVIDIA GPU, vits (light) on a CPU; or Ruicheng/moge-2-vitb-normal")
-    ap.add_argument("--surfaces", choices=["sam3", "materials"], default="sam3",
-                    help="sam3 = outlines from words (needs Hugging Face access); materials = DMS46 regions")
+    ap.add_argument("--surfaces", choices=["sam3", "mobilesam", "materials"], default="sam3",
+                    help="sam3 = outlines from words (needs Hugging Face access); mobilesam = Ugo's MobileSAM only, saved as <photo>_mobilesam to compare; materials = DMS46 regions")
     ap.add_argument("--sam3-threshold", type=float, default=0.4, help="lower finds more, higher is stricter")
     ap.add_argument("--fov", type=float, default=None, help="override the camera field of view (degrees)")
     ap.add_argument("--step", type=int, default=2, help="mesh detail: 1 = every pixel, 4 = lighter")

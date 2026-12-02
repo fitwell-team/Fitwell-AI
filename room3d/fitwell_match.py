@@ -83,7 +83,9 @@ class LocalFitwell:
         im.save(buf, "JPEG", quality=80)
         return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
-    def match(self, imgs, top_k=5, pool=40, alpha=0.006, bonus=0.05, k=15):
+    def match(self, imgs, top_k=5, pool=40, alpha=0.006, bonus=0.05, k=15, choose=None):
+        """choose(fitwell_type, agreement) -> final type (see choose_type). The 5 matches then come only
+        from that type, so a painted wall gets plaster samples, never "Copper Old"."""
         F = self.feats(imgs)
         Z = self.enc(F)
         R = F / np.linalg.norm(F, axis=1, keepdims=True)
@@ -93,15 +95,62 @@ class LocalFitwell:
         for row in S:
             for c in self.TY[np.argpartition(-row, k)[:k]]:
                 votes[c] = votes.get(c, 0) + 1
-        mat = max(votes, key=votes.get); agree = votes[mat] / (k * len(imgs))
+        fw_type = max(votes, key=votes.get); agree = votes[fw_type] / (k * len(imgs))
+        mat, source = choose(fw_type, agree) if choose else (fw_type, "Fitwell model")
         q = np.concatenate([np.sqrt(W) * Z.mean(0), np.sqrt(1 - W) * R.mean(0)]); q /= np.linalg.norm(q)
-        Sl = self.LIBV @ q; cand = np.argsort(-Sl)[:pool]
+        Sl = self.LIBV @ q
+        same = self.ylib == mat
+        if choose and not same.any():  # e.g. Glass: no such samples in the library -> no matches
+            return {"type": mat, "type_source": source, "fitwell_type": fw_type,
+                    "type_agreement": round(float(agree), 2), "matches": []}
+        if choose:
+            cand = np.argsort(-np.where(same, Sl, -9))[:pool]
+            cand = cand[same[cand]]
+        else:
+            cand = np.argsort(-Sl)[:pool]
         lab = np.mean([rgb2lab(np.asarray(i.convert("RGB").resize((224, 224)), np.float32)[56:168, 56:168] / 255).reshape(-1, 3).mean(0) for i in imgs], 0)
         final = Sl[cand] - alpha * np.linalg.norm(self.LIB_LAB[cand] - lab, axis=1) + bonus * (self.ylib[cand] == mat)
         best = cand[np.argsort(-final)[:top_k]]
-        return {"type": mat, "type_agreement": round(float(agree), 2),
+        return {"type": mat, "type_source": source, "fitwell_type": fw_type, "type_agreement": round(float(agree), 2),
                 "matches": [{"lib_index": int(b), "score": round(float(Sl[b]), 3), "category": str(self.ylib[b]),
                              "thumb": self.thumb(int(b)), "passport": self.passports[int(b)]} for b in best]}
+
+
+# ---- which material type to trust (tested on 3 room photos: DMS46 25/26 on clear cases, Fitwell 10/26;
+# Fitwell is right on textured things (fabric, wood, marble) and wrong on plain paint and glass) ----
+DMS_TO_FITWELL = {  # DMS46 name -> Fitwell library types to try, in order
+    "Paint/plaster/enamel": ["Plaster"], "Glass": ["Glass"], "Mirror": ["Glass"], "Wood": ["Wood"],
+    "Fabric/cloth": ["Fabric"], "Carpet/rug": ["Fabric"], "Leather": ["Leather"], "Tile": ["Ceramic"],
+    "Ceramic": ["Ceramic"], "Stone, natural": ["Stone"], "Stone, polished": ["Marble", "Stone"],
+    "Concrete": ["Concrete"], "Brickwork": ["Terracotta", "Ceramic"], "Metal": ["Metal"], "Plastic": ["Plastic"],
+    "Wallpaper": ["Wallpaper", "Plaster"], "Asphalt": ["Concrete", "Ground"], "Cork/corkboard": ["Wood"],
+}
+STRUCTURE = ("wall", "ceiling", "door", "window")      # plain building surfaces: DMS46 decides
+DMS_DECIDES = ("Paint/plaster/enamel", "Glass", "Mirror")
+SURE = 0.9                                             # Fitwell decides when this many neighbours agree
+SOFT = ("cushion", "curtain", "sofa", "armchair", "rug", "throw", "ottoman", "bed", "blanket")
+SOFT_TYPES = ("Fabric", "Leather")                     # a cushion is never metal, whatever the texture says
+HARD = ("table", "shelf", "cabinet", "tv unit", "countertop", "sideboard", "bookshelf", "desk")
+SOFT_DMS = ("Fabric/cloth", "Carpet/rug", "Leather")   # …and a coffee table is never fabric
+
+
+def type_chooser(surface, known):
+    """Returns choose(fitwell_type, agreement) -> (type, source) for one surface."""
+    dms = surface.get("detected_material", "")
+    dms_type = next((t for t in DMS_TO_FITWELL.get(dms, []) if t in known or t == "Glass"), None)
+    base = surface.get("name", "").lower()
+
+    def choose(fw_type, agree):
+        if dms_type and (any(w in base for w in STRUCTURE) or dms in DMS_DECIDES):
+            return dms_type, "DMS46 (plain building surface)"
+        if agree >= SURE and not (any(w in base for w in SOFT) and fw_type not in SOFT_TYPES):
+            return fw_type, "Fitwell model"
+        if any(w in base for w in HARD) and dms in SOFT_DMS:
+            return fw_type, "Fitwell model (DMS46 said fabric on hard furniture)"
+        if dms_type:
+            return dms_type, "DMS46 (Fitwell unsure)"
+        return fw_type, "Fitwell model"
+    return choose
 
 
 def crops_for(crops, sid):
@@ -131,6 +180,7 @@ def match_room(out_dir, use_server=False, redo=True, space=SPACE):
     else:
         print("Loading the Fitwell model on this computer…")
         fw = LocalFitwell()
+        known = set(fw.ylib)
     done = 0
     for s in info["surfaces"]:
         files = crops_for(crops, s["id"])
@@ -141,10 +191,13 @@ def match_room(out_dir, use_server=False, redo=True, space=SPACE):
                 raw = client.predict(handle_file(str(files[0])), "single", api_name="/analyze")
                 g = (json.loads(raw) if isinstance(raw, str) else raw)["materials"][0]
             else:
-                g = fw.match([Image.open(f) for f in files])
-            s["fitwell"] = {"type": g["type"], "matches": g["matches"]}
+                g = fw.match([Image.open(f) for f in files], choose=type_chooser(s, known))
+            s["fitwell"] = {"type": g["type"], "type_source": g.get("type_source", "Fitwell model"),
+                            "matches": g["matches"]}
             done += 1
-            print(f"   {s['name']:20s} -> {g['type']:10s} ({len(files)} cut-outs)  best: {g['matches'][0]['passport']['name']}")
+            best = g["matches"][0]["passport"]["name"] if g["matches"] else "(no library samples)"
+            said = f"Fitwell said {g['fitwell_type']} {g['type_agreement']:.0%}" if "fitwell_type" in g else ""
+            print(f"   {s['name']:16s} -> {g['type']:9s} [{g.get('type_source', '')}] {said} · best: {best}")
         except Exception as e:
             print(f"   {s['name']:20s} skipped ({type(e).__name__}: {str(e)[:120]})")
     info["fitwell_model"] = "server " + space if use_server else "local bundle"

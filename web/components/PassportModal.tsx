@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
-import { parseTags, sizeText, type Match } from "@/lib/api";
+import { parseTags, sizeText, sourceText, type Match } from "@/lib/api";
+import { CarbonCard } from "./Vendors";
 
 export default function PassportModal({ m, onClose }: { m: Match; onClose: () => void }) {
   useEffect(() => {
@@ -21,11 +22,13 @@ export default function PassportModal({ m, onClose }: { m: Match; onClose: () =>
             <dt>Similarity</dt><dd>{Math.round(m.score * 100)}%</dd>
             <dt>Description</dt><dd>{p.description || "Not given"}</dd>
             <dt>Physical size</dt><dd>{sizeText(p.physical_size)}</dd>
-            <dt>Source</dt><dd>{p.source || "Not given"}</dd>
-            <dt>Licence</dt><dd>{p.license || "Not given"}</dd>
-            <dt>Link</dt><dd>{p.link ? <a href={p.link} target="_blank" rel="noreferrer">{p.link}</a> : "Not given"}</dd>
+            <dt>What it is</dt><dd>A digital sample of this finish, used to preview it on your surfaces in 3D.
+              To buy something similar, see <b>Vendors near you</b> under this material.</dd>
+            <dt>Sample from</dt><dd>{sourceText(p.source)}</dd>
+            <dt>Licence</dt><dd>{p.license === "CC0" ? "CC0: free to use, no credit needed" : p.license || "Not given"}</dd>
           </dl>
           {tags.length > 0 && <div className="tags">{tags.map((t) => <span key={t} className="pill soft">{t}</span>)}</div>}
+          <div style={{ marginTop: 14 }}><CarbonCard labels={[p.category]} /></div>
           <div style={{ marginTop: 18 }}><button className="btn" onClick={onClose}>Close</button></div>
         </div>
       </div>

@@ -58,6 +58,8 @@
   .btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
   #tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:4px 8px;border-radius:8px;display:none;white-space:nowrap}
 </style>
+<script>window.FITWELL_CATALOG_URLS=['../data/vendor_catalog.json','../../data/vendor_catalog.json']</script>
+<script src="vendors.js"></script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@sparkjsdev/spark":"https://sparkjs.dev/releases/spark/2.1.0/spark.module.js"}}
 </script>
@@ -96,6 +98,7 @@
     <div class="row" id="touchRow" style="display:none">Touch-up <button class="btn" id="brAdd">+ Add</button><button class="btn" id="brDel">− Remove</button>
       <input type="range" id="brSize" min="3" max="40" value="10" title="Brush size"><button class="btn" id="brSave">Save</button></div>
     <input type="file" id="upload" accept="image/*" hidden>
+    <div id="vendors"></div>
   </div>
   <div class="panel" id="fpanel">
     <h2 id="fName">Furniture</h2>
@@ -335,11 +338,12 @@ function select(o){
   sel=o; paintTints(); if(!o){$('panel').classList.remove('show');return}
   const m=o.userData.meta;
   $('pName').textContent=m.name;
-  $('pMeta').textContent=`Detected: ${m.fitwell?.type||m.detected_material}  ·  about ${m.size_m[0]} × ${m.size_m[1]} m  ·  ${m.image_area_pct}% of photo`+(m.changeable?'':'  ·  not a building surface');
+  $('pMeta').textContent=`Detected: ${m.fitwell?.type||m.detected_material}${m.fitwell?.type_source?' ('+m.fitwell.type_source.replace(/ \(.*\)/,'')+')':''}  ·  about ${m.size_m[0]} × ${m.size_m[1]} m  ·  ${m.image_area_pct}% of photo`+(m.changeable?'':'  ·  not a building surface');
   $('tile').value=o.userData.tile; $('tileV').textContent=o.userData.tile+' m';
   $('matName').textContent=o.userData.matName||'Original photo';
   const fw=m.fitwell; $('fw').style.display=fw?'':'none'; $('pass').style.display='none';
   if(fw){ $('fwType').textContent=fw.type; const g2=$('fwMats'); g2.innerHTML='';
+    if(!fw.matches.length)g2.innerHTML=`<p class="meta">No ${fw.type.toLowerCase()} samples in the Fitwell library yet. Pick one from the library below.</p>`;
     fw.matches.forEach(x=>{const p=x.passport, d=document.createElement('div');
       d.className='sw'+(o.userData.matName===p.name?' on':''); d.style.backgroundImage=`url(${x.thumb})`;
       d.innerHTML=`<span>${p.name}</span>`; d.title=`${p.name} · ${Math.round(x.score*100)}% similar`;
@@ -359,6 +363,8 @@ function select(o){
   $('wholeObj').textContent=`Apply to whole ${baseName(m.name).toLowerCase()} (+${kids.length} part${kids.length>1?'s':''})`;
   const sibs=siblings(o); $('sameAll').style.display=sibs.length?'':'none';
   $('sameAll').textContent=`Apply to all ${baseName(m.name).toLowerCase()}s (${sibs.length+1})`;
+  $('vendors').innerHTML='';
+  if(m.changeable&&window.FitwellVendors)FitwellVendors.show(m.fitwell?.type||m.detected_material,$('vendors'),{carbon:true});
   $('panel').classList.add('show');
 }
 const baseName=n=>(n||'').replace(/\s*\d+$/,'');
@@ -372,11 +378,14 @@ function sharpFile(p){
   if(!libIndex){libIndex={};materials.forEach(t=>{const stem=t.file.split('/').pop().replace(/\.[^.]+$/,'');
     libIndex[keyOf(stem.replace(PREFIX,'').replace(PREFIX,''))]=t;libIndex[keyOf(t.name)]=t})}
   const t=libIndex[keyOf(p.name)];return t?`../materials/${t.file}`:null}
+const SRC={ambientcg:'ambientCG',polyhaven:'Poly Haven',sharetextures:'ShareTextures',texturecan:'TextureCan',cgbookcase:'cgbookcase',gpuopen:'AMD GPUOpen'};
+const srcName=s=>s?(SRC[s.toLowerCase().replace(/[^a-z0-9]/g,'')]||s):'not given';
 function showPassport(x){const p=x.passport, tags=(p.tags||'').replace(/[\[\]']/g,'');
   const cm=parseFloat(p.physical_size);
   $('pass').innerHTML=`<b>Material passport · ${p.name}</b>${p.category} · ${Math.round(x.score*100)}% similar`+
-    (p.description?`<br>${p.description}`:'')+`<br>Sample size: ${isFinite(cm)?cm+' cm':'not given'} · Licence: ${p.license||'–'} · Source: ${p.source||'–'}`+
-    (tags?`<br>Tags: ${tags}`:'')+(p.link?`<br><a href="${p.link}" target="_blank" rel="noreferrer">Open source page</a>`:'');
+    (p.description?`<br>${p.description}`:'')+`<br>Sample size: ${isFinite(cm)?cm+' cm':'not given'} · Licence: ${p.license==='CC0'?'CC0 (free to use)':(p.license||'–')}`+
+    `<br>Sample from: ${srcName(p.source)}, a free texture library`+(tags?`<br>Tags: ${tags}`:'')+
+    `<br><span style="opacity:.75">A digital sample to preview this finish. To buy something similar, see Vendors near you below.</span>`;
   $('pass').style.display='block'}
 function score(t,m){const a=(m.fitwell?.type||m.detected_material||'').toLowerCase(),c=(t.category||'').toLowerCase();
   const map={wood:['wood'],ceramic:['ceramic','tile'],stone:['stone','marble','engineered'],marble:['stone','marble','polished'],

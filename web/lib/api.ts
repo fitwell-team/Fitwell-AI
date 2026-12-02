@@ -28,9 +28,20 @@ async function shrink(file: File, max = 1600): Promise<Blob> {
   return await new Promise<Blob>((ok) => c.toBlob((b) => ok(b!), "image/jpeg", 0.9));
 }
 
+/** On localhost go through this server's /hf-space proxy (next.config.mjs): Gradio 5 blocks
+ *  localhost pages from calling an online Space directly. Online, call the Space itself. */
+function spaceAddress(): string {
+  const local = typeof window !== "undefined" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+  return local ? `${window.location.origin}/hf-space` : MODEL_SPACE;
+}
+
 let clientPromise: Promise<Client> | null = null;
 function client() {
-  if (!clientPromise) clientPromise = Client.connect(MODEL_SPACE);
+  if (!clientPromise) {
+    clientPromise = Client.connect(spaceAddress());
+    // a failed connection (Space asleep or starting) must not be reused: the next try connects again
+    clientPromise.catch(() => { clientPromise = null; });
+  }
   return clientPromise;
 }
 
@@ -46,10 +57,46 @@ export async function wake(): Promise<boolean> {
   try { await client(); return true; } catch { clientPromise = null; return false; }
 }
 
+/** "HetaKalyani/fitwell-model-server" -> "https://hetakalyani-fitwell-model-server.hf.space" */
+const SPACE_URL = `https://${MODEL_SPACE.toLowerCase().replace(/[/_.]/g, "-")}.hf.space/`;
+
+/** Open the Space's own address, as a visitor would: Hugging Face restarts a sleeping Space on a visit.
+ *  The answer can't be read from here (other site) and isn't needed. */
+function nudge() {
+  try {
+    fetch(SPACE_URL, { mode: "no-cors", cache: "no-store" }).catch(() => { /* asleep or starting: fine */ });
+  } catch { /* very old browser: connecting below still wakes it on most Spaces */ }
+}
+
+/** Wake the Space and wait until it answers, up to `maxMs`. onTick(seconds) drives a timer on the page.
+ *  Free ZeroGPU Spaces sleep after a while unused; waking takes about 1-3 minutes. */
+export async function waitUntilAwake(onTick?: (s: number) => void, maxMs = 240_000): Promise<boolean> {
+  const start = Date.now();
+  let lastNudge = 0;
+  while (Date.now() - start < maxMs) {
+    if (Date.now() - lastNudge > 30_000) { nudge(); lastNudge = Date.now(); }
+    if (await wake()) return true;
+    onTick?.(Math.round((Date.now() - start) / 1000));
+    await new Promise((r) => setTimeout(r, 8_000));
+  }
+  return false;
+}
+
 /** "['wood', 'oak']" (as stored in the MatSynth metadata) -> ["wood", "oak"] */
 export function parseTags(t: string): string[] {
   if (!t) return [];
   return t.replace(/^\[|\]$/g, "").split(",").map((s) => s.trim().replace(/^'|'$/g, "")).filter(Boolean);
+}
+
+/** "ambientcg" -> "ambientCG, a free texture library" (shown instead of a link out of the site) */
+const SOURCES: Record<string, string> = {
+  ambientcg: "ambientCG", polyhaven: "Poly Haven", sharetextures: "ShareTextures", texturecan: "TextureCan",
+  cgbookcase: "cgbookcase", gpuopen: "AMD GPUOpen", "3dtextures": "3DTextures",
+};
+export function sourceText(s: string): string {
+  if (!s) return "Not given";
+  const name = SOURCES[s.toLowerCase().replace(/[^a-z0-9]/g, "")] ?? s;
+  return `${name}, a free texture library`;
 }
 
 export function sizeText(v: string): string {

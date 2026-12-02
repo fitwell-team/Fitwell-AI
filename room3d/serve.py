@@ -56,6 +56,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Location", "/planner/")
             self.end_headers()
             return
+        if url.path == "/data/vendor_catalog.json":  # regional vendors, built by data/build_vendor_catalog.py
+            f = HERE.parent / "data" / "vendor_catalog.json"
+            if not f.is_file():
+                return self.send_json({"error": "run python data/build_vendor_catalog.py"}, 404)
+            body = f.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if url.path == "/api/projects":
             items = []
             for p in sorted(OUT.glob("*/plan.json"), key=lambda p: -p.stat().st_mtime):

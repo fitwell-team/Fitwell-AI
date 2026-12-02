@@ -1,10 +1,11 @@
 """Turn the OEKOBAUDAT CSV into generic material rows (wood, stone, paint, metal ...) -> data/generic_materials.xlsx
 
-Run from the fitwell-v2 folder:    python import_oekobaudat.py [--max-per-category 60] [--keep-other]
+Run from the fitwell-v2 folder:    python import_oekobaudat.py [--file path\\to\\file.csv] [--max-per-category 60] [--keep-other]
 Reads the CSV from ../datasets/oekobaudat (or data/). The website loads generic_materials.xlsx automatically.
 Generic rows have no price. The vendor is filled only if the CSV has a declaration-owner / manufacturer column.
 """
 import re, sys
+from pathlib import Path
 import pandas as pd
 import build_catalog as bc
 
@@ -13,8 +14,15 @@ def arg(flag, default):
 
 def main():
     cap = arg("--max-per-category", 60)
-    f = bc.find_oeko()
-    if not f: sys.exit("No OEKOBAUDAT CSV found in ../datasets/oekobaudat or data/. Download it from oekobaudat.de first.")
+    found = []
+    for base in (bc.HERE.parent / "datasets" / "oekobaudat", bc.DATA):
+        if base.exists(): found += [p for p in base.rglob("*.csv") if base.name == "oekobaudat" or "kobaudat" in p.name.lower()]
+    found = sorted(set(found), key=lambda p: p.stat().st_size, reverse=True)
+    print("CSV files found:", *[f"\n  {p.name}  ({p.stat().st_size // 1024} KB)  in {p.parent}" for p in found] or ["none"])
+    if "--file" in sys.argv: f = Path(sys.argv[sys.argv.index("--file") + 1])
+    else: f = found[0] if found else None
+    if not f or not f.exists(): sys.exit("No OEKOBAUDAT CSV found. Use:  python import_oekobaudat.py --file path\\to\\file.csv")
+    print("Using:", f)
     ok = bc.read_any(f); cols = list(ok.columns)
     ncol, gcol, ucol = bc.detect(cols)
     low = {c: bc.norm(c) for c in cols}
