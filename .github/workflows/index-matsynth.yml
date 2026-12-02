@@ -25,9 +25,11 @@ jobs:
 
       - name: Upload index to Supabase when configured
         if: ${{ env.SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE_KEY != '' }}
+        continue-on-error: true
         run: python matsynth/index_matsynth.py --upload-only web/public/matsynth/index.json
 
       - name: Save the index as a downloadable artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: matsynth-index

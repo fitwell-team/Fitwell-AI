@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -130,9 +131,16 @@ def upload_to_supabase(path: Path) -> None:
         "Content-Type": "application/json",
         "x-upsert": "true",
     })
-    with urllib.request.urlopen(request, timeout=120) as response:
-        if response.status >= 300:
-            raise SystemExit(f"Supabase upload failed: HTTP {response.status}")
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            if response.status >= 300:
+                raise SystemExit(f"Supabase upload failed: HTTP {response.status}")
+    except urllib.error.HTTPError as error:
+        # show Supabase's own reason (e.g. "Bucket not found", "Invalid Compact JWS")
+        detail = error.read().decode("utf-8", "replace")[:500]
+        raise SystemExit(f"Supabase upload to bucket '{bucket}' failed: HTTP {error.code} {detail}\n"
+                         "Check that the bucket exists, SUPABASE_SERVICE_ROLE_KEY is the service_role key "
+                         "and SUPABASE_URL is just https://<project>.supabase.co")
     print(f"uploaded index to {bucket}/matsynth/index.json")
 
 
