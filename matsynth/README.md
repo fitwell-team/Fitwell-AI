@@ -21,6 +21,12 @@ the index in the configured bucket:
 python matsynth/index_matsynth.py --output web/public/matsynth/index.json --upload
 ```
 
+The repository also includes a manual GitHub Actions workflow named
+**Build MatSynth index**. Add `SUPABASE_URL` and
+`SUPABASE_SERVICE_ROLE_KEY` as GitHub repository secrets, then run that
+workflow from the Actions tab. The secret key is used only by the runner and
+is never written to the repository.
+
 The command streams metadata only and writes a small searchable index. It does
 not download the embedded PBR images into the repository.
 
