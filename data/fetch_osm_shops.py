@@ -58,7 +58,7 @@ KINDS = {
     ("shop", "glaziery"): ["glass"],
     ("shop", "doityourself"): ["wood", "ceramic", "paint", "wallpaper", "metal", "fabric", "concrete", "brick"],
     ("shop", "building_materials"): ["concrete", "brick", "stone", "ceramic", "wood"],
-    ("shop", "hardware"): ["metal", "paint"],
+    ("shop", "hardware"): ["metal"],  # mostly small ferreterías: screws and tools, not paint ranges
     ("trade", "building_supplies"): ["concrete", "brick", "stone", "ceramic", "wood"],
     ("trade", "tiles"): ["ceramic", "stone"],
     ("trade", "timber"): ["wood"],

@@ -204,8 +204,10 @@ def osm_shops(products):
     """Shops from data/osm_shops_*.json (data/fetch_osm_shops.py). Shops that are already product vendors
     (same name within ~300 m) are left out, so a store is never listed twice."""
     shops = []
+    regroup = {"Hardware store": ["metal"]}  # older downloads also listed small hardware stores under paint
     for f in sorted(Path(__file__).resolve().parent.glob("osm_shops_*.json")):
         for sh in json.loads(f.read_text(encoding="utf-8")).get("shops", []):
+            sh["groups"] = regroup.get(sh["kind"], sh["groups"])
             dup = any(p["vendor"].lower().split()[0] in sh["name"].lower()
                       and abs(l["lat"] - sh["lat"]) < 0.003 and abs(l["lon"] - sh["lon"]) < 0.004
                       for p in products for l in p["locations"])
@@ -239,7 +241,11 @@ def main():
         groups[p["group"]] = groups.get(p["group"], 0) + 1
     no_loc = sum(1 for p in products if not p["locations"])
     print(f"{len(products)} products · {len({p['vendor'] for p in products})} vendors · groups: {groups}")
-    print(f"{len(shops)} other shops from OpenStreetMap (data/osm_shops_*.json)")
+    per = {}
+    for sh in shops:
+        for g in sh["groups"]:
+            per[g] = per.get(g, 0) + 1
+    print(f"{len(shops)} other shops from OpenStreetMap (data/osm_shops_*.json) · per material: {per}")
     print(f"{no_loc} products without coordinates · CO2 references: {sorted(data['carbon_reference'])}")
     print(f"{OUT[0].stat().st_size / 1e3:.0f} kB written to:\n  " + "\n  ".join(str(o.relative_to(ROOT)) for o in OUT))
 
