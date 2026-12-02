@@ -602,7 +602,7 @@ def build(image_path, out_root, size=512, fov=None, step=2, min_area=0.8, edge_r
     img = ImageOps.exif_transpose(Image.open(image_path)).convert("RGB")
     s = size / max(img.size)
     img = img.resize((round(img.width * s) // 2 * 2, round(img.height * s) // 2 * 2), Image.LANCZOS)
-    name = Path(image_path).stem
+    name = Path(image_path).stem + ("_mobilesam" if surfaces_mode == "mobilesam" else "")
     out = Path(out_root) / name
     out.mkdir(parents=True, exist_ok=True)
     img.save(out / "photo.jpg", quality=92)
@@ -656,7 +656,11 @@ def build(image_path, out_root, size=512, fov=None, step=2, min_area=0.8, edge_r
             print(f"   SAM 3 unavailable ({type(e).__name__}: {str(e)[:160]})\n"
                   "   -> using material regions instead. See README 'SAM 3 access'.")
             surfaces, rest = [], None
-    if not surfaces:
+    if surfaces_mode == "mobilesam":  # Ugo's segmentation alone, to compare with SAM 3 in the viewer
+        print("3/5 Surfaces (MobileSAM only, named by material)…")
+        rest = np.ones(labels.shape, bool)
+        used["surfaces"] = "MobileSAM (fitwell-v2/mobile_sam.pt)"
+    elif not surfaces:
         print("3/5 Surfaces (material regions)…")
         used["surfaces"] = "DMS46 regions"
     if rest is not None and rest.any():
@@ -733,8 +737,8 @@ if __name__ == "__main__":
     ap.add_argument("--geometry", choices=["moge", "depth-anything"], default="moge")
     ap.add_argument("--moge-model", default=MOGE_DEFAULT,
                     help="default: vitl (best) on an NVIDIA GPU, vits (light) on a CPU; or Ruicheng/moge-2-vitb-normal")
-    ap.add_argument("--surfaces", choices=["sam3", "materials"], default="sam3",
-                    help="sam3 = outlines from words (needs Hugging Face access); materials = DMS46 regions")
+    ap.add_argument("--surfaces", choices=["sam3", "mobilesam", "materials"], default="sam3",
+                    help="sam3 = outlines from words (needs Hugging Face access); mobilesam = Ugo's MobileSAM only, saved as <photo>_mobilesam to compare; materials = DMS46 regions")
     ap.add_argument("--sam3-threshold", type=float, default=0.4, help="lower finds more, higher is stricter")
     ap.add_argument("--fov", type=float, default=None, help="override the camera field of view (degrees)")
     ap.add_argument("--step", type=int, default=2, help="mesh detail: 1 = every pixel, 4 = lighter")
