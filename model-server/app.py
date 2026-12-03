@@ -33,6 +33,20 @@ def analyze(image, mode="board", x=0.5, y=0.5):
     return json.dumps(result)
 
 
+def plan(image, width_m=0):
+    """2D floor plan image -> walls, doors, windows and rooms (metres), for the Fitwell planner."""
+    import tempfile, plan_to_room
+    if image is None:
+        raise gr.Error("Please upload a floor plan image.")
+    with tempfile.NamedTemporaryFile(suffix=".png") as f:
+        image.convert("RGB").save(f.name)
+        try:
+            detected = plan_to_room.detect(f.name, width_m=float(width_m) if width_m else None)
+        except SystemExit as e:
+            raise gr.Error(str(e) or "No walls found. Use a clean plan with dark walls on white.")
+    return json.dumps(detected["plan"])
+
+
 @spaces.GPU(duration=10)
 def gpu_check():
     """Not used by the website. A ZeroGPU Space must have at least one GPU function to start."""
@@ -53,6 +67,9 @@ with gr.Blocks(title="Fitwell model server") as demo:
             run = gr.Button("Find materials", variant="primary")
         out = gr.Code(language="json", label="Materials, matches and passports (JSON)")
     run.click(analyze, inputs=[image, mode, x, y], outputs=out, api_name="analyze")
+    with gr.Row(visible=False):
+        plan_img = gr.Image(type="pil"); plan_w = gr.Number(0); plan_out = gr.Code()
+        gr.Button("plan").click(plan, inputs=[plan_img, plan_w], outputs=plan_out, api_name="plan")
     gr.Button("GPU check", visible=False).click(gpu_check, outputs=out, api_name="gpu_check")
 
 if __name__ == "__main__":
