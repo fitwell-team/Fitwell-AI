@@ -519,7 +519,10 @@ window.addEventListener('hashchange',route);
 /* ---------- image loading / analysis ---------- */
 function loadImage(src,key){return new Promise(res=>{const im=new Image();im.onload=()=>{S.img=im;S.imgKey=key;res(im)};im.src=src})}
 const DEMO_TEXT='Green herringbone floor, living room, by Friday';
-async function useImage(src,key){await loadImage(src,key);if(typeof clearWand==='function'){clearWand();clickMark(null);S._wand=false;S.ai=null}if(key!=='moodboard'&&S.text===DEMO_TEXT){S.text='';S.patternLocked=false}$('#inspImg').src=src;S._roomInit=false;
+async function useImage(src,key){await loadImage(src,key);if(typeof clearWand==='function'){clearWand();clickMark(null);S._wand=false;S.ai=null}
+ // every photo is read by Fitwell AI straight away, so results are a MATERIAL search from the start:
+ // uploads get the whole-board read (aiRead); samples get one click on their main material
+ if(key!=='upload'&&typeof aiPoint==='function'){const b=key==='moodboard'?MB_BOXES[2]:null;const px=b?(b[0]+b[2])/2:.5,py=b?(b[1]+b[3])/2:.8;setTimeout(()=>aiPoint(px,py),50)}if(key!=='moodboard'&&S.text===DEMO_TEXT){S.text='';S.patternLocked=false}$('#inspImg').src=src;S._roomInit=false;
  if(key==='moodboard'){S.region={x:0,y:0,w:1,h:1,all:true};S.surface='floor'}else if(key==='green'){S.region={x:0,y:.62,w:.6,h:.38};S.surface='floor'}else if(key==='bedroom'){S.region={x:0,y:.72,w:.5,h:.28};S.surface='floor'}else if(key==='library'){S.region={x:0,y:.66,w:1,h:.34};S.surface='floor'}else if(key==='living'){S.region={x:0,y:.72,w:1,h:.28};S.surface='floor'}else{S.region={x:0,y:.6,w:1,h:.4};S.surface='floor'}
  drawSel();drawBoxes();S.roomKey=(key==='moodboard'||key==='living'||key==='library')?'iso':(key==='upload'?'upload':key);analyse(true)}
 function fileToImage(f){if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>{S.upSrc=r.result;S._roomInit=false;useImage(r.result,'upload');location.hash='#search';toast('Photo uploaded. Reading it now.')};r.readAsDataURL(f)}
@@ -619,7 +622,7 @@ async function aiPoint(nx,ny){if(!S.img)return;const seq=++ptSeq;S._wand=true;cl
 const MB_BOXES=[[460/740,182/494,662/740,385/494,'Terrazzo','terrazzo'],[350/740,125/494,445/740,345/494,'Wool felt · forest','wool felt forest'],[55/740,105/494,305/740,355/494,'Kraft · oak tone','oak'],[120/740,40/494,398/740,102/494,'Linen · blush','linen'],[95/740,148/494,148/740,398/494,'Striped weave','weave']];
 function drawBoxes(){const el=$('#insp');el.querySelectorAll('.mbx').forEach(b=>b.remove());setTimeout(drawAiBoxes,0);if(S.imgKey!=='moodboard')return;$('#sel').style.display=S.region.all?'none':'block';
  MB_BOXES.forEach((b,i)=>{const d=document.createElement('button');d.className='mbx';const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
-  d.style.cssText=`position:absolute;left:${cx*100}%;top:${cy*100}%;transform:translate(-50%,-50%);z-index:3;cursor:pointer;border:2px solid #fff;background:rgba(191,113,65,.92);color:#fff;font:700 11px/1 inherit;padding:5px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)`;d.textContent=b[4];
+  d.style.cssText=`position:absolute;left:${cx*100}%;top:${cy*100}%;transform:translate(-50%,-50%);z-index:3;cursor:pointer;border:2px solid #fff;background:rgba(191,113,65,.92);color:#fff;font:700 10px/1 inherit;padding:3px 7px;opacity:.92;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)`;d.textContent=b[4];
   d.onpointerdown=e=>e.stopPropagation();d.onclick=e=>{e.stopPropagation();S.focus=i;aiPoint(cx,cy)};el.appendChild(d)})}
 function drawSel(){$('#sel').style.display=(S.region.all||(S._wand&&WAND.mask))?'none':'block';const s=$('#sel'),r=S.region;s.style.left=r.x*100+'%';s.style.top=r.y*100+'%';s.style.width=r.w*100+'%';s.style.height=r.h*100+'%'}
 /* ---------- ranking ---------- */
@@ -714,15 +717,15 @@ function aiPickGroup(i,outline){const g=S.aiBoard.groups[i];S.aiGroup=i;const b0
 function drawAiBoxes(){const el=$('#insp');if(!el)return;el.querySelectorAll('.aibx').forEach(b=>b.remove());const B=S.aiBoard;
  if(S.imgKey!=='upload'||!B||B.status!=='ok'||B.src!==S.upSrc)return;
  B.groups.forEach((g,i)=>g.boxes.forEach(b=>{const d=document.createElement('button');d.className='aibx';const on=S.ai&&S.ai.group===i;
-  d.style.cssText=`position:absolute;left:${(b.x+b.w/2)*100}%;top:${(b.y+b.h/2)*100}%;transform:translate(-50%,-50%);z-index:3;cursor:pointer;border:2px solid #fff;background:${on?'#17453B':'rgba(191,113,65,.92)'};color:#fff;font:700 11px/1 inherit;padding:5px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)`;
+  d.style.cssText=`position:absolute;left:${(b.x+b.w/2)*100}%;top:${(b.y+b.h/2)*100}%;transform:translate(-50%,-50%);z-index:3;cursor:pointer;border:2px solid #fff;background:${on?'#17453B':'rgba(191,113,65,.92)'};color:#fff;font:700 10px/1 inherit;padding:3px 7px;opacity:.92;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)`;
   d.textContent=g.type+(g.flagged?' ?':'');d.title='Click to see matches for '+g.type;
   d.onpointerdown=e=>e.stopPropagation();d.onclick=e=>{e.stopPropagation();aiPickGroup(i,true)};el.appendChild(d)}))}
 function aiPanel(pass){const a=S.ai;if(!a||(S.imgKey!=='upload'&&!a.point))return'';
  const box=(inner)=>`<div class="card" style="padding:16px 18px;margin-bottom:16px;border:1.5px solid ${a.status==='ok'?'var(--forest)':'var(--line)'}">${inner}</div>`;
  if(a.status==='loading')return box(`<div class="k">Fitwell AI</div><b>${a.key==='board'?'Finding every material on your photo…':a.point?'Cutting out the material you clicked…':'Reading the material in your selection…'}</b><div class="muted" style="font-size:13px">Our trained model is checking it against 3,246 real materials. The first read can take 1–2 minutes while the model wakes up.</div>`);
  if(a.status==='error')return box(`<div class="k">Fitwell AI</div><b>Showing colour-based matches</b><div class="muted" style="font-size:13px">${esc(a.msg)}</div><button class="btn gh sm" style="margin-top:8px" data-airetry>Try Fitwell AI again</button>`);
- const fits=pass.filter(x=>aiFit(x.p)===2);
- const none=!fits.length?`<div class="muted" style="font-size:13px;margin-top:8px"><b style="color:var(--copper)">No ${esc(a.type.toLowerCase())} in the sample catalogue yet.</b> The products below are the nearest by colour; the 5 library materials above are the true matches.</div>`:'';
+ 
+ const none='';
  return box(`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><div><div class="k">Recognised by Fitwell AI</div><h3 style="margin:2px 0 0;font-size:22px">${esc(a.type)}</h3></div><span class="muted" style="font-size:12px">model confidence ${Math.round((a.conf||0)*100)}% · closest of 3,246 CC0 materials</span></div>${S.aiBoard&&S.aiBoard.status==='ok'&&S.aiBoard.groups.length>1?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="muted" style="font-size:12px;align-self:center">On this photo:</span>${S.aiBoard.groups.map((g,i)=>`<span class="chip ${a.group===i?'on':''}" data-aig="${i}">${esc(g.type)}${g.flagged?' ?':''}</span>`).join('')}</div>`:''}
   <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px">${a.matches.slice(0,5).map((m,i)=>`<button class="btn gh" data-aim="${i}" style="padding:0;border-radius:10px;overflow:hidden;text-align:left;display:block"><img src="${m.thumb}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;display:block"><span style="display:block;padding:6px 8px;font-size:11px;line-height:1.3"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.passport&&m.passport.name||m.category)}</b>${esc(m.category)} · ${Math.round(m.score*100)}%</span></button>`).join('')}</div>${none}`)}
 function bindAi(R){R.querySelectorAll('[data-aig]').forEach(c=>c.onclick=()=>aiPickGroup(+c.dataset.aig,true));R.querySelectorAll('[data-airetry]').forEach(b=>b.onclick=()=>{if(S.aiBoard&&S.aiBoard.status==='error')S.aiBoard=null;if(S.ai)S.ai.key='';aiRead()});
@@ -738,6 +741,16 @@ function card(x,small){const p=x.p;const fail=x.fail.length;const onB=S.board.in
 function bindCards(root){root.querySelectorAll('[data-pass]').forEach(b=>b.onclick=()=>passport(b.dataset.pass));root.querySelectorAll('[data-spec]').forEach(b=>b.onclick=()=>passport(b.dataset.spec,'spectrum'));root.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>toggleBoard(b.dataset.add));root.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{S.roomProd=b.dataset.try;location.hash='#room'});
  root.querySelectorAll('.pc').forEach(c=>c.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',c.dataset.id)}))}
 function renderResults(){if(!$('#v-search').classList.contains('on'))return;const all=computed();const pass=all.filter(x=>!x.fail.length),fail=all.filter(x=>x.fail.length);
+ // Fitwell AI named the material: search by MATERIAL, not colour. Show only products of that material
+ // (same material first, then close ones); colour only orders products inside the same material.
+ const A=S.ai;if(A&&A.status==='ok'&&AI_FITS[A.type]){const R=$('#results');
+  const mats=all.filter(x=>aiFit(x.p)>=1).sort((a,b)=>aiFit(b.p)-aiFit(a.p)||(a.fail.length?1:0)-(b.fail.length?1:0)||b.m-a.m);
+  const same=mats.filter(x=>aiFit(x.p)===2).length,ok=mats.filter(x=>!x.fail.length).length;
+  $('#resK').textContent='Material search · '+A.type.toLowerCase();
+  $('#resTitle').textContent=mats.length?`${mats.length} ${A.type.toLowerCase()} ${mats.length===1?'product':'products'} from Barcelona suppliers`:`No ${A.type.toLowerCase()} products in the catalogue yet`;
+  $('#hidNote').innerHTML=`<span>Fitwell AI recognised <b style="color:var(--forest)">${esc(A.type)}</b>, so only ${esc(A.type.toLowerCase())} products are shown${same<mats.length?' (exact material first, then close ones)':''}. ${!mats.length?'':ok<mats.length?`<b>${mats.length-ok}</b> of them break one of your limits and are marked.`:'All of them pass your limits.'}</span>`;
+  R.innerHTML=aiPanel(mats)+(mats.length?`<div class="grid">${mats.map(x=>card(x)).join('')}</div>`:`<div class="card" style="padding:18px"><b>No ${esc(A.type.toLowerCase())} in our supplier catalogue yet.</b><div class="muted" style="font-size:13px;margin-top:4px">The 5 materials above are the closest real ${esc(A.type.toLowerCase())} textures in the Fitwell library. Use <b>Request offers</b> to ask suppliers for this material.</div></div>`);
+  bindCards(R);bindAi(R);aiStatus();return}
  const sl=S.surface;$('#resK').textContent='Matches · '+sl;
  $('#resTitle').textContent=pass.length?`${pass.length} ${pass.length===1?'material passes':'materials pass'} your rules`:'Nothing passes yet. Loosen a limit.';
  const reasons={};fail.forEach(x=>{const r=x.fail[0];reasons[r]=(reasons[r]||0)+1});
