@@ -6,6 +6,6 @@ const fd=new FormData();fd.append('files',b,'mb.jpg');const path=(await (await f
 async function run(mode,x,y){const c=await (await fetch(H+'/gradio_api/call/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:[{path,meta:{_type:'gradio.FileData'}},mode,x,y]})})).json();
  const t=await (await fetch(H+'/gradio_api/call/analyze/'+c.event_id)).text();const m=t.match(/event: complete\ndata: (.*)/);if(!m)return 'ERR '+t.slice(0,200);let d=JSON.parse(m[1])[0];if(typeof d==='string')d=JSON.parse(d);return d}
 for(const [n,x,y] of PTS){const d=await run('point',x,y);if(typeof d==='string'){log(n+' '+d);continue}
- const g=(d.groups||[d])[0]||d;log(n+' -> '+JSON.stringify({type:g.type||g.material||d.type,conf:g.confidence||d.confidence,top:(g.matches||d.matches||[]).slice(0,3).map(m=>m.name+'|'+(m.type||m.category))}))}
-const bd=await run('board',.5,.5);log('BOARD '+JSON.stringify((bd.groups||[]).map(g=>[g.type,g.confidence,g.box||g.bbox])).slice(0,1500));log('DONE')})().catch(e=>log('E '+e));
+ log(n+' -> '+(d.materials||[]).map(g=>g.type+' '+g.material_confidence+' ['+g.matches.slice(0,3).map(m=>m.category).join(',')+']').join(' / '))}
+const bd=await run('board',.5,.5);log('BOARD '+(bd.materials||[]).map(g=>g.label+' '+g.material_confidence+' '+JSON.stringify(g.samples.map(s=>s.box.map(v=>+v.toFixed?.(2)||v)))).join(' || '));log('DONE')})().catch(e=>log('E '+e));
 </script>
