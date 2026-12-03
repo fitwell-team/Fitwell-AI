@@ -611,7 +611,7 @@ function computed(){return P.map(p=>({p,m:score(p),fail:check(p)})).sort((a,b)=>
    The colour rules above only know the sample products. For a photo the user uploads, the
    selected area is sent to the Fitwell model (DINOv2 + Fitwell head, trained on MINC-2500 +
    MatSynth), which returns the material type and the 5 closest of 3,246 CC0 materials. */
-const FW_SPACE='HetaKalyani/fitwell-model-cpu';
+const FW_SPACE='HetaKalyani/fitwell-model-server';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AI_FITS={ // material type from the model -> which sample products are that material (2 = same, 1 = close)
  Marble:p=>p.pattern==='marble'?2:(p.kind==='stone'||p.pattern==='terrazzo')?1:0,
@@ -626,7 +626,7 @@ const AI_FITS={ // material type from the model -> which sample products are tha
 /* Talk to the Space over Gradio's plain REST API (upload -> call -> read the result stream).
    The @gradio/client library asked huggingface.co for a ZeroGPU token with cookies, which browsers
    block from another website, so every read failed with "Failed to fetch". */
-const FW_HOST='https://hetakalyani-fitwell-model-cpu.hf.space'; // free CPU copy of the model server: no daily GPU limit
+const FW_HOST='https://hetakalyani-fitwell-model-server.hf.space';
 async function fwConnect(){return{predict:async(_ep,{image,mode})=>{
  const fd=new FormData();fd.append('files',image,'photo.jpg');
  const up=await fetch(FW_HOST+'/gradio_api/upload',{method:'POST',body:fd});if(!up.ok)throw Error('upload failed ('+up.status+')');
