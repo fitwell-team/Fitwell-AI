@@ -1,78 +1,86 @@
 # Fitwell AI
 
-Fitwell AI investigates material identification and material information workflows for architectural and interior design. The repository brings together a camera prototype, external research datasets, exploratory analysis and a preliminary segmentation-training pipeline.
+**From a picture you love to a material you can buy near your site.**
 
-## Project components
+Fitwell recognises the materials in a mood board, a material photo or a room photo, matches them to real materials, shows where to buy them nearby with their carbon footprint, and lets designers see them in a 3D room before they choose.
 
-| Component | Location | Current scope |
-| --- | --- | --- |
-| Material camera | [docs/](docs/) | Browser-based material suggestions using pretrained CLIP and texture tracking |
-| Research datasets | [datasets/](datasets/) | Source documentation, CSV tables, sample files and archived releases |
-| Exploratory analysis | [notebooks/](notebooks/) | Six executed notebooks with descriptive tables and figures |
-| Segmentation training | [training/](training/) | DMS preparation and pilot-training scripts; end-to-end execution pending |
+IAAC studio project by **Hetashri Kalyani** ([@Shree123-gif](https://github.com/Shree123-gif)), **Samiha Abeda Nur** ([@samihaabedanur](https://github.com/samihaabedanur)) and **Ugo** ([@ugomegwa](https://github.com/ugomegwa)).
 
-The camera prototype classifies sampled image regions and overlays provisional labels. The boxes represent the regions examined rather than verified material boundaries. Recognition accuracy and mobile performance have not been systematically evaluated.
+## Try it
 
-## Repository organisation
+| What | Link |
+|---|---|
+| Website (prototype) | https://fitwell-ai-web.onrender.com |
+| 3D room: change any surface, buy nearby | https://fitwell-ai-web.onrender.com/room3d/viewer/?room=living_room |
+| 2D floor plan → 3D | https://fitwell-ai-web.onrender.com/planner/ |
+| 3D Studio | https://fitwell-ai-web.onrender.com/editor.html |
+| Fitwell model (Hugging Face Space) | https://huggingface.co/spaces/HetaKalyani/fitwell-model-server |
 
-- `docs/index.html`: camera interface and browser-side recognition.
-- `datasets/`: dataset-specific documentation, provenance and tabular exports.
-- `notebooks/`: exploratory analyses of the available dataset records.
-- `training/`: image preparation, label remapping and pilot segmentation training.
-- `.github/workflows/`: dataset archival and integrity-verification workflows.
+## What it does
 
-Large dataset archives are available through [GitHub Releases](https://github.com/samihaabedanur/Fitwell-AI/releases). Their contents and limitations are documented in the corresponding dataset directories.
+1. **Recognise.** Upload a mood board or photo on **Match**. The Fitwell model cuts out every material (SAM), names its type and finds the 5 closest of 3,246 CC0 materials, each with a material passport.
+2. **Match and source.** Products are filtered to that material and ranked against your limits: budget, distance to site, delivery time, stock, carbon.
+3. **See it in 3D.** The **3D room** turns one photo into a room where every surface can be clicked and re-finished at real tile size.
+4. **Buy nearby.** Every surface shows the vendors near you, with prices, distance and a CO₂ reference, from a Barcelona catalogue.
+5. **Offers, not live prices.** Designers request offers from their material board. Suppliers quote per project, and **Fitwell AI** ranks the offers on carbon, fire class, price, distance and delivery time.
+6. **Community.** Designers post their boards as themes that others can follow.
 
-## Reproducibility
+## Where AI is used
 
-Notebook dependencies are listed in `notebooks/requirements.txt`; training dependencies are listed separately in `training/requirements.txt`. The dataset source records identify upstream versions and licences. Third-party sample code is retained with its original notices.
+| Step | Model | Where |
+|---|---|---|
+| Cut out materials on a board | SAM (facebook/sam-vit-base) | `model-server/` |
+| Recognise the material | DINOv2-small + Fitwell head, trained on MINC-2500 + MatSynth | `model-server/` |
+| Match to a library | 3,246 CC0 MatSynth materials, colour re-ranking | `model-server/` |
+| Check for objects | CLIP | `model-server/` |
+| Room photo → 3D | MoGe-2 (depth), SAM 3 (surfaces), Apple DMS46 (materials) | `room3d/` |
+| Rank supplier offers | Weighted multi-criteria ranking on the designer's priorities | `docs/index.html` (Offers) |
 
-The analysis notebooks describe dataset structure and coverage. They do not constitute training or evaluation of the camera prototype. Training scripts are available, but a completed training run and deployment of a custom material model have not been recorded.
+## Repository map
 
-## Trained live camera in VS Code
+| Folder | What it is |
+|---|---|
+| `docs/` | The live website (static, served by Render): homepage, Match, Themes, For suppliers, Offers, camera, Material Lab |
+| `room3d/` | Photo / scan / floor plan → clickable 3D room (`build_room.py`), its viewer and planner |
+| `model-server/` | The Fitwell model as a Gradio app; the same files run the Hugging Face Space |
+| `data/` | Barcelona vendor catalogue (`vendor_catalog.json`) and the scripts that build it |
+| `web/` | Next.js version of the upload pages (mood board, single material), calling the model server |
+| `fitwell-v2/` | Ugo's material finder app and vendor catalogue (`data/materials.xlsx`) |
+| `fitwell-dms/` | Apple DMS46 pretrained material segmentation, used by `room3d` |
+| `matsynth/` | Scripts that index MatSynth metadata (GitHub Action: *Build MatSynth index*) |
+| `datasets/`, `notebooks/`, `training/` | Dataset documentation, exploratory analysis and training scripts |
+| `backend_app.py`, `camera_app.py` | Optional API for hosted AI features; live webcam material identification |
+| `website_structure_2/`, `Notebooks/`, `images/`, `webapp Demo/`, `models/` | Earlier work merged in on 20 Nov 2026 (the 2024 "Materializer" facade-material project), kept for reference |
 
-Run the trained checkpoint with a local webcam from the repository root:
+## Run it yourself
 
-```powershell
-.venv\Scripts\python.exe -m pip install -r camera_requirements.txt
-.venv\Scripts\python.exe camera_app.py
-```
+- **Website:** open `docs/index.html` through any static server, for example `python -m http.server` in `docs/`.
+- **3D room:** `python room3d/build_room.py path/to/room.jpg`, then `python room3d/serve.py` and open http://localhost:8000/viewer/. See `room3d/README.md`.
+- **Model server:** `pip install -r model-server/requirements.txt`, then `python model-server/app.py`. See `model-server/README.md`.
+- **Next.js pages:** `cd web && npm install && npm run dev`, then open http://localhost:3000. See `web/README.md`.
 
-The window continuously filters for relevant interior materials, then draws a box and trained material name over each selected region.
+## Deploying
 
-Click a material box in the local camera window to see its ÖKOBAUDAT GWP-total lookup, unit, lifecycle module and source-record count. These are research summaries; a complete environmental assessment still depends on the product, quantity and full lifecycle modules.
+Every merge to `main` that changes the website can deploy it to Render through the **Deploy website to Render** GitHub Action. It needs the `RENDER_DEPLOY_HOOK_URL` repository secret. The model runs on a Hugging Face ZeroGPU Space: copy changes in `model-server/` to the Space's Files.
 
-## Camera prototype
+## Data and licences
 
-The interface is served through GitHub Pages from the `main` branch and `/docs` directory. Camera access requires an HTTPS connection, or localhost during development, and browser permission.
+| Data | Source | Licence |
+|---|---|---|
+| Material library (3,246) | [MatSynth](https://huggingface.co/datasets/gvecchio/MatSynth), CC0 subset | CC0 |
+| Recognition training | MINC-2500 (Bell et al. 2015) + MatSynth | CC BY 4.0 / CC0 |
+| Barcelona vendors and prices | Compiled by the team from retailer websites, Nov–Dec 2026 (`data/Fitwell_Interior_Materials_Vendors_Prices.csv`) | Published prices; stock not confirmed |
+| Shops near you | OpenStreetMap via Overpass API | © OpenStreetMap contributors, ODbL |
+| Carbon (CO₂) references | [ÖKOBAUDAT](https://www.oekobaudat.de), A1–A3 production stage | Public database |
 
-The current recogniser is `Xenova/clip-vit-base-patch32`, loaded through Transformers.js. Model and runtime assets are retrieved from Hugging Face and jsDelivr. Camera frames are processed in the browser by the current implementation.
+MatSynth also contains non-commercial (CC BY-NC-ND) materials. Fitwell only uses the CC0 and CC-BY ones.
 
-## Optional AI interior redesign
+## Limits of the prototype
 
-Fitwell includes an optional Replicate adapter in `fitwell_interior_design.py`. It sends a room image and design prompt to the MIT-licensed `adirik/interior-design` model used by the FMXExpress AI Interior Design project and saves the generated image locally. It does not change the material-recognition pipeline.
+- The homepage scan, Themes and supplier offers use **sample data**, which is labelled on the page. The 3D room vendors, CO₂ figures and the model results are real.
+- Vendor stock is not verified, and fire classes are typical values for the material type.
+- The model runs on a free shared GPU with a daily limit, so a few uploads per network per day.
 
-Install the dependencies and set your Replicate token:
+## Licence
 
-```powershell
-.venv\Scripts\python.exe -m pip install -r camera_requirements.txt
-$env:REPLICATE_API_TOKEN = "your_token_here"
-```
-
-Generate a redesign:
-
-```powershell
-.venv\Scripts\python.exe fitwell_interior_design.py room.jpg "modern Scandinavian living room with light wood and green plants" --output outputs\redesign.png
-```
-
-Never commit the API token. The integration is optional and requires a Replicate account; the remote model may have its own usage costs and terms.
-
-## Hosted deployment
-
-`backend_app.py`, `backend_requirements.txt`, `.env.example`, and `render.yaml` provide a secured Render setup. The redesign endpoint requires the generated `FITWELL_API_TOKEN` as an `X-Fitwell-Token` header and reads provider keys only from Render environment variables.
-
-The API also exposes `/api/features`, `/api/materials`, and `/api/projects` for the website dashboard. These endpoints report local model/data availability and never return provider secrets.
-
-## Data rights
-
-The repository licence applies to project code where applicable. External datasets, photographs, model weights and third-party code remain subject to their respective licences and attribution requirements. Dataset-specific terms are recorded in [datasets/](datasets/).
+MIT, see `LICENSE`. Third-party models and data keep their own licences, listed above and in each folder.
