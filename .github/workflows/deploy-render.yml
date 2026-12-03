@@ -1,0 +1,33 @@
+name: Deploy website to Render
+
+# Deploys https://fitwell-ai-web.onrender.com without needing access to the Render account:
+# Render gives each service a secret "deploy hook" URL; calling it starts a deploy of the latest main.
+# Setup once: Render > fitwell-ai-web > Settings > Deploy Hook > copy, then
+# GitHub > Settings > Secrets and variables > Actions > New repository secret: RENDER_DEPLOY_HOOK_URL
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "room3d/**", "data/**", "datasets/**", "render.yaml"]
+  workflow_dispatch:   # "Run workflow" button in the Actions tab = deploy now
+
+concurrency:
+  group: render-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::Add the RENDER_DEPLOY_HOOK_URL secret first (see the top of this file)."
+            exit 1
+          fi
+          code=$(curl -s -o /tmp/out -w '%{http_code}' -X POST "$HOOK")
+          echo "Render answered HTTP $code"
+          [ "$code" -ge 200 ] && [ "$code" -lt 300 ] || { echo "::error::Render refused the deploy (HTTP $code). If the hook was regenerated, update the secret."; exit 1; }
+          echo "Deploy started. It is live in about 3 minutes at https://fitwell-ai-web.onrender.com"
