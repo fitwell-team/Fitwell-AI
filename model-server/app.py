@@ -14,7 +14,13 @@ gcu._json_schema_to_python_type = _safe_schema
 model = Fitwell(points_per_side=32)
 
 
-@spaces.GPU(duration=90)
+def gpu_seconds(image, mode="board"):
+    """Reserve only what a run needs: ZeroGPU refuses a run when the daily quota left is below the
+    reserved time, so 90 s for every call allowed about one upload a day for visitors."""
+    return 25 if mode == "single" else 60
+
+
+@spaces.GPU(duration=gpu_seconds)
 def analyze(image, mode="board"):
     if image is None:
         raise gr.Error("Please upload an image.")
