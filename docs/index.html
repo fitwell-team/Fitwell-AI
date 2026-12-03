@@ -249,8 +249,8 @@ td input{padding:6px 8px;width:90px}
     <div class="card">
       <div class="k">Tell me what you’re looking for</div>
       <textarea id="q" rows="2" style="margin-top:8px"></textarea>
-      <div class="k" style="margin-top:14px">Inspiration <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· drag on the photo to pick the surface</span></div>
-      <div class="insp" id="insp" style="margin-top:8px"><img id="inspImg" alt="Inspiration"><div class="sel" id="sel"><span id="selLab">FLOOR</span></div><div class="scanl" id="scan"></div></div>
+      <div class="k" style="margin-top:14px">Inspiration <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· click a material on the photo</span></div>
+      <div class="insp" id="insp" style="margin-top:8px"><img id="inspImg" alt="Inspiration"><canvas id="wand" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2"></canvas><div class="sel" id="sel"><span id="selLab">FLOOR</span></div><div class="scanl" id="scan"></div></div>
       <div id="aiStat" style="display:none;margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.4"></div>
       <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap" id="surf"></div>
       <div style="display:flex;gap:8px;margin-top:10px"><label class="btn gh sm" style="cursor:pointer">Upload photo<input type="file" accept="image/*" id="sideFile" hidden></label><button class="btn gh sm" id="samp2">Try another sample</button></div>
@@ -519,7 +519,7 @@ window.addEventListener('hashchange',route);
 /* ---------- image loading / analysis ---------- */
 function loadImage(src,key){return new Promise(res=>{const im=new Image();im.onload=()=>{S.img=im;S.imgKey=key;res(im)};im.src=src})}
 const DEMO_TEXT='Green herringbone floor, living room, by Friday';
-async function useImage(src,key){await loadImage(src,key);if(key!=='moodboard'&&S.text===DEMO_TEXT){S.text='';S.patternLocked=false}$('#inspImg').src=src;S._roomInit=false;
+async function useImage(src,key){await loadImage(src,key);if(typeof clearWand==='function'){clearWand();clickMark(null);S._wand=false;S.ai=null}if(key!=='moodboard'&&S.text===DEMO_TEXT){S.text='';S.patternLocked=false}$('#inspImg').src=src;S._roomInit=false;
  if(key==='moodboard'){S.region={x:0,y:0,w:1,h:1,all:true};S.surface='floor'}else if(key==='green'){S.region={x:0,y:.62,w:.6,h:.38};S.surface='floor'}else if(key==='bedroom'){S.region={x:0,y:.72,w:.5,h:.28};S.surface='floor'}else if(key==='library'){S.region={x:0,y:.66,w:1,h:.34};S.surface='floor'}else if(key==='living'){S.region={x:0,y:.72,w:1,h:.28};S.surface='floor'}else{S.region={x:0,y:.6,w:1,h:.4};S.surface='floor'}
  drawSel();drawBoxes();S.roomKey=(key==='moodboard'||key==='living'||key==='library')?'iso':(key==='upload'?'upload':key);analyse(true)}
 function fileToImage(f){if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>{S.upSrc=r.result;S._roomInit=false;useImage(r.result,'upload');location.hash='#search';toast('Photo uploaded. Reading it now.')};r.readAsDataURL(f)}
@@ -540,7 +540,7 @@ function parseText(t){t=(t||'').toLowerCase();const o={pattern:null,kind:null,wo
  const b=t.match(/(?:€|eur|under|below|max)\s*(\d{2,3})/);if(b)o.budget=+b[1];
  o.words=t.split(/[^a-z\-]+/).filter(w=>w.length>2);return o}
 let anaTimer=null;
-function analyse(animate){if(!S.img)return;if(S.imgKey==='upload')setTimeout(aiRead,0);else S.ai=null;const c=document.createElement('canvas'),W=120,H=Math.round(120*S.img.height/S.img.width);c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(S.img,0,0,W,H);
+function analyse(animate){if(!S.img)return;if(S.imgKey==='upload')setTimeout(aiRead,0);else if(!(S.ai&&S.ai.point))S.ai=null;const c=document.createElement('canvas'),W=120,H=Math.round(120*S.img.height/S.img.width);c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(S.img,0,0,W,H);
  const r=S.region;const px=[];const regs=(S.imgKey==='moodboard'&&r.all)?MB_BOXES.map(b=>({x:b[0],y:b[1],w:b[2]-b[0],h:b[3]-b[1]})):[r];regs.forEach(q=>{const d=g.getImageData(Math.floor(q.x*W),Math.floor(q.y*H),Math.max(2,Math.floor(q.w*W)),Math.max(2,Math.floor(q.h*H))).data;for(let i=0;i<d.length;i+=4*2)px.push(rgb2lab([d[i],d[i+1],d[i+2]]))});
  let pal=kmeans(px,5).sort((a,b)=>b.w-a.w);
  // merge near-duplicates
@@ -583,17 +583,45 @@ function renderSide(){
 function dateIn(d){const t=new Date();t.setDate(t.getDate()+d);return t.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}
 ['budget','radius','lead'].forEach(id=>$('#'+id).addEventListener('input',e=>{S[id]=+e.target.value;renderSide();renderResults()}));
 let qT=null;$('#q').addEventListener('input',e=>{S.text=e.target.value;clearTimeout(qT);qT=setTimeout(()=>{S.patternLocked=false;analyse(false)},450)});
-/* region select */
-(function(){const el=$('#insp');let st=null;
+/* region select: click a material and Fitwell AI cuts it out (SAM, on our model server); dragging still draws a box */
+const WAND={W:0,H:0,mask:null};
+function drawWand(){const cv=$('#wand');if(!cv)return;const{W,H,mask}=WAND;if(!mask){cv.width=1;cv.height=1;return}
+ cv.width=W;cv.height=H;const g=cv.getContext('2d'),img=g.createImageData(W,H),o=img.data;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=y*W+x;if(!mask[k])continue;const edge=x==0||y==0||x==W-1||y==H-1||!mask[k-1]||!mask[k+1]||!mask[k-W]||!mask[k+W];
+  if(edge){o[4*k]=255;o[4*k+1]=255;o[4*k+2]=255;o[4*k+3]=255}else{o[4*k]=200;o[4*k+1]=239;o[4*k+2]=136;o[4*k+3]=110}}
+ g.putImageData(img,0,0)}
+function clearWand(){WAND.mask=null;drawWand()}
+function showMask(uri){return new Promise(res=>{const im=new Image();im.onload=()=>{const W=im.width,H=im.height,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,W,H).data;const m=new Uint8Array(W*H);for(let k=0;k<W*H;k++)m[k]=d[4*k]>127?1:0;WAND.W=W;WAND.H=H;WAND.mask=m;drawWand();res()};im.onerror=res;im.src=uri})}
+function clickMark(nx,ny){const el=$('#insp');el.querySelectorAll('.clk').forEach(b=>b.remove());if(nx==null)return;const d=document.createElement('div');d.className='clk';
+ d.style.cssText=`position:absolute;left:${nx*100}%;top:${ny*100}%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#C8EF88;border:3px solid #17453B;z-index:4;pointer-events:none;box-shadow:0 0 0 4px rgba(200,239,136,.45)`;el.appendChild(d)}
+function photoBlob(){const im=S.img,k=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
+let ptSeq=0;
+async function aiPoint(nx,ny){if(!S.img)return;const seq=++ptSeq;S._wand=true;clearWand();clickMark(nx,ny);
+ S.region={x:Math.max(0,nx-.05),y:Math.max(0,ny-.05),w:.1,h:.1};S.surface=ny>.58&&S.imgKey!=='upload'?'floor':S.surface;
+ S.ai={key:'pt',status:'loading',point:true};drawSel();S.patternLocked=false;analyse(false);
+ try{const blob=await photoBlob();const c=await fwConnect();
+  const res=await Promise.race([c.predict('/analyze',{image:blob,mode:'point',x:nx,y:ny}),new Promise((_,j)=>setTimeout(()=>j(Error('The model took too long. It may be waking up: try again in a minute.')),180000))]);
+  if(seq!==ptSeq)return;let d=res.data[0];if(typeof d==='string')d=JSON.parse(d);const g=(d.materials||[])[0];
+  if(!g){S.ai={key:'pt',status:'error',msg:'The model could not cut out a material there. Try clicking the middle of a sample.'};renderResults();return}
+  if(d.mask)await showMask(d.mask);
+  const b=(g.samples&&g.samples[0]&&g.samples[0].box)||null;if(b&&d.width){S.region={x:b[0]/d.width,y:b[1]/d.height,w:(b[2]-b[0])/d.width,h:(b[3]-b[1])/d.height}}
+  S.ai={key:aiKey(),status:'ok',type:g.type,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],point:true};
+  if(S.aiBoard&&S.aiBoard.status==='ok'){S.ai.group=S.aiBoard.groups.findIndex(x=>x.type===g.type);drawAiBoxes()}
+  drawSel();S.patternLocked=false;analyse(true);toast('Fitwell AI: '+g.type)
+ }catch(e){if(seq!==ptSeq)return;const t=String(e&&e.message||e);S.ai={key:'pt',status:'error',msg:/took too long/.test(t)?t:'Fitwell AI could not be reached right now ('+t.slice(0,90)+'). These results use colour only.'};renderResults()}}
+(function(){const el=$('#insp');let st=null,moved=false;
  const pos=e=>{const b=el.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return[Math.max(0,Math.min(1,(p.clientX-b.left)/b.width)),Math.max(0,Math.min(1,(p.clientY-b.top)/b.height))]};
- el.addEventListener('pointerdown',e=>{st=pos(e);el.setPointerCapture(e.pointerId)});
- el.addEventListener('pointermove',e=>{if(!st)return;const p=pos(e);S.region={x:Math.min(st[0],p[0]),y:Math.min(st[1],p[1]),w:Math.abs(p[0]-st[0]),h:Math.abs(p[1]-st[1])};drawSel()});
- el.addEventListener('pointerup',e=>{if(!st)return;st=null;if(S.region.w<.05||S.region.h<.05){S.region={x:0,y:.56,w:1,h:.44}}const cy=S.region.y+S.region.h/2;S.surface=cy>.58?'floor':'wall';drawSel();S.patternLocked=false;analyse(true)});})();
+ el.addEventListener('pointerdown',e=>{st=pos(e);moved=false;el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(!st)return;const p=pos(e);if(!moved&&Math.abs(p[0]-st[0])+Math.abs(p[1]-st[1])<.03)return;moved=true;S._wand=false;clearWand();clickMark(null);S.region={x:Math.min(st[0],p[0]),y:Math.min(st[1],p[1]),w:Math.abs(p[0]-st[0]),h:Math.abs(p[1]-st[1])};drawSel()});
+ el.addEventListener('pointerup',e=>{if(!st)return;const p0=st;st=null;
+  if(!moved){aiPoint(p0[0],p0[1]);return} // a click: cut out the material under the cursor
+  if(S.region.w<.05||S.region.h<.05){S.region={x:0,y:.56,w:1,h:.44}}const cy=S.region.y+S.region.h/2;S.surface=cy>.58?'floor':'wall';drawSel();S.patternLocked=false;analyse(true)});})();
 const MB_BOXES=[[460/740,182/494,662/740,385/494,'Terrazzo','terrazzo'],[350/740,125/494,445/740,345/494,'Wool felt · forest','wool felt forest'],[55/740,105/494,305/740,355/494,'Kraft · oak tone','oak'],[120/740,40/494,398/740,102/494,'Linen · blush','linen'],[95/740,148/494,148/740,398/494,'Striped weave','weave']];
 function drawBoxes(){const el=$('#insp');el.querySelectorAll('.mbx').forEach(b=>b.remove());setTimeout(drawAiBoxes,0);if(S.imgKey!=='moodboard')return;$('#sel').style.display=S.region.all?'none':'block';
- MB_BOXES.forEach((b,i)=>{const d=document.createElement('div');d.className='mbx';d.style.cssText=`position:absolute;left:${b[0]*100}%;top:${b[1]*100}%;width:${(b[2]-b[0])*100}%;height:${(b[3]-b[1])*100}%;border:2px solid #BF7141;border-radius:5px;cursor:pointer;background:${S.focus===i?'rgba(191,113,65,.22)':'transparent'}`;d.innerHTML=`<span style="position:absolute;left:-2px;top:-19px;background:#BF7141;color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;white-space:nowrap">${b[4]}</span>`;
-  d.onpointerdown=e=>e.stopPropagation();d.onclick=e=>{e.stopPropagation();if(S.focus===i){S.focus=null;S.region={x:0,y:0,w:1,h:1,all:true}}else{S.focus=i;S.region={x:b[0],y:b[1],w:b[2]-b[0],h:b[3]-b[1]}}drawSel();drawBoxes();S.patternLocked=false;analyse(true);toast(S.focus===null?'Using the whole moodboard':'Matching: '+b[4])};el.appendChild(d)})}
-function drawSel(){$('#sel').style.display=(S.region.all)?'none':'block';const s=$('#sel'),r=S.region;s.style.left=r.x*100+'%';s.style.top=r.y*100+'%';s.style.width=r.w*100+'%';s.style.height=r.h*100+'%'}
+ MB_BOXES.forEach((b,i)=>{const d=document.createElement('button');d.className='mbx';const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
+  d.style.cssText=`position:absolute;left:${cx*100}%;top:${cy*100}%;transform:translate(-50%,-50%);z-index:3;cursor:pointer;border:2px solid #fff;background:rgba(191,113,65,.92);color:#fff;font:700 11px/1 inherit;padding:5px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)`;d.textContent=b[4];
+  d.onpointerdown=e=>e.stopPropagation();d.onclick=e=>{e.stopPropagation();S.focus=i;aiPoint(cx,cy)};el.appendChild(d)})}
+function drawSel(){$('#sel').style.display=(S.region.all||(S._wand&&WAND.mask))?'none':'block';const s=$('#sel'),r=S.region;s.style.left=r.x*100+'%';s.style.top=r.y*100+'%';s.style.width=r.w*100+'%';s.style.height=r.h*100+'%'}
 /* ---------- ranking ---------- */
 function score(p){const tp=parseText(S.text);
  // colour: weighted distance between palette and product colours
@@ -627,11 +655,11 @@ const AI_FITS={ // material type from the model -> which sample products are tha
    The @gradio/client library asked huggingface.co for a ZeroGPU token with cookies, which browsers
    block from another website, so every read failed with "Failed to fetch". */
 const FW_HOST='https://hetakalyani-fitwell-model-server.hf.space';
-async function fwConnect(){return{predict:async(_ep,{image,mode})=>{
+async function fwConnect(){return{predict:async(_ep,{image,mode,x=.5,y=.5})=>{
  const fd=new FormData();fd.append('files',image,'photo.jpg');
  const up=await fetch(FW_HOST+'/gradio_api/upload',{method:'POST',body:fd});if(!up.ok)throw Error('upload failed ('+up.status+')');
  const path=(await up.json())[0];
- const call=await fetch(FW_HOST+'/gradio_api/call/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:[{path,meta:{_type:'gradio.FileData'}},mode]})});
+ const call=await fetch(FW_HOST+'/gradio_api/call/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:[{path,meta:{_type:'gradio.FileData'}},mode,x,y]})});
  if(!call.ok)throw Error('the model did not accept the photo ('+call.status+')');const{event_id}=await call.json();
  const txt=await (await fetch(FW_HOST+'/gradio_api/call/analyze/'+event_id)).text();
  const done=txt.match(/event: complete\ndata: (.*)/);if(done)return{data:JSON.parse(done[1])};
@@ -645,6 +673,7 @@ function aiKey(){const r=S.region;return[S.upSrc&&S.upSrc.length,r.x,r.y,r.w,r.h
 async function aiRead(){if(S.imgKey!=='upload'||!S.img)return;
  if(!S.aiBoard||S.aiBoard.src!==S.upSrc){return aiBoardRead()} // a new upload: read the whole board first
  if(S.aiBoard.status==='loading')return;
+ if(S.ai&&S.ai.point)return; // the user clicked a material: that read is in charge
  const key=aiKey();
  if(S.ai&&S.ai.key===key&&S.ai.status!=='error')return;S.ai={key,status:'loading',t0:Date.now()};renderResults();
  try{const blob=await cropRegion();const c=await fwConnect();
@@ -666,29 +695,37 @@ async function aiBoardRead(){const src=S.upSrc;S.aiBoard={src,status:'loading'};
   const W=d.width||c.width,H=d.height||c.height;
   const groups=(d.materials||[]).map(g=>{const b=(g.samples[0]||{}).box||[0,0,W,H];return{type:g.type,flagged:g.flagged,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],
     boxes:g.samples.map(s=>s.box).filter(Boolean).map(b=>({x:b[0]/W,y:b[1]/H,w:(b[2]-b[0])/W,h:(b[3]-b[1])/H}))}}).filter(g=>g.boxes.length);
+  // one entry per material type (two marble tiles = one "Marble" with two boxes); pieces the model
+  // thinks may be objects (cup, plant, paper) are hidden when real materials were found
+  const merged=[];groups.forEach(g=>{const m=merged.find(x=>x.type===g.type&&x.flagged===g.flagged);if(m){m.boxes.push(...g.boxes);if(g.conf>m.conf){m.conf=g.conf;m.matches=g.matches;m.agree=g.agree}}else merged.push(g)});
+  const area=g=>g.boxes.reduce((s,b)=>s+b.w*b.h,0);
+  let shown=merged.filter(g=>!g.flagged);if(!shown.length)shown=merged;
+  shown.sort((a,b)=>area(b)-area(a));groups.length=0;groups.push(...shown);
   S.aiBoard={src,status:'ok',groups};
-  const first=groups.find(g=>!g.flagged)||groups[0];
-  if(first)aiPickGroup(groups.indexOf(first));else{S.ai={key:'board',status:'error',msg:'The model found no materials on this photo. Try a sharper or closer photo.'};drawAiBoxes();renderResults()}
+  const first=groups[0]; // the material that covers most of the board
+  if(first)aiPickGroup(groups.indexOf(first),true);else{S.ai={key:'board',status:'error',msg:'The model found no materials on this photo. Try a sharper or closer photo.'};drawAiBoxes();renderResults()}
  }catch(e){const t=String(e&&e.message||e);S.aiBoard={src,status:'error'};
   S.ai={key:'board',status:'error',msg:/quota|ZeroGPU|exceeded/i.test(t)?'The free GPU limit for today is used up on this network, so these results use colour only. It resets 24 hours after the first use.':/took too long/.test(t)?t:'Fitwell AI could not be reached right now ('+t.slice(0,90)+'). These results use colour only.'};drawAiBoxes();renderResults()}}
-function aiPickGroup(i){const g=S.aiBoard.groups[i];S.aiGroup=i;S.region=Object.assign({},g.boxes[0]);
+function aiPickGroup(i,outline){const g=S.aiBoard.groups[i];S.aiGroup=i;const b0=g.boxes[0];
+ if(outline){aiPoint(b0.x+b0.w/2,b0.y+b0.h/2);return} // a pin or chip click: cut the material out with its outline
+ S.region=Object.assign({},b0);
  S.ai={key:aiKey(),status:'ok',type:g.type,conf:g.conf,agree:g.agree,matches:g.matches,group:i};
  drawSel();drawAiBoxes();S.patternLocked=false;analyse(false)}
 function drawAiBoxes(){const el=$('#insp');if(!el)return;el.querySelectorAll('.aibx').forEach(b=>b.remove());const B=S.aiBoard;
  if(S.imgKey!=='upload'||!B||B.status!=='ok'||B.src!==S.upSrc)return;
- B.groups.forEach((g,i)=>g.boxes.forEach((b,j)=>{const d=document.createElement('div');d.className='aibx';const on=S.ai&&S.ai.group===i;
-  d.style.cssText=`position:absolute;left:${b.x*100}%;top:${b.y*100}%;width:${b.w*100}%;height:${b.h*100}%;border:2px ${g.flagged?'dashed':'solid'} ${on?'#C8EF88':'#BF7141'};border-radius:5px;cursor:pointer;background:${on?'rgba(200,239,136,.18)':'transparent'};z-index:3`;
-  if(j===0)d.innerHTML=`<span style="position:absolute;left:-2px;top:-19px;background:${on?'#17453B':'#BF7141'};color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;white-space:nowrap">${esc(g.type)}${g.flagged?' ?':''}</span>`;
-  d.onpointerdown=e=>e.stopPropagation();d.onclick=e=>{e.stopPropagation();aiPickGroup(i);toast('Fitwell AI: '+g.type)};el.appendChild(d)}))}
-function aiPanel(pass){const a=S.ai;if(S.imgKey!=='upload'||!a)return'';
+ B.groups.forEach((g,i)=>g.boxes.forEach(b=>{const d=document.createElement('button');d.className='aibx';const on=S.ai&&S.ai.group===i;
+  d.style.cssText=`position:absolute;left:${(b.x+b.w/2)*100}%;top:${(b.y+b.h/2)*100}%;transform:translate(-50%,-50%);z-index:3;cursor:pointer;border:2px solid #fff;background:${on?'#17453B':'rgba(191,113,65,.92)'};color:#fff;font:700 11px/1 inherit;padding:5px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)`;
+  d.textContent=g.type+(g.flagged?' ?':'');d.title='Click to see matches for '+g.type;
+  d.onpointerdown=e=>e.stopPropagation();d.onclick=e=>{e.stopPropagation();aiPickGroup(i,true)};el.appendChild(d)}))}
+function aiPanel(pass){const a=S.ai;if(!a||(S.imgKey!=='upload'&&!a.point))return'';
  const box=(inner)=>`<div class="card" style="padding:16px 18px;margin-bottom:16px;border:1.5px solid ${a.status==='ok'?'var(--forest)':'var(--line)'}">${inner}</div>`;
- if(a.status==='loading')return box(`<div class="k">Fitwell AI</div><b>${a.key==='board'?'Finding every material on your photo…':'Reading the material in your selection…'}</b><div class="muted" style="font-size:13px">Our trained model is checking it against 3,246 real materials. The first read can take 1–2 minutes while the model wakes up.</div>`);
+ if(a.status==='loading')return box(`<div class="k">Fitwell AI</div><b>${a.key==='board'?'Finding every material on your photo…':a.point?'Cutting out the material you clicked…':'Reading the material in your selection…'}</b><div class="muted" style="font-size:13px">Our trained model is checking it against 3,246 real materials. The first read can take 1–2 minutes while the model wakes up.</div>`);
  if(a.status==='error')return box(`<div class="k">Fitwell AI</div><b>Showing colour-based matches</b><div class="muted" style="font-size:13px">${esc(a.msg)}</div><button class="btn gh sm" style="margin-top:8px" data-airetry>Try Fitwell AI again</button>`);
  const fits=pass.filter(x=>aiFit(x.p)===2);
  const none=!fits.length?`<div class="muted" style="font-size:13px;margin-top:8px"><b style="color:var(--copper)">No ${esc(a.type.toLowerCase())} in the sample catalogue yet.</b> The products below are the nearest by colour; the 5 library materials above are the true matches.</div>`:'';
  return box(`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><div><div class="k">Recognised by Fitwell AI</div><h3 style="margin:2px 0 0;font-size:22px">${esc(a.type)}</h3></div><span class="muted" style="font-size:12px">model confidence ${Math.round((a.conf||0)*100)}% · closest of 3,246 CC0 materials</span></div>${S.aiBoard&&S.aiBoard.status==='ok'&&S.aiBoard.groups.length>1?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="muted" style="font-size:12px;align-self:center">On this photo:</span>${S.aiBoard.groups.map((g,i)=>`<span class="chip ${a.group===i?'on':''}" data-aig="${i}">${esc(g.type)}${g.flagged?' ?':''}</span>`).join('')}</div>`:''}
   <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px">${a.matches.slice(0,5).map((m,i)=>`<button class="btn gh" data-aim="${i}" style="padding:0;border-radius:10px;overflow:hidden;text-align:left;display:block"><img src="${m.thumb}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;display:block"><span style="display:block;padding:6px 8px;font-size:11px;line-height:1.3"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(m.passport&&m.passport.name||m.category)}</b>${esc(m.category)} · ${Math.round(m.score*100)}%</span></button>`).join('')}</div>${none}`)}
-function bindAi(R){R.querySelectorAll('[data-aig]').forEach(c=>c.onclick=()=>aiPickGroup(+c.dataset.aig));R.querySelectorAll('[data-airetry]').forEach(b=>b.onclick=()=>{if(S.aiBoard&&S.aiBoard.status==='error')S.aiBoard=null;if(S.ai)S.ai.key='';aiRead()});
+function bindAi(R){R.querySelectorAll('[data-aig]').forEach(c=>c.onclick=()=>aiPickGroup(+c.dataset.aig,true));R.querySelectorAll('[data-airetry]').forEach(b=>b.onclick=()=>{if(S.aiBoard&&S.aiBoard.status==='error')S.aiBoard=null;if(S.ai)S.ai.key='';aiRead()});
  R.querySelectorAll('[data-aim]').forEach(b=>b.onclick=()=>{const m=S.ai.matches[+b.dataset.aim],ps=m.passport||{};
   const lic=String(ps.license||'');const lp=/cc0/i.test(lic)?'CC0: free to use for anything, no credit needed.':/cc.?by/i.test(lic)?lic+': free to use with credit to the author.':lic;
   modal(`<div class="k">Material passport · from the Fitwell library</div><h2 style="font-size:28px;margin:4px 0 12px">${esc(ps.name||m.category)}</h2><div style="display:grid;grid-template-columns:200px 1fr;gap:18px"><img src="${m.thumb}" alt="" style="width:100%;border-radius:12px"><div style="display:grid;grid-template-columns:120px 1fr;gap:6px 10px;font-size:14px"><span class="muted">Material</span><b>${esc(m.category)}</b><span class="muted">Similarity</span><b>${Math.round(m.score*100)}%</b><span class="muted">What it is</span><span>${esc(ps.description||'Not given')}</span><span class="muted">Sample from</span><span>${esc(ps.source||'MatSynth')}</span><span class="muted">Licence</span><span>${esc(lp||'Not given')}</span></div></div><p class="muted" style="font-size:12px;margin-top:14px">A digital texture of this material, used to identify it. Use the products below, filtered to ${esc(S.ai.type.toLowerCase())}, to find something you can buy.</p>`)})}
@@ -712,13 +749,12 @@ function renderResults(){if(!$('#v-search').classList.contains('on'))return;cons
  bindCards(R);bindAi(R);aiStatus()}
 /* what Fitwell AI is doing, shown right under the photo so it is never missed */
 function aiStatus(){const el=$('#aiStat');if(!el)return;const a=S.ai;
- if(S.imgKey!=='upload'){el.style.display='block';el.style.background='var(--paper,#F6F0EB)';el.style.border='1px solid var(--line)';el.innerHTML='<b style="color:var(--forest)">Sample photo:</b> matched by colour and pattern. <b>Upload your own photo</b> to have Fitwell AI recognise the materials.';return}
- if(!a){el.style.display='none';return}
+ if(!a){el.style.display='block';el.style.background='var(--paper,#F6F0EB)';el.style.border='1px solid var(--line)';el.innerHTML='<b style="color:var(--forest)">Click any material on the photo</b> and Fitwell AI will cut it out, name it and find matches. Or <b>upload your own photo</b>.';return}
  el.style.display='block';
- if(a.status==='loading'){el.style.background='#FFF7E8';el.style.border='1px solid #E8C78F';el.innerHTML='<b>Fitwell AI is reading your photo…</b> This can take 1–2 minutes the first time while the model wakes up. The matches update when it is done.';return}
+ if(a.status==='loading'){el.style.background='#FFF7E8';el.style.border='1px solid #E8C78F';el.innerHTML=a.point?'<b>Fitwell AI is cutting out the material you clicked…</b> A few seconds (longer the first time on a new photo).':'<b>Fitwell AI is reading your photo…</b> About 20 seconds, up to 1–2 minutes if the model was asleep. The matches update when it is done.';return}
  if(a.status==='error'){el.style.background='#FBECE6';el.style.border='1px solid #E2A48C';el.innerHTML='<b style="color:#9E4A30">Fitwell AI did not answer, so the matches below use colour only.</b><br>'+esc(a.msg)+' <button class="btn gh sm" style="margin-top:6px" id="aiStatRetry">Try again</button>';
   $('#aiStatRetry').onclick=()=>{if(S.aiBoard&&S.aiBoard.status==='error')S.aiBoard=null;if(S.ai)S.ai.key='';aiRead()};return}
- el.style.background='#EEF6E4';el.style.border='1.5px solid var(--forest)';el.innerHTML='<b style="color:var(--forest)">Fitwell AI: '+esc(a.type)+'</b> ('+Math.round((a.conf||0)*100)+'% sure). Matches are ranked for '+esc(a.type.toLowerCase())+'. Click another box on the photo to read a different material.'}
+ el.style.background='#EEF6E4';el.style.border='1.5px solid var(--forest)';el.innerHTML='<b style="color:var(--forest)">Fitwell AI: '+esc(a.type)+'</b> ('+Math.round((a.conf||0)*100)+'% sure). Matches are ranked for '+esc(a.type.toLowerCase())+'. Click another material on the photo to see its matches.'}
 function clusters(pass){if(!pass.length)return[];const top=pass[0].p;const used=new Set();
  const a=pass.filter(x=>x.p.pattern===top.pattern&&dE(x.p.lab,top.lab)<9).slice(0,3);a.forEach(x=>used.add(x.p.id));
  const b=pass.filter(x=>!used.has(x.p.id)&&(x.p.pattern===top.pattern||(top.pattern.startsWith('herringbone')&&x.p.pattern.startsWith('herringbone')))).slice(0,3);b.forEach(x=>used.add(x.p.id));
