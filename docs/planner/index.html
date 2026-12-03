@@ -221,9 +221,14 @@ const hint = t => { $('hint').textContent = t; };
 const setSave = t => { $('saveState').textContent = t; };
 
 // ---------------------------------------------------------------- projects
+/* Projects are kept in this browser (localStorage), so the planner needs no server of its own.
+   Wall detection runs on the Fitwell model server (Hugging Face Space, api "plan"). */
+const PLAN_SPACE = 'https://hetakalyani-fitwell-model-server.hf.space';
+const store = { all() { try { return JSON.parse(localStorage.getItem('fw_plans') || '{}'); } catch (e) { return {}; } },
+  put(name, plan) { const a = store.all(); a[name] = { plan, t: Date.now() }; try { localStorage.setItem('fw_plans', JSON.stringify(a)); return true; } catch (e) { return false; } } };
 async function listProjects(selectName) {
-  let items = [];
-  try { items = await (await fetch(`${API}/api/room3d/projects`)).json(); } catch (e) {}
+  const all = store.all();
+  let items = Object.keys(all).sort((a, b) => all[b].t - all[a].t);
   const s = $('project'); s.innerHTML = '';
   if (!items.length) s.innerHTML = '<option value="">No projects yet</option>';
   for (const n of items) { const o = document.createElement('option'); o.value = o.textContent = n; s.appendChild(o); }
@@ -231,14 +236,14 @@ async function listProjects(selectName) {
   return items;
 }
 async function openProject(name) {
-  const p = await (await fetch(`${API}/api/room3d/projects/${encodeURIComponent(name)}/plan.json?v=${Date.now()}`)).json();
-  loadPlan(name, p);
+  const p = store.all()[name];
+  if (p) loadPlan(name, p.plan);
 }
 function loadPlan(name, p) {
   proj = name; plan = C.normalise(p); undoStack.length = redoStack.length = 0; sel = null;
   $('pname').textContent = name; $('height').value = plan.height;
   bgImg = null;
-  if (plan.image) { const im = new Image(); im.onload = () => { bgImg = im; draw(); }; im.src = `${OUT}${encodeURIComponent(name)}/${plan.image}`; }
+  if (plan.image) { const im = new Image(); im.onload = () => { bgImg = im; draw(); }; im.src = plan.image; }
   setMode('check'); fit(); recompute();
   hint(plan.walls.length ? 'Check the plan: drag walls or their ends to fix them, add doors and windows, name the rooms. Then Build 3D.'
     : 'Draw walls with the Wall tool: click to start, click for each corner, Esc to stop.');
@@ -249,9 +254,8 @@ function save() {
   clearTimeout(saveT); setSave('· saving…');
   saveT = setTimeout(async () => {
     try {
-      const r = await fetch(`${API}/api/room3d/save`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ name: proj, plan }) });
-      setSave(r.ok ? '· saved' : '· not saved');
-    } catch (e) { setSave('· not saved (is serve.py running?)'); }
+      setSave(store.put(proj, plan) ? '· saved in this browser' : '· not saved (browser storage full)');
+    } catch (e) { setSave('· not saved'); }
   }, 700);
 }
 $('project').onchange = e => e.target.value && openProject(e.target.value);
@@ -297,9 +301,25 @@ $('upGo').onclick = async () => {
     }
     st.textContent = 'Finding walls, doors, windows and rooms…';
     const w = $('upWidth').value;
-    const r = await fetch(`${API}/api/room3d/detect?name=${encodeURIComponent(name)}${w ? '&width_m=' + encodeURIComponent(w) : ''}`, { method: 'POST', body });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error || 'detection failed');
+    // keep a small copy of the plan image as the background of the editor
+    const imgUrl = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .85)); }; im.onerror = rej; im.src = fr.result; }; fr.onerror = rej; fr.readAsDataURL(body); });
+    const blob = await (await fetch(imgUrl)).blob();
+    const fd = new FormData(); fd.append('files', blob, 'plan.jpg');
+    const up = await fetch(PLAN_SPACE + '/gradio_api/upload', { method: 'POST', body: fd });
+    if (!up.ok) throw new Error('Could not send the plan to the Fitwell server (' + up.status + ')');
+    const path = (await up.json())[0];
+    const call = await fetch(PLAN_SPACE + '/gradio_api/call/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ data: [{ path, meta: { _type: 'gradio.FileData' } }, w ? Number(w) : 0] }) });
+    if (!call.ok) throw new Error('The Fitwell server did not accept the plan (' + call.status + ')');
+    const txt = await (await fetch(PLAN_SPACE + '/gradio_api/call/plan/' + (await call.json()).event_id)).text();
+    const done = txt.match(/event: complete\ndata: (.*)/);
+    if (!done) { const er = txt.match(/event: error\ndata: (.*)/); let m = er && er[1] !== 'null' ? er[1] : ''; try { m = JSON.parse(m); } catch (e) {} throw new Error(m || 'Detection failed. Try a cleaner plan image (dark walls on white).'); }
+    const plan0 = JSON.parse(JSON.parse(done[1])[0]);
+    const safe = name.replace(/[^A-Za-z0-9_-]+/g, '-') || 'plan';
+    plan0.name = safe; plan0.image = imgUrl; store.put(safe, plan0);
+    const j = { name: safe, plan: plan0 };
     $('upModal').classList.remove('show');
     await listProjects(j.name);
     loadPlan(j.name, j.plan);
@@ -309,7 +329,7 @@ $('upGo').onclick = async () => {
     } else hint(`Found ${j.plan.walls.length} walls but no closed rooms. Close the gaps with the Wall tool, then Build 3D.`);
   } catch (e) {
     st.className = 'status err';
-    st.textContent = (e.message || String(e)) + (String(e).includes('Failed to fetch') ? ' — is serve.py running?' : '');
+    st.textContent = (e.message || String(e)) + (String(e).includes('Failed to fetch') ? ' — the Fitwell server could not be reached. Try again in a minute.' : '');
   }
 };
 $('blankBtn').onclick = async () => {

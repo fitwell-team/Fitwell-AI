@@ -1275,7 +1275,7 @@ customElements.define('fw-scan',FwScan);
 async function close(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;modal.classList.remove('open')}
 btn.onclick=async()=>{modal.classList.add('open');status.textContent='Requesting camera access…';try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=stream;status.textContent='Camera ready.'}catch(e){status.textContent='Camera unavailable: '+e.message}}
 document.getElementById('closeCamera').onclick=close;
-document.getElementById('captureMaterial').onclick=()=>{if(!stream)return;canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0);const image=canvas.toDataURL('image/jpeg',.9);close();if(typeof useImage==='function'){useImage(image,'upload');location.hash='#search';if(typeof toast==='function')toast('Camera image captured. Reading it now.')}else{status.textContent='Image captured.'}};
+document.getElementById('captureMaterial').onclick=()=>{if(!stream)return;canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0);const image=canvas.toDataURL('image/jpeg',.9);close();if(typeof useImage==='function'){S.upSrc=image;S._roomInit=false;useImage(image,'upload');location.hash='#search';if(typeof toast==='function')toast('Camera image captured. Reading it now.')}else{status.textContent='Image captured.'}};
 window.addEventListener('pagehide',close)
 })();
 </script>
