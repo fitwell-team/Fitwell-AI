@@ -1,6 +1,5 @@
 outputs/
 __pycache__/
-materials/*/*_thumb.jpg
 fitwell_bundle/*
 !fitwell_bundle/README.txt
 demo_site/
