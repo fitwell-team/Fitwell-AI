@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><title>Fitwell model test</title>
+<style>body{font:14px system-ui;margin:20px}.r{display:flex;gap:14px;margin:10px 0;align-items:flex-start;border-top:1px solid #ccc;padding-top:10px}img{max-width:120px}pre{white-space:pre-wrap;margin:0}</style>
+<h1>Fitwell model test</h1><div id=out></div>
+<script type=module>
+import {Client} from 'https://cdn.jsdelivr.net/npm/@gradio/client@1.8.0/+esm';
+const tests=[['board.jpg','board'],['marble_right.jpg','single'],['woodlook.jpg','single']];
+const out=document.getElementById('out');
+const c=await Client.connect('HetaKalyani/fitwell-model-server');
+for(const [f,mode] of tests){const row=document.createElement('div');row.className='r';row.innerHTML=`<img src="${f}"><pre>${f} (${mode}): running…</pre>`;out.append(row);const t0=performance.now();
+ try{const blob=await (await fetch(f)).blob();const r=await c.predict('/analyze',{image:blob,mode});let d=r.data[0];if(typeof d==='string')d=JSON.parse(d);
+  row.querySelector('pre').textContent=`${f} (${mode}) ${((performance.now()-t0)/1000).toFixed(0)}s  size ${d.width}x${d.height}\n`+d.materials.map(g=>`${g.type}${g.flagged?' (flagged)':''} conf ${g.material_confidence} agree ${g.type_agreement} boxes ${JSON.stringify(g.samples.map(s=>s.box))}\n   matches: ${g.matches.map(m=>m.category+' '+m.score).join(', ')}`).join('\n');
+ }catch(e){row.querySelector('pre').textContent=f+' ERROR: '+(e.message||JSON.stringify(e))}}
+out.insertAdjacentHTML('beforeend','<p id=done>DONE</p>');
+</script>
