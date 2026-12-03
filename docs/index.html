@@ -666,8 +666,14 @@ async function aiBoardRead(){const src=S.upSrc;S.aiBoard={src,status:'loading'};
   const W=d.width||c.width,H=d.height||c.height;
   const groups=(d.materials||[]).map(g=>{const b=(g.samples[0]||{}).box||[0,0,W,H];return{type:g.type,flagged:g.flagged,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],
     boxes:g.samples.map(s=>s.box).filter(Boolean).map(b=>({x:b[0]/W,y:b[1]/H,w:(b[2]-b[0])/W,h:(b[3]-b[1])/H}))}}).filter(g=>g.boxes.length);
+  // one entry per material type (two marble tiles = one "Marble" with two boxes); pieces the model
+  // thinks may be objects (cup, plant, paper) are hidden when real materials were found
+  const merged=[];groups.forEach(g=>{const m=merged.find(x=>x.type===g.type&&x.flagged===g.flagged);if(m){m.boxes.push(...g.boxes);if(g.conf>m.conf){m.conf=g.conf;m.matches=g.matches;m.agree=g.agree}}else merged.push(g)});
+  const area=g=>g.boxes.reduce((s,b)=>s+b.w*b.h,0);
+  let shown=merged.filter(g=>!g.flagged);if(!shown.length)shown=merged;
+  shown.sort((a,b)=>area(b)-area(a));groups.length=0;groups.push(...shown);
   S.aiBoard={src,status:'ok',groups};
-  const first=groups.find(g=>!g.flagged)||groups[0];
+  const first=groups[0]; // the material that covers most of the board
   if(first)aiPickGroup(groups.indexOf(first));else{S.ai={key:'board',status:'error',msg:'The model found no materials on this photo. Try a sharper or closer photo.'};drawAiBoxes();renderResults()}
  }catch(e){const t=String(e&&e.message||e);S.aiBoard={src,status:'error'};
   S.ai={key:'board',status:'error',msg:/quota|ZeroGPU|exceeded/i.test(t)?'The free GPU limit for today is used up on this network, so these results use colour only. It resets 24 hours after the first use.':/took too long/.test(t)?t:'Fitwell AI could not be reached right now ('+t.slice(0,90)+'). These results use colour only.'};drawAiBoxes();renderResults()}}

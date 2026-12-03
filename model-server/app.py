@@ -19,8 +19,8 @@ def _safe_schema(schema, defs=None):
     return "Any" if isinstance(schema, bool) else _orig_schema(schema, defs)
 gcu._json_schema_to_python_type = _safe_schema
 
-# A 16 x 16 grid of SAM points keeps a whole mood board fast on CPU; single photos skip SAM.
-model = Fitwell(points_per_side=16)
+# A 24 x 24 grid of SAM points finds small samples (mosaics, chips) and keeps a board at ~20 s on CPU.
+model = Fitwell(points_per_side=24)
 
 
 def analyze(image, mode="board"):
