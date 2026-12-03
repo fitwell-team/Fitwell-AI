@@ -1,15 +1,14 @@
 ---
 title: Fitwell Model Server
-emoji: 🔥
-colorFrom: blue
-colorTo: red
+emoji: 🧱
+colorFrom: green
+colorTo: gray
 sdk: gradio
-sdk_version: 6.32.0
-python_version: '3.12'
+sdk_version: 5.9.1
 app_file: app.py
 pinned: false
 license: mit
-short_description: 'Recognise materials and match them to 3,246 CC0 materials'
+short_description: Recognise materials and match them to real materials
 ---
 
 # Fitwell model server (v8)
