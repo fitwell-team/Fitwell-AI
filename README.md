@@ -1,86 +1,155 @@
-# Fitwell AI
+# Fitwell
 
 **From a picture you love to a material you can buy near your site.**
 
-Fitwell recognises the materials in a mood board, a material photo or a room photo, matches them to real materials, shows where to buy them nearby with their carbon footprint, and lets designers see them in a 3D room before they choose.
+![Fitwell home page](readme-images/01-home.png)
 
-IAAC studio project by **Hetashri Kalyani** ([@Shree123-gif](https://github.com/Shree123-gif)), **Samiha Abeda Nur** ([@samihaabedanur](https://github.com/samihaabedanur)) and **Ugo** ([@ugomegwa](https://github.com/ugomegwa)).
+Interior designers collect inspiration as photos and mood boards. Turning a photo into a real product takes hours: guessing what the material is, finding who sells it locally, checking the price, the delivery time, the carbon footprint and the fire class.
+
+**Fitwell does this in one place.** You click a material on a photo. Fitwell's AI cuts it out, recognises what it is, finds the closest real materials and lists the products of that material from suppliers near your site. You collect them on a board, ask suppliers for offers, and Fitwell AI tells you which offer fits your priorities best.
+
+IAAC studio project by **Hetashri Kalyani** ([Shree123-gif](https://github.com/Shree123-gif)), **Samiha Abeda Nur** ([samihaabedanur](https://github.com/samihaabedanur)) and **Ugo** ([ugomegwa](https://github.com/ugomegwa)).
 
 ## Try it
 
 | What | Link |
 |---|---|
-| Website (prototype) | https://fitwell-ai-web.onrender.com |
-| 3D room: change any surface, buy nearby | https://fitwell-ai-web.onrender.com/room3d/viewer/?room=living_room |
+| **Website** | https://fitwell-ai-web.onrender.com |
+| Match (click a material, get products) | https://fitwell-ai-web.onrender.com/#search |
+| 3D room (re-finish any surface, buy nearby) | https://fitwell-ai-web.onrender.com/room3d/viewer/?room=living_room |
 | 2D floor plan → 3D | https://fitwell-ai-web.onrender.com/planner/ |
-| 3D Studio | https://fitwell-ai-web.onrender.com/editor.html |
-| Fitwell model (Hugging Face Space) | https://huggingface.co/spaces/HetaKalyani/fitwell-model-server |
+| **Fitwell model** (Hugging Face Space) | https://huggingface.co/spaces/HetaKalyani/fitwell-model-server |
 
-## What it does
+The 3D room and the floor planner need a browser with WebGL (Chrome, Edge, Firefox or Safari on a laptop).
 
-1. **Recognise.** Upload a mood board or photo on **Match**. The Fitwell model cuts out every material (SAM), names its type and finds the 5 closest of 3,246 CC0 materials, each with a material passport.
-2. **Match and source.** Products are filtered to that material and ranked against your limits: budget, distance to site, delivery time, stock, carbon.
-3. **See it in 3D.** The **3D room** turns one photo into a room where every surface can be clicked and re-finished at real tile size.
-4. **Buy nearby.** Every surface shows the vendors near you, with prices, distance and a CO₂ reference, from a Barcelona catalogue.
-5. **Offers, not live prices.** Designers request offers from their material board. Suppliers quote per project, and **Fitwell AI** ranks the offers on carbon, fire class, price, distance and delivery time.
-6. **Community.** Designers post their boards as themes that others can follow.
+---
 
-## Where AI is used
+## How it works
 
-| Step | Model | Where |
+![How Fitwell AI reads a material](readme-images/00-how-fitwell-ai-works.png)
+
+### 1. Click a material on any photo
+
+Open **Match**, then upload a mood board, a material sample or a room photo. Fitwell AI reads the whole photo and puts a name pin on every material it finds. **Click any material** (or a pin) and it is cut out along its real edges, outlined in green, and named.
+
+![Click a material: Fitwell AI cuts it out and names it](readme-images/02-click-a-material.png)
+
+*Your own mood board: Fitwell AI found wood, plaster, metal and fabric. The clicked green card is read as **Plaster**, and the 5 closest real materials from the library are all plasters.*
+
+### 2. Search by material, not by colour
+
+Once Fitwell AI knows the material, the results show **only products of that material** from Barcelona suppliers. Colour only orders the products inside that material. Each product is checked against your limits (budget, distance to site, delivery time, stock, carbon), and products that break a limit stay visible and are marked.
+
+![Material search: only fabric products](readme-images/03-material-search-fabric.png)
+
+*The linen sample is read as **Fabric**: 5 library fabrics, then the fabric products (wool carpet, jute, sisal, bouclé) with price, delivery and distance.*
+
+If no supplier sells that material yet (for example metal), Fitwell says so and offers to request it from suppliers.
+
+### 3. Collect a board, ask for offers
+
+Add products to your **material board**. It totals the cost for your area (with 10% waste), the longest delivery time and the average carbon. **Request offers** sends the board to suppliers near your site.
+
+### 4. Suppliers bid, Fitwell AI picks the best fit
+
+Suppliers don't publish live prices. They answer each request with an offer, and they never see each other's offers. You set what matters most (low carbon, price, distance, delivery time, fire safety), and **Fitwell AI ranks the offers** on those weights and explains its pick.
+
+![Offers ranked by Fitwell AI](readme-images/04-offers-ai-pick.png)
+
+### 5. A showroom for suppliers
+
+Each supplier keeps price, stock and lead time up to date, lists second-hand stock, and answers designer requests. The page shows how many products currently pass designers' searches. The more designers use Fitwell, the more requests suppliers get.
+
+![Supplier showroom](readme-images/05-suppliers.png)
+
+### 6. See it in 3D
+
+The **3D room** turns a room photo, a phone scan or a 2D floor plan into a room where every wall and floor can be clicked and re-finished at real tile size, with the vendors near you for each surface.
+
+---
+
+## What the AI does
+
+Fitwell uses AI in two places: **recognising materials** in photos, and **ranking supplier offers**.
+
+### The Fitwell model (material recognition)
+
+It runs on a Hugging Face Space: [HetaKalyani/fitwell-model-server](https://huggingface.co/spaces/HetaKalyani/fitwell-model-server). The code is in [`model-server/`](model-server/), and its README explains the API.
+
+| Step | What happens | Model |
 |---|---|---|
-| Cut out materials on a board | SAM (facebook/sam-vit-base) | `model-server/` |
-| Recognise the material | DINOv2-small + Fitwell head, trained on MINC-2500 + MatSynth | `model-server/` |
-| Match to a library | 3,246 CC0 MatSynth materials, colour re-ranking | `model-server/` |
-| Check for objects | CLIP | `model-server/` |
-| Room photo → 3D | MoGe-2 (depth), SAM 3 (surfaces), Apple DMS46 (materials) | `room3d/` |
-| Rank supplier offers | Weighted multi-criteria ranking on the designer's priorities | `docs/index.html` (Offers) |
+| Cut out | Finds every sample on a mood board, or the one region under a click | SAM, `facebook/sam-vit-base` |
+| Describe | Turns each cut-out into a texture description (a feature vector) | DINOv2-small, `facebook/dinov2-small` |
+| Recognise | Maps that description to one of 13 material types: Ceramic, Concrete, Fabric, Ground, Leather, Marble, Metal, Misc, Plaster, Plastic, Stone, Terracotta, Wood | **Fitwell head**, trained by the team on MINC-2500 and MatSynth |
+| Match | Finds the 5 closest of **3,246 open-licence (CC0) materials** (half Fitwell head, half DINOv2), then re-ranks by colour | Fitwell index |
+| Check | Flags cut-outs that are probably objects (a cup, a plant, a label), not materials | CLIP, `openai/clip-vit-base-patch32` |
+
+Each match comes with a **material passport**: name, description, source and licence.
+
+**Speed** (measured on the live Space): first click on a new photo about 2 s, next clicks on the same photo about 0.3 s, a whole mood board about 15 s. The model runs on the Space's CPU, so there is no daily usage limit.
+
+**How well it works.** On a real mood board (photo of physical samples), it named the marble, wood, ceramic mosaic and plaster correctly. It struggles with:
+
+- Materials outside its 13 types. Terrazzo has no type of its own and is often read as plaster or stone. Paper and card are read as metal or plaster.
+- Glazed or painted objects. A glazed plate was read as fabric.
+- Very small or blurry samples.
+
+### Offer ranking (Fitwell AI pick)
+
+A weighted multi-criteria score: each offer is scored 0–100 on carbon, price, distance, delivery time and fire class, weighted by the designer's sliders. The best one is shown as the **Fitwell AI pick** with its reasons. This runs in the website ([`docs/index.html`](docs/index.html)).
+
+### 3D room
+
+The 3D room pipeline ([`room3d/`](room3d/)) uses MoGe-2 for depth, SAM 3 for surfaces and Apple DMS46 for material segmentation, then adds Fitwell matches to each surface.
+
+---
 
 ## Repository map
 
 | Folder | What it is |
 |---|---|
-| `docs/` | The live website (static, served by Render): homepage, Match, Themes, For suppliers, Offers, camera, Material Lab |
-| `room3d/` | Photo / scan / floor plan → clickable 3D room (`build_room.py`), its viewer and planner |
-| `model-server/` | The Fitwell model as a Gradio app; the same files run the Hugging Face Space |
-| `data/` | Barcelona vendor catalogue (`vendor_catalog.json`) and the scripts that build it |
-| `web/` | Next.js version of the upload pages (mood board, single material), calling the model server |
-| `fitwell-v2/` | Ugo's material finder app and vendor catalogue (`data/materials.xlsx`) |
-| `fitwell-dms/` | Apple DMS46 pretrained material segmentation, used by `room3d` |
-| `matsynth/` | Scripts that index MatSynth metadata (GitHub Action: *Build MatSynth index*) |
-| `datasets/`, `notebooks/`, `training/` | Dataset documentation, exploratory analysis and training scripts |
-| `backend_app.py`, `camera_app.py` | Optional API for hosted AI features; live webcam material identification |
-| `website_structure_2/`, `Notebooks/`, `images/`, `webapp Demo/`, `models/` | Earlier work merged in on 20 Nov 2026 (the 2024 "Materializer" facade-material project), kept for reference |
+| [`docs/`](docs/) | **The live website** (static HTML, served by Render): home, Match, Themes, For suppliers, Offers, camera, Material Lab |
+| [`model-server/`](model-server/) | **The Fitwell model** as a Gradio app. The same files run the Hugging Face Space |
+| [`room3d/`](room3d/) | Photo, scan or floor plan → clickable 3D room (`build_room.py`), its viewer and planner |
+| [`data/`](data/) | Barcelona vendor catalogue (`vendor_catalog.json`) and the scripts that build it |
+| [`web/`](web/) | Next.js version of the upload pages, calling the model server |
+| [`fitwell-v2/`](fitwell-v2/) | Ugo's material finder app and vendor catalogue |
+| [`fitwell-dms/`](fitwell-dms/) | Apple DMS46 material segmentation, used by `room3d` |
+| [`matsynth/`](matsynth/) | Scripts that index the MatSynth dataset |
+| [`datasets/`](datasets/), [`notebooks/`](notebooks/), [`training/`](training/) | Dataset notes, exploratory analysis and training scripts |
+| [`readme-images/`](readme-images/) | Screenshots used in this README |
+| `website_structure_2/`, `Notebooks/`, `images/`, `webapp Demo/`, `models/` | Earlier work (the 2024 "Materializer" facade-material project), kept for reference |
 
 ## Run it yourself
 
-- **Website:** open `docs/index.html` through any static server, for example `python -m http.server` in `docs/`.
-- **3D room:** `python room3d/build_room.py path/to/room.jpg`, then `python room3d/serve.py` and open http://localhost:8000/viewer/. See `room3d/README.md`.
-- **Model server:** `pip install -r model-server/requirements.txt`, then `python model-server/app.py`. See `model-server/README.md`.
-- **Next.js pages:** `cd web && npm install && npm run dev`, then open http://localhost:3000. See `web/README.md`.
+- **Website:** `cd docs && python -m http.server 8000`, then open http://localhost:8000. Match calls the live model server.
+- **Model server:** `pip install -r model-server/requirements.txt`, then `python model-server/app.py`. The model files (`fitwell_head_state.pt`, `fitwell_index.npz`, `passports.json`, `thumbs.zip`) are in the Hugging Face Space's Files tab.
+- **3D room:** `python room3d/build_room.py path/to/room.jpg`, then `python room3d/serve.py`. See [`room3d/README.md`](room3d/README.md).
+- **Next.js pages:** `cd web && npm install && npm run dev`.
 
 ## Deploying
 
-Every merge to `main` that changes the website can deploy it to Render through the **Deploy website to Render** GitHub Action. It needs the `RENDER_DEPLOY_HOOK_URL` repository secret. The model runs on a Hugging Face ZeroGPU Space: copy changes in `model-server/` to the Space's Files.
+- **Website:** Render deploys `docs/` automatically on every merge to `main` (static site `fitwell-site`, see [`render.yaml`](render.yaml)).
+- **Model:** copy changed files from `model-server/` to the Space (**Files → Contribute → Upload files**). The Space restarts by itself.
 
 ## Data and licences
 
 | Data | Source | Licence |
 |---|---|---|
-| Material library (3,246) | [MatSynth](https://huggingface.co/datasets/gvecchio/MatSynth), CC0 subset | CC0 |
-| Recognition training | MINC-2500 (Bell et al. 2015) + MatSynth | CC BY 4.0 / CC0 |
-| Barcelona vendors and prices | Compiled by the team from retailer websites, Nov–Dec 2026 (`data/Fitwell_Interior_Materials_Vendors_Prices.csv`) | Published prices; stock not confirmed |
-| Shops near you | OpenStreetMap via Overpass API | © OpenStreetMap contributors, ODbL |
-| Carbon (CO₂) references | [ÖKOBAUDAT](https://www.oekobaudat.de), A1–A3 production stage | Public database |
+| Material library (3,246) | [MatSynth](https://huggingface.co/datasets/gvecchio/MatSynth), CC0 subset only | CC0 |
+| Recognition training | MINC-2500 (Bell et al., 2015) and MatSynth | CC BY 4.0 / CC0 |
+| Barcelona vendors and prices | Compiled by the team from retailer websites, Nov–Dec 2026 | Published prices; stock not confirmed |
+| Shops near you | OpenStreetMap via the Overpass API | © OpenStreetMap contributors, ODbL |
+| Carbon (CO₂) references | [ÖKOBAUDAT](https://www.oekobaudat.de), production stage A1–A3 | Public database |
 
-MatSynth also contains non-commercial (CC BY-NC-ND) materials. Fitwell only uses the CC0 and CC-BY ones.
+MatSynth also contains non-commercial (CC BY-NC-ND) materials. Fitwell uses only the CC0 ones.
 
 ## Limits of the prototype
 
-- The homepage scan, Themes and supplier offers use **sample data**, which is labelled on the page. The 3D room vendors, CO₂ figures and the model results are real.
-- Vendor stock is not verified, and fire classes are typical values for the material type.
-- The model runs on a free shared GPU with a daily limit, so a few uploads per network per day.
+- The product catalogue on Match is 49 sample products from 18 Barcelona suppliers. Supplier offers, Themes and the home-page scan use **sample data**, which is labelled on the page.
+- Stock is not verified. Fire classes are typical values for the material type: always ask the supplier for the Declaration of Performance.
+- The model recognises 13 material types (see above). Results are a starting point for the designer, not a specification.
 
 ## Licence
 
-MIT, see `LICENSE`. Third-party models and data keep their own licences, listed above and in each folder.
+MIT, see [`LICENSE`](LICENSE). Third-party models and data keep their own licences, listed above.
