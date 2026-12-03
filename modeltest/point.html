@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><title>point</title><body style="font:13px monospace">
+<script>
+const log=s=>document.body.insertAdjacentHTML('beforeend','<div>'+s+'</div>');
+const H='https://hetakalyani-fitwell-model-server.hf.space';
+async function run(F,mode,x,y){const blob=await (await fetch(F)).blob();const fd=new FormData();fd.append('files',blob,'x.jpg');
+ const up=await (await fetch(H+'/gradio_api/upload',{method:'POST',body:fd})).json();const t0=performance.now();
+ const ev=await (await fetch(H+'/gradio_api/call/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:[{path:up[0],meta:{_type:'gradio.FileData'}},mode,x,y]})})).json();
+ const txt=await (await fetch(H+'/gradio_api/call/analyze/'+ev.event_id)).text();const s=((performance.now()-t0)/1000).toFixed(1);
+ const m=txt.match(/event: complete\ndata: (.*)/);if(!m){log(F+' '+mode+' '+x+','+y+' ERROR '+s+'s: '+txt.slice(0,400).replace(/</g,'&lt;'));return}
+ const d=JSON.parse(JSON.parse(m[1])[0]);log(`${mode} (${x},${y}) ${s}s: `+d.materials.map(g=>g.type+' conf '+g.material_confidence+' box '+JSON.stringify(g.samples[0].box)+' -> '+g.matches.map(x=>x.category).join(',')).join(' | ')+(d.mask?` <img src="${d.mask}" style="height:120px;vertical-align:top;border:1px solid #888">`:''))}
+(async()=>{try{for(const [x,y] of [[.75,.38],[.74,.62],[.25,.62],[.37,.22],[.55,.2]])await run('board.jpg','point',x,y);await run('board.jpg','board',.5,.5)}catch(e){log('FAIL '+e)}log('DONE')})();
+</script>
