@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><body style="font:13px monospace"><script>
+const log=s=>document.body.insertAdjacentHTML('beforeend','<div>'+String(s).replace(/</g,'&lt;')+'</div>');
+const H='https://hetakalyani-fitwell-model-server.hf.space';
+(async()=>{try{const blob=await (await fetch('plan.png')).blob();const fd=new FormData();fd.append('files',blob,'p.png');
+const up=await (await fetch(H+'/gradio_api/upload',{method:'POST',body:fd})).json();
+const ev=await (await fetch(H+'/gradio_api/call/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:[{path:up[0],meta:{_type:'gradio.FileData'}},11.5]})})).json();log('call '+JSON.stringify(ev));
+const t=await (await fetch(H+'/gradio_api/call/plan/'+ev.event_id)).text();const m=t.match(/event: complete\ndata: (.*)/);
+if(m){const p=JSON.parse(JSON.parse(m[1])[0]);log('OK walls '+p.walls.length+' openings '+p.openings.length+' rooms '+p.rooms.length)}else log('ERROR '+t.slice(0,500))}catch(e){log('FAIL '+e)}log('DONE')})();
+</script>
