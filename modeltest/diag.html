@@ -1,0 +1,18 @@
+<!doctype html><meta charset=utf-8><title>diag</title><body style="font:13px monospace">
+<script>
+const log=s=>document.body.insertAdjacentHTML('beforeend','<div>'+s.replace(/</g,'&lt;')+'</div>');
+const H='https://hetakalyani-fitwell-model-server.hf.space';
+(async()=>{
+ for(const [u,o] of [['https://huggingface.co/api/spaces/HetaKalyani/fitwell-model-server/host',{}],[H+'/config',{}],[H+'/gradio_api/info',{}],['https://huggingface.co/api/spaces/HetaKalyani/fitwell-model-server/jwt',{}],['https://huggingface.co/api/spaces/HetaKalyani/fitwell-model-server/jwt',{credentials:'include'}],[H+'/gradio_api/info',{credentials:'include'}]]){
+  try{const r=await fetch(u,o);log('OK '+r.status+' '+u+' '+JSON.stringify(o)+' '+(await r.text()).slice(0,80))}catch(e){log('FAIL '+u+' '+JSON.stringify(o)+' '+e)}}
+ // raw REST call, single mode
+ try{const blob=await (await fetch('marble_right.jpg')).blob();const fd=new FormData();fd.append('files',blob,'x.jpg');
+  const up=await (await fetch(H+'/gradio_api/upload',{method:'POST',body:fd})).json();log('upload '+JSON.stringify(up));
+  const t0=performance.now();
+  const ev=await (await fetch(H+'/gradio_api/call/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:[{path:up[0],meta:{_type:'gradio.FileData'}},'single']})})).json();log('call '+JSON.stringify(ev));
+  const txt=await (await fetch(H+'/gradio_api/call/analyze/'+ev.event_id)).text();
+  log('result after '+((performance.now()-t0)/1000).toFixed(0)+'s: '+txt.slice(0,300));
+  const m=txt.match(/event: complete\ndata: (.*)/);if(m){const d=JSON.parse(JSON.parse(m[1])[0]);log('TYPES: '+d.materials.map(g=>g.type+' conf '+g.material_confidence+' agree '+g.type_agreement+' -> '+g.matches.map(x=>x.category+' '+x.score).join(', ')).join(' | '))}
+ }catch(e){log('REST FAIL '+e)}
+ log('DONE')})();
+</script>
