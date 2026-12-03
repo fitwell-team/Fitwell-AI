@@ -1052,7 +1052,7 @@ function select3D(m) {
   if (!materials.length) grid.innerHTML = '<div style="grid-column:1/5;font-size:12px;color:#5C6B57">No texture library found. Run get_textures.py to add wood, tiles and stone.</div>';
   for (const t of [...materials].sort((a, b) => score(a) - score(b))) {
     const d = document.createElement('div'); d.className = 'sw' + (f.kind === 'tex' && f.file === t.file ? ' on' : '');
-    d.style.backgroundImage = `url("../materials/${t.thumb || t.file}")`; d.innerHTML = `<span>${t.name}</span>`; d.title = t.name;
+    d.style.backgroundImage = (t.thumb ? `url("../materials/${t.thumb}"), ` : "") + `url("../materials/${t.file}")`; d.innerHTML = `<span>${t.name}</span>`; d.title = t.name;
     d.onclick = () => setFinish(m, { kind: 'tex', file: t.file, name: t.name, tile: t.tile_m || 0.8, rot: 0 }); grid.appendChild(d);
   }
   const isTex = f.kind === 'tex';
