@@ -9,7 +9,7 @@ import torchvision.transforms as T
 from PIL import Image
 from transformers import AutoModel, pipeline as hf_pipeline
 from sklearn.cluster import AgglomerativeClustering
-from skimage.color import rgb2lab
+from skimage.color import rgb2lab, lab2rgb
 
 BUNDLE = os.environ.get("FITWELL_BUNDLE") or ("bundle" if os.path.isdir("bundle") else ".")
 DEV = os.environ.get("FITWELL_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -183,7 +183,7 @@ class Fitwell:
         buf = io.BytesIO(); small.save(buf, "PNG")
         return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
-    def analyse(self, img, mode="board", threshold=0.35, alpha=0.006, pool=40, top_k=5, bonus=0.05, x=0.5, y=0.5):
+    def analyse(self, img, mode="board", threshold=0.35, alpha=0.006, pool=120, top_k=5, bonus=0.05, x=0.5, y=0.5):
         img = img.convert("RGB")
         if max(img.size) > 1024: img.thumbnail((1024, 1024))
         mask_uri = None
@@ -215,12 +215,24 @@ class Fitwell:
             idx = np.where(gid == g)[0]; mat = cats[idx[0]][0]
             agree = float(np.mean([cats[i][1] for i in idx]))
             q = V[idx].mean(0); q /= np.linalg.norm(q)
-            S = self.LIBV @ q; cand = np.argsort(-S)[:pool]
+            S = self.LIBV @ q
             qlab = np.mean([rgb2lab(np.array(crops[i])[56:168, 56:168] / 255.).reshape(-1, 3).mean(0) for i in idx], 0)
-            final = S[cand] - alpha * np.linalg.norm(self.LIB_LAB[cand] - qlab, axis=1) + bonus * (self.ylib[cand] == mat)
-            best = cand[np.argsort(-final)[:top_k]]
+            # 1. MATERIAL: if the type vote is weak, decide it from the 15 most similar library materials
             if agree < 0.6:
-                mc = [self.ylib[b] for b in best]; mat = max(set(mc), key=mc.count)
+                mc = list(self.ylib[np.argsort(-S)[:15]]); mat = max(set(mc), key=mc.count)
+            # candidates: the most similar textures, kept to the recognised material when there are enough
+            cand = np.argsort(-S)[:pool]
+            same = cand[self.ylib[cand] == mat]
+            if len(same) >= top_k: cand = same
+            # 2. TEXTURE: similarity of the Fitwell + DINOv2 features (0..1)
+            tex = np.clip(S[cand], 0, 1)
+            # 3. COLOUR: CIELAB distance to the sample's colour, 0 = far (dE >= 50), 1 = identical
+            col = np.clip(1 - np.linalg.norm(self.LIB_LAB[cand] - qlab, axis=1) / 50.0, 0, 1)
+            # match = material (already filtered) + texture + colour
+            final = 0.6 * tex + 0.4 * col + bonus * (self.ylib[cand] == mat)
+            order = np.argsort(-final)[:top_k]
+            best, best_tex, best_col, best_final = cand[order], tex[order], col[order], final[order]
+            qrgb = np.clip(lab2rgb(qlab[None, None, :])[0, 0] * 255, 0, 255).astype(int)
             conf = float(np.mean([pm[i] for i in idx]))
             flagged = (conf < FLAG_BELOW or agree < AGREE_MIN) and mode == "board"
             groups.append({
@@ -230,8 +242,12 @@ class Fitwell:
                 "material_confidence": round(conf, 2),
                 "type_agreement": round(agree, 2),
                 "samples": [{"box": boxes[i], "image": to_b64(crops[i])} for i in idx],
-                "matches": [{"lib_index": int(b), "score": round(float(S[b]), 3), "category": str(self.ylib[b]),
-                             "thumb": self.thumb(int(b)), "passport": self.passports[int(b)]} for b in best],
+                "colour": "#%02x%02x%02x" % tuple(int(v) for v in qrgb),   # average colour of the sample
+                "matches": [{"lib_index": int(b), "score": round(float(f), 3), "category": str(self.ylib[b]),
+                             "material_match": bool(self.ylib[b] == mat), "texture": round(float(tx), 3),
+                             "colour": round(float(cl), 3),
+                             "thumb": self.thumb(int(b)), "passport": self.passports[int(b)]}
+                            for b, tx, cl, f in zip(best, best_tex, best_col, best_final)],
             })
         groups.sort(key=lambda g: (g["flagged"], -g["material_confidence"]))
         out = {"mode": mode, "width": img.size[0], "height": img.size[1], "materials": groups}
