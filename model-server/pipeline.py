@@ -3,7 +3,7 @@
 board mode : SAM cuts every sample -> DINOv2 + Fitwell head -> group per type -> search + colour -> passport
 single mode: one centre crop of a single material photo -> same search
 """
-import io, json, base64, zipfile, os
+import io, json, base64, zipfile, os, hashlib
 import numpy as np, torch, torch.nn as nn, torch.nn.functional as Fn
 import torchvision.transforms as T
 from PIL import Image
@@ -130,10 +130,70 @@ class Fitwell:
         return self._thumbs[i]
 
     # ---------- main ----------
-    def analyse(self, img, mode="board", threshold=0.35, alpha=0.006, pool=40, top_k=5, bonus=0.05):
+    # ---------- click to select: SAM cuts out the material under one point ----------
+    def _sam_point_setup(self):
+        if getattr(self, "_sam_proc", None) is None:
+            from transformers import SamProcessor
+            self._sam_proc = SamProcessor.from_pretrained("facebook/sam-vit-base")
+            self._emb_cache = {}                # image hash -> SAM image embedding (clicks on the same photo are fast)
+        return self._sam_proc
+
+    @torch.no_grad()
+    def point_mask(self, img, x, y):
+        """Mask (H x W bool) of the material under the point (x, y given as 0..1 of the image)."""
+        proc = self._sam_point_setup(); W, H = img.size
+        inputs = proc(img, input_points=[[[float(x) * W, float(y) * H]]], return_tensors="pt")
+        key = hashlib.md5(img.tobytes()).hexdigest()
+        if key not in self._emb_cache:
+            if len(self._emb_cache) > 8: self._emb_cache.clear()
+            self._emb_cache[key] = self.sam.model.get_image_embeddings(inputs["pixel_values"].to(DEV))
+        out = self.sam.model(image_embeddings=self._emb_cache[key], input_points=inputs["input_points"].to(DEV),
+                             multimask_output=True)
+        masks = proc.image_processor.post_process_masks(out.pred_masks.cpu(), inputs["original_sizes"],
+                                                        inputs["reshaped_input_sizes"])[0][0].numpy()   # 3 x H x W
+        scores = out.iou_scores[0, 0].cpu().numpy()
+        # SAM gives 3 answers (small part, part, whole object). Prefer the best-scored one that is a
+        # real surface: not a speck and not the whole board.
+        best, best_s = None, -1
+        for m, s in zip(masks, scores):
+            a = m.mean()
+            s2 = s - (0.3 if a < 0.004 or a > 0.6 else 0)
+            if s2 > best_s: best, best_s = m, s2
+        return best
+
+    @staticmethod
+    def mask_crop(arr, m):
+        """The largest clean square-ish crop inside the mask (same rule as the mood-board cut-outs)."""
+        ys, xs = np.nonzero(m)
+        if len(ys) < 50: return None
+        for lo, hi in [(20, 80), (30, 70), (38, 62), (44, 56)]:
+            y0, y1 = np.percentile(ys, [lo, hi]).astype(int); x0, x1 = np.percentile(xs, [lo, hi]).astype(int)
+            if y1 - y0 < 12 or x1 - x0 < 12: break
+            if m[y0:y1, x0:x1].mean() >= 0.85:
+                return Image.fromarray(arr[y0:y1, x0:x1]).resize((224, 224)), [int(x0), int(y0), int(x1), int(y1)]
+        x0, x1 = np.percentile(xs, [40, 60]).astype(int); y0, y1 = np.percentile(ys, [40, 60]).astype(int)
+        x1, y1 = max(x1, x0 + 8), max(y1, y0 + 8)
+        return Image.fromarray(arr[y0:y1, x0:x1]).resize((224, 224)), [int(x0), int(y0), int(x1), int(y1)]
+
+    @staticmethod
+    def mask_png(m, width=256):
+        """Small transparent PNG of the mask, so the website can outline the selected material."""
+        h = max(1, round(m.shape[0] * width / m.shape[1]))
+        small = Image.fromarray((m * 255).astype(np.uint8)).resize((width, h), Image.NEAREST)
+        buf = io.BytesIO(); small.save(buf, "PNG")
+        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+    def analyse(self, img, mode="board", threshold=0.35, alpha=0.006, pool=40, top_k=5, bonus=0.05, x=0.5, y=0.5):
         img = img.convert("RGB")
         if max(img.size) > 1024: img.thumbnail((1024, 1024))
-        if mode == "single":
+        mask_uri = None
+        if mode == "point":
+            m = self.point_mask(img, x, y); got = self.mask_crop(np.array(img), m) if m is not None else None
+            if got is None:
+                c, b = self.centre_crop(img); crops, boxes = [c], [b]
+            else:
+                crops, boxes = [got[0]], [got[1]]; mask_uri = self.mask_png(m)
+        elif mode == "single":
             c, b = self.centre_crop(img); crops, boxes = [c], [b]
         else:
             crops, boxes = self.swatches(img)
@@ -142,7 +202,7 @@ class Fitwell:
         F = self.feats(crops); R, V = self.raw(F), self.hyb(F); cats = self.category(F)
         pm = [sum(s["score"] for s in r if s["label"] in MATERIAL)
               for r in self.clip(crops, candidate_labels=MATERIAL + OBJECT)]
-        if mode == "single": pm = [1.0]
+        if mode in ("single", "point"): pm = [1.0]
         gid = np.zeros(len(crops), int); nxt = 0
         for c in sorted(set(cc for cc, _ in cats)):
             idx = [i for i, (cc, _) in enumerate(cats) if cc == c]
@@ -162,7 +222,7 @@ class Fitwell:
             if agree < 0.6:
                 mc = [self.ylib[b] for b in best]; mat = max(set(mc), key=mc.count)
             conf = float(np.mean([pm[i] for i in idx]))
-            flagged = (conf < FLAG_BELOW or agree < AGREE_MIN) and mode != "single"
+            flagged = (conf < FLAG_BELOW or agree < AGREE_MIN) and mode == "board"
             groups.append({
                 "type": mat,
                 "flagged": bool(flagged),
@@ -174,7 +234,9 @@ class Fitwell:
                              "thumb": self.thumb(int(b)), "passport": self.passports[int(b)]} for b in best],
             })
         groups.sort(key=lambda g: (g["flagged"], -g["material_confidence"]))
-        return {"mode": mode, "width": img.size[0], "height": img.size[1], "materials": groups}
+        out = {"mode": mode, "width": img.size[0], "height": img.size[1], "materials": groups}
+        if mask_uri: out["mask"] = mask_uri
+        return out
 
 
 def to_b64(im, size=160):
