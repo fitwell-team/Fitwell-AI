@@ -78,6 +78,7 @@
   .sw{aspect-ratio:1;border-radius:10px;background-size:cover;background-position:center;cursor:pointer;border:2px solid transparent;position:relative;background-color:#ECEFE8}
   .sw:hover{border-color:var(--acc2)}
   .sw.on{border-color:var(--acc)}
+  .mgroup{grid-column:1/-1;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5C6B57;margin:6px 0 -2px}
   .sw span{position:absolute;left:0;right:0;bottom:0;font-size:9px;line-height:1.2;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));padding:10px 4px 3px;border-radius:0 0 8px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hint{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.92);border-radius:10px;padding:7px 12px;font-size:12px;color:#5C6B57;max-width:calc(100% - 400px)}
   #tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:4px 8px;border-radius:8px;display:none;white-space:nowrap;z-index:5}
@@ -796,8 +797,9 @@ function roughFor(f) {
   if (f.kind === 'paint') return [0.9, 0];
   const n = (f.file + ' ' + f.name).toLowerCase();
   if (/metal|steel|brass|copper/.test(n)) return [0.4, 0.7];
-  if (/marble|polish|ceramic|tile|glazed/.test(n)) return [0.35, 0];
-  if (/wood|oak|walnut|parquet/.test(n)) return [0.6, 0];
+  if (/zellige|glazed/.test(n)) return [0.25, 0];
+  if (/marble|polish|ceramic|tile|terrazzo/.test(n)) return [0.4, 0];
+  if (/wood|oak|walnut|parquet|panel/.test(n)) return [0.6, 0];
   return [0.85, 0];
 }
 function applyFinish(mesh) {
@@ -1044,16 +1046,24 @@ function select3D(m) {
   const cu = document.createElement('label'); cu.className = 'paint custom'; cu.title = 'Any colour';
   const ci = document.createElement('input'); ci.type = 'color'; ci.value = f.kind === 'paint' ? f.color : '#cccccc';
   ci.oninput = () => setFinish(m, { kind: 'paint', color: ci.value, name: ci.value }, true); cu.appendChild(ci); pb.appendChild(cu);
-  // textures, most fitting first
-  const want = u.kind === 'floor' ? (WET.includes(u.roomType) ? ['tile', 'ceramic', 'stone', 'marble', 'terracotta', 'wood'] : ['wood', 'stone', 'marble', 'tile', 'ceramic', 'terracotta', 'fabric', 'carpet'])
-    : ['plaster', 'paint', 'wallpaper', 'stone', 'brick', 'terracotta', 'marble', 'tile', 'ceramic', 'wood', 'concrete'];
-  const score = t => { const s = (t.category + ' ' + t.name).toLowerCase(); const i = want.findIndex(w => s.includes(w)); return i < 0 ? 99 : i; };
+  // textures, grouped by material, the ones made for this surface first
+  const surf = u.kind === 'floor' ? 'floor' : u.kind === 'ceiling' ? 'ceiling' : 'wall';
+  const order = surf === 'floor' ? (WET.includes(u.roomType) ? ['tile', 'terrazzo', 'marble', 'terracotta', 'concrete', 'wood', 'brick'] : ['wood', 'terrazzo', 'marble', 'tile', 'terracotta', 'concrete', 'brick'])
+    : ['panel', 'plaster', 'tile', 'marble', 'terrazzo', 'brick', 'concrete', 'wood', 'terracotta'];
+  const GROUP = { panel: 'Wall panels', plaster: 'Plaster', tile: 'Tiles', marble: 'Marble & stone', terrazzo: 'Terrazzo', brick: 'Brick', concrete: 'Concrete & microcement', wood: 'Wood', terracotta: 'Terracotta' };
   const grid = $('mats'); grid.innerHTML = '';
-  if (!materials.length) grid.innerHTML = '<div style="grid-column:1/5;font-size:12px;color:#5C6B57">No texture library found. Run get_textures.py to add wood, tiles and stone.</div>';
-  for (const t of [...materials].sort((a, b) => score(a) - score(b))) {
-    const d = document.createElement('div'); d.className = 'sw' + (f.kind === 'tex' && f.file === t.file ? ' on' : '');
-    d.style.backgroundImage = (t.thumb ? `url("../materials/${t.thumb}"), ` : "") + `url("../materials/${t.file}")`; d.innerHTML = `<span>${t.name}</span>`; d.title = t.name;
-    d.onclick = () => setFinish(m, { kind: 'tex', file: t.file, name: t.name, tile: t.tile_m || 0.8, rot: 0 }); grid.appendChild(d);
+  if (!materials.length) grid.innerHTML = '<div style="grid-column:1/5;font-size:12px;color:#5C6B57">No texture library found.</div>';
+  const fits = t => !t.surfaces || t.surfaces.includes(surf) || (surf === 'ceiling' && t.surfaces.includes('wall'));
+  const cats = [...new Set([...order, ...materials.map(t => t.category)])];
+  for (const c of cats) {
+    const list = materials.filter(t => t.category === c && fits(t));
+    if (!list.length) continue;
+    const h = document.createElement('div'); h.className = 'mgroup'; h.textContent = GROUP[c] || c; grid.appendChild(h);
+    for (const t of list) {
+      const d = document.createElement('div'); d.className = 'sw' + (f.kind === 'tex' && f.file === t.file ? ' on' : '');
+      d.style.backgroundImage = (t.thumb ? `url("../materials/${t.thumb}"), ` : "") + `url("../materials/${t.file}")`; d.innerHTML = `<span>${t.name}</span>`; d.title = t.name;
+      d.onclick = () => setFinish(m, { kind: 'tex', file: t.file, name: t.name, tile: t.tile_m || 0.8, rot: 0 }); grid.appendChild(d);
+    }
   }
   const isTex = f.kind === 'tex';
   $('tile').disabled = $('rotBtn').disabled = !isTex;

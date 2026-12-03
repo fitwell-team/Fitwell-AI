@@ -199,7 +199,37 @@ td input{padding:6px 8px;width:90px}
 .toast.on{opacity:1}
 .ai-tag{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--copper)}
 @media (max-width:1000px){.hero,.sgrid,.rgrid,.pp{grid-template-columns:1fr}.side{position:static;max-height:none}.clusters{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.hero h1{font-size:40px}#drawer{width:100%}}
-<style>/* Tools section in the sidebar: same look as the main nav */.appside nav.tools{margin-top:0}.appside nav .navbtn{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;font-size:14px;color:#C9CFC4;background:none;border:0;width:100%;text-align:left}.appside nav .navbtn svg{width:18px;height:18px;flex:none}.appside nav .navbtn:hover{background:#1F2B1B;color:#fff}.appside .psec+nav.tools{margin-top:0}@media (max-width:1100px){.appside nav .navbtn{justify-content:center;padding:11px}.appside nav .navbtn span{display:none}}@media (max-width:760px){.appside nav.tools a{display:none}}</style>
+<style>/* Tools section in the sidebar: same look as the main nav */.appside nav.tools{margin-top:0}.appside nav .navbtn{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;font-size:14px;color:#C9CFC4;background:none;border:0;width:100%;text-align:left}.appside nav .navbtn svg{width:18px;height:18px;flex:none}.appside nav .navbtn:hover{background:#1F2B1B;color:#fff}.appside .psec+nav.tools{margin-top:0}@media (max-width:1100px){.appside nav .navbtn{justify-content:center;padding:11px}.appside nav .navbtn span{display:none}}@media (max-width:760px){.appside nav.tools a{display:none}}.offviz{display:grid;grid-template-columns:270px 1fr;gap:14px;align-items:start}
+.omap{background:#F6F8F2;border-radius:14px;padding:12px}.olegend{font-size:12px;display:grid;gap:4px;margin-top:6px}.olegend .d{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:2px solid #17453B;font-size:10px;font-weight:700;margin-right:6px}.olegend .d.on{background:#17453B;color:#fff}
+.offcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ocard{position:relative;border:1px solid #E1E6DA;border-radius:14px;padding:14px;background:#fff}.ocard.best{border:2px solid #17453B;background:#F4F8EF}
+.opick{position:absolute;top:-10px;left:14px;background:#17453B;color:#fff;font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 8px;border-radius:999px}
+.otop{display:flex;gap:10px;align-items:center;margin-bottom:8px}.oname{color:var(--forest);font-weight:600;font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fire{margin-left:auto;color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;white-space:nowrap}
+.obar{margin-top:7px}.obar .ol{display:flex;justify-content:space-between;font-size:12px;color:#5C6B57}.obar .ol b{color:#17453B;font-weight:600}
+.obar .ot{position:relative;height:8px;border-radius:6px;background:#EDF0E8;margin-top:3px}.obar .ot i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.obar .ot em{position:absolute;top:-4px;bottom:-4px;width:2px;background:#17453B}
+@media(max-width:900px){.offviz{grid-template-columns:1fr}}
+.ig{display:grid;grid-template-columns:minmax(0,600px) 300px;gap:28px;align-items:start}
+.stories{display:flex;gap:14px;overflow:auto;padding:4px 2px 12px}.story{display:grid;justify-items:center;gap:4px;font-size:11px;cursor:pointer;color:#3E4B47;flex:none;width:68px}
+.av{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;flex:none}.ring{padding:3px;border-radius:50%;background:conic-gradient(#C2603F,#C9A227,#5E8C3E,#17453B,#C2603F)}.ring .av{border:3px solid #F3F5EE}
+.igtabs{display:flex;gap:6px;margin:4px 0 12px}.igtabs button{border:0;background:#E9EDE3;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;color:#17453B}.igtabs button.on{background:#17453B;color:#fff}
+.post{background:#fff;border-radius:18px;margin-bottom:18px;overflow:hidden;border:1px solid #E5E9DF}
+.phead{display:flex;align-items:center;gap:10px;padding:12px 14px}.phead b{color:#17453B;cursor:pointer}.phead .muted{font-size:12px}
+.pmedia{position:relative;aspect-ratio:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;background:#fff;user-select:none}
+.pmedia div{background-size:cover;background-position:center}.pmedia.photo{grid-template-columns:1fr;grid-template-rows:1fr 92px}.pmedia.photo .strip{display:flex;gap:2px}.pmedia.photo .strip div{flex:1}
+.pmedia .ttl{position:absolute;left:12px;bottom:12px;background:rgba(15,48,41,.82);color:#fff;border-radius:10px;padding:6px 10px;font-weight:600;font-size:14px}
+.pmedia .heart{position:absolute;inset:0;display:grid;place-items:center;font-size:96px;color:#fff;opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:0 4px 20px rgba(0,0,0,.35);background:none}.pmedia .heart.on{opacity:1}
+.pact{display:flex;gap:14px;padding:10px 14px 4px;font-size:22px}.pact button{border:0;background:none;cursor:pointer;font-size:22px;padding:0;line-height:1;color:#17453B}.pact .liked{color:#C2603F}.pact .sv{margin-left:auto;font-size:13px;font-weight:600;border:1px solid #17453B;border-radius:999px;padding:5px 12px}
+.pbody{padding:2px 14px 14px;font-size:14px}.pbody .lk{font-weight:600;color:#17453B}.pbody .cm{margin-top:3px}.pbody .cm b{color:#17453B;margin-right:6px}.pbody .tm{font-size:11px;color:#7B8A74;text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{display:inline-flex;align-items:center;gap:6px;background:#F3F5EE;border-radius:999px;padding:3px 10px 3px 3px;font-size:12px}.chips i{width:20px;height:20px;border-radius:50%;background-size:cover;display:inline-block}
+.cadd{display:flex;border-top:1px solid #EEF1EA;margin-top:10px;padding-top:8px}.cadd input{flex:1;border:0;font:inherit;font-size:13px;outline:0;background:none}.cadd button{border:0;background:none;color:#4E8A3A;font-weight:700;cursor:pointer}
+.igside{position:sticky;top:16px}.sug{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px}.sug b{color:#17453B;cursor:pointer}.sug .btn{margin-left:auto}
+.igmodal{position:fixed;inset:0;background:rgba(10,20,15,.55);display:none;place-items:center;z-index:80}.igmodal.on{display:grid}.igpbox{background:#fff;border-radius:20px;padding:22px;width:min(720px,92vw);max-height:86vh;overflow:auto}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:16px}.pgrid div{aspect-ratio:1;background-size:cover;border-radius:6px;display:grid;grid-template-columns:1fr 1fr}.pgrid div i{background-size:cover}
+.pstats{display:flex;gap:22px;margin:8px 0}.pstats b{display:block;font-size:18px;color:#17453B}
+@media(max-width:1000px){.ig{grid-template-columns:1fr}.igside{display:none}}
+</style>
 </style>
 </head>
 <body>
@@ -306,9 +336,12 @@ td input{padding:6px 8px;width:90px}
 
 <!-- THEMES -->
 <section class="view" id="v-themes"><div class="wrap">
-  <div class="res-head"><div><div class="k">Community</div><h2 style="font-size:34px;margin-top:4px">Make a palette. Share it. Get followed.</h2></div><button class="btn cu" id="postTheme">Post my board as a theme</button></div>
-  <div class="tgrid" id="tgrid"></div>
-  <p class="muted" style="font-size:12px;margin-top:14px">Illustrative accounts. Every theme is made of live products: if one runs out, Fitwell suggests a swap.</p>
+  <div class="res-head"><div><div class="k">Community</div><h2 style="font-size:34px;margin-top:4px">Designers share boards. Follow, like, reuse.</h2></div><button class="btn cu" id="postTheme">+ Post my board</button></div>
+  <div class="ig">
+   <div><div class="stories" id="igStories"></div><div class="igtabs"><button data-feed="all" class="on">For you</button><button data-feed="fol">Following</button></div><div id="igFeed"></div></div>
+   <aside class="igside"><div id="igMe"></div><div class="k" style="margin:16px 0 8px">Suggested designers</div><div id="igSug"></div><p class="muted" style="font-size:11px;margin-top:14px">Demo accounts. Every post is made of real, in-stock products: if one runs out, Fitwell suggests a swap.</p></aside>
+  </div>
+  <div class="igmodal" id="igProf"><div class="igpbox"><button class="ib" id="igClose" style="float:right">×</button><div id="igPBody"></div></div></div>
 </div></section>
 
 
@@ -526,6 +559,8 @@ async function useImage(src,key){await loadImage(src,key);if(typeof clearWand===
  if(key==='moodboard'){S.region={x:0,y:0,w:1,h:1,all:true};S.surface='floor'}else if(key==='green'){S.region={x:0,y:.62,w:.6,h:.38};S.surface='floor'}else if(key==='bedroom'){S.region={x:0,y:.72,w:.5,h:.28};S.surface='floor'}else if(key==='library'){S.region={x:0,y:.66,w:1,h:.34};S.surface='floor'}else if(key==='living'){S.region={x:0,y:.72,w:1,h:.28};S.surface='floor'}else{S.region={x:0,y:.6,w:1,h:.4};S.surface='floor'}
  drawSel();drawBoxes();S.roomKey=(key==='moodboard'||key==='living'||key==='library')?'iso':(key==='upload'?'upload':key);analyse(true)}
 function fileToImage(f){if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>{S.upSrc=r.result;S._roomInit=false;useImage(r.result,'upload');location.hash='#search';toast('Photo uploaded. Reading it now.')};r.readAsDataURL(f)}
+// open a moodboard from a link on this site (?board=samples/moodboard_materials.jpg), exactly as if it were uploaded
+(async()=>{const q=new URLSearchParams(location.search).get('board');if(!q||/^[a-z]+:|^\/\//i.test(q))return;try{const r=await fetch(q);if(!r.ok)return;const b=await r.blob();fileToImage(new File([b],q.split('/').pop(),{type:b.type||'image/jpeg'}))}catch(e){}})();
 function kmeans(px,k){let C=[];for(let i=0;i<k;i++)C.push(px[Math.floor(i*px.length/k)].slice());let A=new Array(px.length).fill(0);
  for(let it=0;it<12;it++){for(let i=0;i<px.length;i++){let best=0,bd=1e9;for(let j=0;j<k;j++){const d=dE(px[i],C[j]);if(d<bd){bd=d;best=j}}A[i]=best}
   const sum=C.map(()=>[0,0,0,0]);for(let i=0;i<px.length;i++){const s=sum[A[i]];s[0]+=px[i][0];s[1]+=px[i][1];s[2]+=px[i][2];s[3]++}
@@ -903,10 +938,64 @@ S.themes=[{name:'Warm minimal',by:'@studio.gracia',f:1240,items:['hb-sand','pl-l
  {name:'Second life',by:'@recuperem',f:720,items:['pl-reclaim','br-reclaim','cork','pl-terra'],line:'Only reclaimed and low carbon'},
  {name:'Bottle green kitchen',by:'@joan.interiors',f:300,items:['zl-green','tz-warm','pl-oak','br-hand'],line:'Glossy green and warm terrazzo'}];
 const FOL=new Set();
-function renderThemes(){$('#tgrid').innerHTML=S.themes.map((t,i)=>`<div class="th"><div class="sws">${t.items.map(id=>{const p=P.find(x=>x.id===id);return p?`<div style="background-image:url(${makeTex(p)})" title="${p.name}"></div>`:''}).join('')}</div><div class="bd"><div style="display:flex;justify-content:space-between;align-items:start"><div><h3 style="font-size:21px">${t.name}</h3><div class="muted" style="font-size:13px">${t.by} · ${(t.f+(FOL.has(i)?1:0)).toLocaleString('en-GB')} followers</div></div><span class="pill" style="background:#F6F0EB;color:#17453B">${t.items.length} materials</span></div><p class="muted" style="font-size:13px">${t.line}. All in stock nearby.</p><div style="display:flex;gap:8px"><button class="btn sm ${FOL.has(i)?'gh':''}" data-fol="${i}">${FOL.has(i)?'Following ✓':'Follow'}</button><button class="btn gh sm" data-use="${i}">Use theme</button></div></div></div>`).join('');
- $$('[data-fol]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fol;FOL.has(i)?FOL.delete(i):FOL.add(i);renderThemes()});
- $$('[data-use]').forEach(b=>b.onclick=()=>{const t=S.themes[+b.dataset.use];t.items.forEach(id=>{if(!S.board.includes(id))S.board.push(id)});saveBoard();renderBoard();toast(`“${t.name}” added to your board`);$('#drawer').classList.add('on')})}
-$('#postTheme').onclick=()=>{if(!S.board.length){toast('Add materials to your board first');return}S.themes.unshift({name:'My board',by:'@you',f:0,items:S.board.slice(0,5),line:'Posted just now'});renderThemes();toast('Posted. Others can now follow and reuse it.')};
+/* community: an Instagram-style feed of boards. Demo accounts; likes, follows and comments are kept in this browser */
+const DES={'@studio.gracia':{n:'Studio Gràcia',c:'#17453B',f:1240,g:318,bio:'Interior studio in Gràcia · warm minimal homes'},
+ '@marta.designs':{n:'Marta Puig',c:'#C2603F',f:860,g:240,bio:'Mediterranean interiors · terracotta lover'},
+ '@atelier.eixample':{n:'Atelier Eixample',c:'#7A6A4F',f:530,g:190,bio:'Libraries, offices and quiet rooms'},
+ '@casa.sitges':{n:'Casa Sitges',c:'#4F7899',f:410,g:122,bio:'Coastal homes in Sitges'},
+ '@recuperem':{n:'Recuperem',c:'#5E8C3E',f:720,g:88,bio:'Only reclaimed, only low carbon'},
+ '@joan.interiors':{n:'Joan Ferrer',c:'#2E5E4E',f:300,g:410,bio:'Kitchens and bathrooms · Barcelona'},
+ '@you':{n:'You',c:'#C9A227',f:0,g:0,bio:'Your Fitwell profile'}};
+const CMT=[['@marta.designs','That plaster with the oak 😍'],['@casa.sitges','Saving this for a client in Sitges'],['@joan.interiors','Where is the terrazzo from?'],['@recuperem','Love that it is all in stock nearby'],['@atelier.eixample','Very calm palette']];
+let SOC={liked:{},fol:{},cm:{},posts:[]};try{SOC=Object.assign(SOC,JSON.parse(localStorage.getItem('fw_social')||'{}'))}catch(e){}
+const saveSoc=()=>{try{localStorage.setItem('fw_social',JSON.stringify(SOC))}catch(e){}};
+let FEED='all';
+function av(h,sz=36){const d=DES[h]||{n:h,c:'#777'};return`<span class="av" style="width:${sz}px;height:${sz}px;background:${d.c};font-size:${sz*.38}px">${d.n.split(' ').map(w=>w[0]).join('').slice(0,2)}</span>`}
+function allPosts(){const base=S.themes.filter(t=>t.by!=='@you').map((t,i)=>({id:'t'+i,by:t.by,name:t.name,items:t.items,line:t.line,likes:180+((i*397)%900),cm:3+i*2,ago:[2,5,9,14,20,26][i%6]+' h'}));
+ return [...SOC.posts,...base]}
+const isFol=h=>!!SOC.fol[h];
+function folCount(h){return (DES[h]?.f||0)+(isFol(h)?1:0)}
+function postHTML(p){const liked=!!SOC.liked[p.id],likes=p.likes+(liked?1:0),cms=(SOC.cm[p.id]||[]),seed=hashN(p.id);
+ const its=p.items.map(id=>P.find(x=>x.id===id)).filter(Boolean);
+ const media=p.photo?`<div class="pmedia photo" data-dbl="${p.id}"><div style="background-image:url(${p.photo})"></div><div class="strip">${its.slice(0,4).map(x=>`<div style="background-image:url(${makeTex(x)})"></div>`).join('')}</div><span class="ttl">${esc(p.name)}</span><span class="heart">♥</span></div>`
+  :`<div class="pmedia" data-dbl="${p.id}">${its.slice(0,4).map(x=>`<div style="background-image:url(${makeTex(x)})"></div>`).join('')}<span class="ttl">${esc(p.name)}</span><span class="heart">♥</span></div>`;
+ const two=[CMT[seed%5],CMT[(seed+2)%5]].filter(c=>c[0]!==p.by);
+ return`<article class="post"><div class="phead">${av(p.by)}<div><b data-prof="${p.by}">${p.by}</b><div class="muted">Barcelona · ${p.ago} ago</div></div>${p.by==='@you'?'':`<button class="btn sm ${isFol(p.by)?'gh':''}" data-fol="${p.by}" style="margin-left:auto">${isFol(p.by)?'Following':'Follow'}</button>`}</div>
+ ${media}
+ <div class="pact"><button data-like="${p.id}" class="${liked?'liked':''}" title="Like">${liked?'♥':'♡'}</button><button data-cfocus="${p.id}" title="Comment">💬</button><button data-share="${p.id}" title="Share">↗</button><button class="sv" data-use="${p.id}">Use this palette</button></div>
+ <div class="pbody"><div class="lk">${likes.toLocaleString('en-GB')} likes</div><div class="cm"><b>${p.by}</b>${esc(p.line)}</div>
+ <div class="chips">${its.map(x=>`<span><i style="background-image:url(${makeTex(x)})"></i>${esc(x.name)}</span>`).join('')}</div>
+ ${p.cm+cms.length>2?`<div class="muted" style="font-size:13px;margin-top:6px">View all ${p.cm+cms.length} comments</div>`:''}
+ ${two.slice(0,p.by==='@you'?0:2).map(c=>`<div class="cm"><b>${c[0]}</b>${c[1]}</div>`).join('')}${cms.map(c=>`<div class="cm"><b>@you</b>${esc(c)}</div>`).join('')}
+ <div class="tm">${p.ago} ago</div><form class="cadd" data-cadd="${p.id}"><input placeholder="Add a comment…"><button>Post</button></form></div></article>`}
+function renderThemes(){const posts=allPosts().filter(p=>FEED==='all'||isFol(p.by)||p.by==='@you');
+ $('#igStories').innerHTML=Object.keys(DES).filter(h=>h!=='@you').map(h=>`<div class="story" data-prof="${h}"><span class="ring">${av(h,54)}</span>${h.slice(1,11)}</div>`).join('');
+ $('#igFeed').innerHTML=posts.length?posts.map(postHTML).join(''):`<div class="card" style="padding:22px"><b>You don't follow anyone yet.</b><p class="muted">Follow designers in “For you” and their boards show here.</p></div>`;
+ const me=SOC.posts.length,fing=Object.keys(SOC.fol).length;
+ $('#igMe').innerHTML=`<div class="sug">${av('@you',48)}<div><b data-prof="@you">@you</b><div class="muted">${me} posts · ${fing} following</div></div></div>`;
+ $('#igSug').innerHTML=Object.keys(DES).filter(h=>h!=='@you').map(h=>`<div class="sug">${av(h)}<div><b data-prof="${h}">${h}</b><div class="muted" style="font-size:11px">${folCount(h).toLocaleString('en-GB')} followers</div></div><button class="btn sm ${isFol(h)?'gh':''}" data-fol="${h}">${isFol(h)?'Following':'Follow'}</button></div>`).join('');
+ $$('.igtabs button').forEach(b=>{b.classList.toggle('on',b.dataset.feed===FEED);b.onclick=()=>{FEED=b.dataset.feed;renderThemes()}});
+ bindSoc(document.getElementById('v-themes'))}
+function like(id,force){if(force&&SOC.liked[id])return;SOC.liked[id]?delete SOC.liked[id]:SOC.liked[id]=1;saveSoc()}
+function bindSoc(root){root.querySelectorAll('[data-like]').forEach(b=>b.onclick=()=>{like(b.dataset.like);renderThemes();refreshProf()});
+ root.querySelectorAll('[data-dbl]').forEach(m=>m.ondblclick=()=>{like(m.dataset.dbl,true);const h=m.querySelector('.heart');h.classList.add('on');setTimeout(()=>{renderThemes();refreshProf()},550)});
+ root.querySelectorAll('[data-fol]').forEach(b=>b.onclick=()=>{const h=b.dataset.fol;SOC.fol[h]?delete SOC.fol[h]:SOC.fol[h]=1;saveSoc();renderThemes();refreshProf();toast(isFol(h)?`Following ${h}`:`Unfollowed ${h}`)});
+ root.querySelectorAll('[data-prof]').forEach(b=>b.onclick=()=>openProf(b.dataset.prof));
+ root.querySelectorAll('[data-cfocus]').forEach(b=>b.onclick=()=>root.querySelector(`[data-cadd="${b.dataset.cfocus}"] input`)?.focus());
+ root.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(location.href.split('#')[0]+'#themes')}catch(e){}toast('Link copied')});
+ root.querySelectorAll('[data-cadd]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;(SOC.cm[f.dataset.cadd]=SOC.cm[f.dataset.cadd]||[]).push(v);saveSoc();renderThemes();refreshProf()});
+ root.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const p=allPosts().find(x=>x.id===b.dataset.use);if(!p)return;p.items.forEach(id=>{if(!S.board.includes(id))S.board.push(id)});saveBoard();renderBoard();toast(`“${p.name}” palette added to your board`);$('#drawer').classList.add('on')})}
+let PROF=null;
+function openProf(h){PROF=h;$('#igProf').classList.add('on');refreshProf()}
+function refreshProf(){if(!PROF||!$('#igProf').classList.contains('on'))return;const h=PROF,d=DES[h]||{n:h},posts=allPosts().filter(p=>p.by===h);
+ $('#igPBody').innerHTML=`<div style="display:flex;gap:20px;align-items:center">${av(h,86)}<div><h3 style="margin:0;font-size:22px">${h}</h3><div class="muted">${esc(d.n)} · ${esc(d.bio||'')}</div>
+ <div class="pstats"><span><b>${posts.length}</b>posts</span><span><b>${(h==='@you'?0:folCount(h)).toLocaleString('en-GB')}</b>followers</span><span><b>${h==='@you'?Object.keys(SOC.fol).length:d.g}</b>following</span></div>
+ ${h==='@you'?'':`<button class="btn sm ${isFol(h)?'gh':''}" data-fol="${h}">${isFol(h)?'Following':'Follow'}</button>`}</div></div>
+ <div class="pgrid">${posts.map(p=>`<div>${p.items.slice(0,4).map(id=>{const x=P.find(y=>y.id===id);return x?`<i style="background-image:url(${makeTex(x)})"></i>`:''}).join('')}</div>`).join('')||'<p class="muted">No posts yet.</p>'}</div>`;
+ bindSoc($('#igProf'))}
+$('#igClose').onclick=()=>{$('#igProf').classList.remove('on');PROF=null};$('#igProf').onclick=e=>{if(e.target.id==='igProf'){$('#igProf').classList.remove('on');PROF=null}};
+$('#postTheme').onclick=()=>{if(!S.board.length){toast('Add materials to your board first');return}const nm=(S.text||'').trim().split(',')[0].slice(0,40)||'My board';
+ SOC.posts.unshift({id:'u'+Date.now().toString(36),by:'@you',name:nm,items:S.board.slice(0,6),line:'Posted from my Fitwell board',likes:0,cm:0,ago:'1 min',photo:S.upSrc&&S.upSrc.length<1500000?S.upSrc:null});saveSoc();FEED='all';renderThemes();toast('Posted. Designers can now like, follow and reuse it.')};
 /* ---------- vendor ---------- */
 $('#vendorSel').innerHTML=Object.entries(VENDORS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('#vendorSel').onchange=renderVendor;
@@ -951,6 +1040,27 @@ function rankOffers(list){if(!list.length)return[];const W=S.wts,tot=Object.valu
 function whyBest(o,list){const names={carbon:'lowest carbon',price:'best price',dist:'closest to site',lead:'fastest delivery',fire:'best fire class'};
  const strong=Object.entries(o.parts).filter(([k,v])=>v>=.99&&S.wts[k]>0).sort((a,b)=>S.wts[b[0]]-S.wts[a[0]]).map(([k])=>names[k]);
  return strong.length?strong.slice(0,3).join(', '):'the best balance of your priorities'}
+/* visual offers: a fit gauge, bars for price, delivery and carbon, a distance map */
+const goodCol=v=>v>=.75?'#4E8A3A':v>=.45?'#C9A227':'#C2603F';
+function gauge(sc,big){const R=big?26:22,C=2*Math.PI*R,w=big?64:54;return`<svg width="${w}" height="${w}" viewBox="0 0 ${w} ${w}" class="gauge"><circle cx="${w/2}" cy="${w/2}" r="${R}" fill="none" stroke="#E5E9DF" stroke-width="6"/><circle cx="${w/2}" cy="${w/2}" r="${R}" fill="none" stroke="${goodCol(sc/100)}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C*sc/100} ${C}" transform="rotate(-90 ${w/2} ${w/2})"/><text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" font-size="${big?17:15}" font-weight="700" fill="#17453B">${sc}</text></svg>`}
+function bar(label,val,frac,good,extra){return`<div class="obar"><div class="ol"><span>${label}</span><b>${val}</b></div><div class="ot"><i style="width:${Math.max(6,Math.round(frac*100))}%;background:${goodCol(good)}"></i>${extra||''}</div></div>`}
+function offerCard(o,i,ranked,r,id){const mx=k=>Math.max(...ranked.map(x=>x[k]));const need=r.days;const rel=k=>{const v=ranked.map(x=>x[k]),lo=Math.min(0,...v),hi=Math.max(...v);return .15+.85*(o[k]-lo)/((hi-lo)||1)};
+ const leadMark=`<em style="left:${Math.min(100,need/Math.max(need,mx('lead'))*100)}%" title="needed on site in ${need} days"></em>`;
+ const fs=fireScore(o.fire);
+ return`<div class="ocard${i===0?' best':''}">${i===0?'<span class="opick">FITWELL AI PICK</span>':''}
+  <div class="otop">${gauge(o.score,i===0)}<div style="min-width:0"><b class="oname">${VENDORS[o.vendor]||o.vendor}</b><div class="muted" style="font-size:11px">${o.from==='demo'?'Demo offer · ':''}${o.note||''}</div></div>
+  <span class="fire" style="background:${goodCol(fs)}" title="Typical Euroclass reaction to fire">🔥 ${o.fire}</span></div>
+  ${bar('Price',`€${o.price}/m² · €${Math.round(o.price*r.area*1.1).toLocaleString('en-GB')}`,rel('price'),o.parts.price)}
+  ${bar('Delivery',`${o.lead} day${o.lead===1?'':'s'}`,o.lead/Math.max(need,mx('lead')),o.lead<=need?Math.max(.5,o.parts.lead):.2,leadMark)}
+  ${bar('Carbon',`${o.carbon} kg CO₂e/m²${o.carbon<0?' (stores carbon)':''}`,rel('carbon'),o.parts.carbon)}
+  ${bar('Distance',`${o.dist} km`,Math.min(1,o.dist/50),o.parts.dist)}
+  <button class="btn sm ${i===0?'cu':'gh'}" data-acc="${id}|${i}" style="margin-top:8px;width:100%">Accept offer</button></div>`}
+function offerMap(ranked){const W=250,c=W/2,max=50,sc=(c-18)/max;
+ const rings=[10,25,50].map(k=>`<circle cx="${c}" cy="${c}" r="${k*sc}" fill="none" stroke="#C9D3C1" stroke-dasharray="3 4"/><text x="${c+k*sc*0.71+3}" y="${c-k*sc*0.71-3}" font-size="10" fill="#7B8A74">${k} km</text>`).join('');
+ const dots=ranked.map((o,i)=>{const a=(hashN(o.vendor)%360)*Math.PI/180,dd=Math.min(o.dist,max+4),x=c+Math.cos(a)*dd*sc,y=c+Math.sin(a)*dd*sc;
+  return`<g><circle cx="${x}" cy="${y}" r="${i===0?9:7}" fill="${i===0?'#17453B':'#fff'}" stroke="#17453B" stroke-width="2"/><text x="${x}" y="${y+1}" text-anchor="middle" dominant-baseline="middle" font-size="9" font-weight="700" fill="${i===0?'#fff':'#17453B'}">${i+1}</text></g>`}).join('');
+ return`<div class="omap"><div class="k" style="margin-bottom:6px">Suppliers around your site</div><svg viewBox="0 0 ${W} ${W}" width="100%">${rings}<circle cx="${c}" cy="${c}" r="9" fill="#C2603F"/><text x="${c}" y="${c+22}" text-anchor="middle" font-size="10" font-weight="700" fill="#C2603F">SITE</text>${dots}</svg>
+ <div class="olegend">${ranked.map((o,i)=>`<div><span class="${i===0?'d on':'d'}">${i+1}</span>${VENDORS[o.vendor]||o.vendor} <span class="muted">· ${o.dist} km</span></div>`).join('')}</div></div>`}
 function renderOffers(){const sel=$('#reqSel');
  if(!reqs.length){sel.innerHTML='';sel.style.display='none';$('#wts').innerHTML='';$('#offList').innerHTML=`<div class="card" style="padding:22px"><b>No requests yet.</b><p class="muted">Add materials to your <b>Material board</b>, then click <b>Request offers from suppliers</b>. Suppliers near your site quote, and Fitwell AI ranks their offers on carbon, fire safety, price, distance and delivery time.</p><a class="btn cu" href="#search">Find materials</a></div>`;return}
  sel.style.display='';if(!S.req||!reqs.find(r=>r.id===S.req))S.req=reqs[0].id;
@@ -962,8 +1072,7 @@ function renderOffers(){const sel=$('#reqSel');
  r.items.map(id=>{const p=P.find(x=>x.id===id);if(!p)return'';const ranked=rankOffers(r.offers[id]||[]);const best=ranked[0];
   return`<div class="card" style="padding:18px;margin-bottom:14px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span style="width:48px;height:48px;border-radius:10px;background:url(${makeTex(p)}) center/cover;flex:none"></span><div><div class="k">${ranked.length} offer${ranked.length===1?'':'s'}</div><b style="font-size:18px;color:var(--forest)">${p.name}</b></div></div>
   ${best?`<div style="background:#E6EFDC;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px"><span class="pill" style="position:static;background:#17453B;color:#fff;margin-right:8px">FITWELL AI PICK</span><b>${VENDORS[best.vendor]}</b>, €${best.price}/m²: ${whyBest(best,ranked)}.</div>`:''}
-  <div class="offtab"><table><thead><tr><th>SUPPLIER</th><th>OFFER €/M²</th><th>TOTAL ${r.area} M²</th><th>DELIVERY</th><th>DISTANCE</th><th>CARBON</th><th>FIRE CLASS</th><th>FIT</th><th></th></tr></thead><tbody>
-  ${ranked.map((o,i)=>`<tr${i===0?' style="background:#F4F8EF"':''}><td><b style="font-weight:500;color:var(--forest)">${VENDORS[o.vendor]||o.vendor}</b><br><span class="muted" style="font-size:11px">${o.from==='demo'?'Demo offer · ':''}${o.note||''}</span></td><td>€${o.price}</td><td>€${Math.round(o.price*r.area*1.1).toLocaleString('en-GB')}</td><td>${o.lead} day${o.lead===1?'':'s'}</td><td>${o.dist} km</td><td>${o.carbon} kg/m²</td><td>${o.fire}</td><td><b>${o.score}</b></td><td><button class="btn sm ${i===0?'cu':'gh'}" data-acc="${id}|${i}">Accept</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="offviz">${offerMap(ranked)}<div class="offcards">${ranked.map((o,i)=>offerCard(o,i,ranked,r,id)).join('')}</div></div>
   <p class="muted" style="font-size:11px;margin:8px 0 0">Total includes 10% waste. Demo offers are simulated from the sample catalogue; offers sent from the supplier page show without the label.</p></div>`}).join('');
  $$('[data-acc]').forEach(b=>b.onclick=()=>{const[id,i]=b.dataset.acc.split('|');const o=rankOffers(r.offers[id])[+i];toast(`Offer from ${VENDORS[o.vendor]||o.vendor} accepted. They get your contact details.`)})}
 function renderVReqs(){const v=$('#vendorSel').value,mineKinds=new Set(P.filter(p=>p.v===v).map(p=>p.kind));const el=$('#vreqs');if(!el)return;
