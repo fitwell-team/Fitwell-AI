@@ -1,5 +1,6 @@
-"""Fitwell model server (Gradio + ZeroGPU): upload an image, get every material with matches, groups and passports."""
+"""Fitwell model server (Gradio, runs on free CPU or ZeroGPU): upload an image, get every material with matches, groups and passports."""
 import json
+import torch
 import spaces
 import gradio as gr
 import gradio_client.utils as gcu
@@ -11,7 +12,10 @@ def _safe_schema(schema, defs=None):
     return "Any" if isinstance(schema, bool) else _orig_schema(schema, defs)
 gcu._json_schema_to_python_type = _safe_schema
 
-model = Fitwell(points_per_side=32)
+# On a GPU (ZeroGPU) SAM samples a 32 x 32 grid of points. On free CPU hardware a 16 x 16 grid keeps a
+# whole mood board to well under a minute; single-material photos skip SAM and take a second or two.
+# On CPU hardware @spaces.GPU does nothing, so there is no daily quota.
+model = Fitwell(points_per_side=32 if torch.cuda.is_available() else 16)
 
 
 def gpu_seconds(image, mode="board"):
@@ -40,4 +44,4 @@ with gr.Blocks(title="Fitwell model server") as demo:
     run.click(analyze, inputs=[image, mode], outputs=out, api_name="analyze")
 
 if __name__ == "__main__":
-    demo.queue(max_size=20).launch()
+    demo.queue(max_size=20).launch(show_error=True)  # send the real error text to the website

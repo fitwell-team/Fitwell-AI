@@ -251,6 +251,7 @@ td input{padding:6px 8px;width:90px}
       <textarea id="q" rows="2" style="margin-top:8px"></textarea>
       <div class="k" style="margin-top:14px">Inspiration <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· drag on the photo to pick the surface</span></div>
       <div class="insp" id="insp" style="margin-top:8px"><img id="inspImg" alt="Inspiration"><div class="sel" id="sel"><span id="selLab">FLOOR</span></div><div class="scanl" id="scan"></div></div>
+      <div id="aiStat" style="display:none;margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.4"></div>
       <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap" id="surf"></div>
       <div style="display:flex;gap:8px;margin-top:10px"><label class="btn gh sm" style="cursor:pointer">Upload photo<input type="file" accept="image/*" id="sideFile" hidden></label><button class="btn gh sm" id="samp2">Try another sample</button></div>
     </div>
@@ -622,8 +623,20 @@ const AI_FITS={ // material type from the model -> which sample products are tha
  Terracotta:p=>(p.kind==='terracotta'||p.kind==='brick')?2:p.pattern==='hex'?1:0,
  Fabric:p=>p.kind==='textile'?2:0, Leather:p=>p.kind==='textile'?1:0,
  Metal:()=>0, Plastic:()=>0, Ground:p=>p.kind==='stone'?1:0, Misc:()=>0};
-let fwClient=null;
-async function fwConnect(){if(!fwClient){fwClient=import('https://cdn.jsdelivr.net/npm/@gradio/client@1.8.0/+esm').then(m=>m.Client.connect(FW_SPACE)).catch(e=>{fwClient=null;throw e})}return fwClient}
+/* Talk to the Space over Gradio's plain REST API (upload -> call -> read the result stream).
+   The @gradio/client library asked huggingface.co for a ZeroGPU token with cookies, which browsers
+   block from another website, so every read failed with "Failed to fetch". */
+const FW_HOST='https://hetakalyani-fitwell-model-server.hf.space';
+async function fwConnect(){return{predict:async(_ep,{image,mode})=>{
+ const fd=new FormData();fd.append('files',image,'photo.jpg');
+ const up=await fetch(FW_HOST+'/gradio_api/upload',{method:'POST',body:fd});if(!up.ok)throw Error('upload failed ('+up.status+')');
+ const path=(await up.json())[0];
+ const call=await fetch(FW_HOST+'/gradio_api/call/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:[{path,meta:{_type:'gradio.FileData'}},mode]})});
+ if(!call.ok)throw Error('the model did not accept the photo ('+call.status+')');const{event_id}=await call.json();
+ const txt=await (await fetch(FW_HOST+'/gradio_api/call/analyze/'+event_id)).text();
+ const done=txt.match(/event: complete\ndata: (.*)/);if(done)return{data:JSON.parse(done[1])};
+ const err=txt.match(/event: error\ndata: (.*)/);let msg=err&&err[1]!=='null'?err[1]:'';try{msg=JSON.parse(msg)}catch(e){}
+ throw Error(msg?String(msg):'the model stopped with an error')}}}
 function aiFit(p){const a=S.ai;if(!a||a.status!=='ok'||!AI_FITS[a.type])return null;return AI_FITS[a.type](p)}
 function aiAdjust(p,m){const f=aiFit(p);if(f===null)return m;return f===2?Math.round(m*.55+45):f===1?Math.round(m*.55+25):Math.round(m*.45)}
 function cropRegion(){const im=S.img,r=S.region;const sx=Math.round(r.x*im.naturalWidth),sy=Math.round(r.y*im.naturalHeight),sw=Math.max(8,Math.round(r.w*im.naturalWidth)),sh=Math.max(8,Math.round(r.h*im.naturalHeight));
@@ -696,7 +709,16 @@ function renderResults(){if(!$('#v-search').classList.contains('on'))return;cons
  const R=$('#results');
  if(S.mode==='grid'){const list=pass.slice(0,24).concat(S.showHidden?fail.filter(x=>!x.fail.includes('not for '+S.surface+'s')).slice(0,8):[]);R.innerHTML=aiPanel(pass)+`<div class="grid">${list.map(x=>card(x)).join('')}</div>`}
  else{const cl=clusters(pass);R.innerHTML=aiPanel(pass)+`<div class="clusters">${cl.map(c=>`<div class="cl"><div class="ai-tag">AI RECOMMENDED CLUSTER</div><h3>${c.title}</h3><p class="muted" style="font-size:13px;margin:0 0 12px">${c.desc}</p><div class="grid">${c.items.length?c.items.map(x=>card(x,true)).join(''):'<p class="muted">Nothing in this cluster passes your limits.</p>'}</div></div>`).join('')}</div>`}
- bindCards(R);bindAi(R)}
+ bindCards(R);bindAi(R);aiStatus()}
+/* what Fitwell AI is doing, shown right under the photo so it is never missed */
+function aiStatus(){const el=$('#aiStat');if(!el)return;const a=S.ai;
+ if(S.imgKey!=='upload'){el.style.display='block';el.style.background='var(--paper,#F6F0EB)';el.style.border='1px solid var(--line)';el.innerHTML='<b style="color:var(--forest)">Sample photo:</b> matched by colour and pattern. <b>Upload your own photo</b> to have Fitwell AI recognise the materials.';return}
+ if(!a){el.style.display='none';return}
+ el.style.display='block';
+ if(a.status==='loading'){el.style.background='#FFF7E8';el.style.border='1px solid #E8C78F';el.innerHTML='<b>Fitwell AI is reading your photo…</b> This can take 1–2 minutes the first time while the model wakes up. The matches update when it is done.';return}
+ if(a.status==='error'){el.style.background='#FBECE6';el.style.border='1px solid #E2A48C';el.innerHTML='<b style="color:#9E4A30">Fitwell AI did not answer, so the matches below use colour only.</b><br>'+esc(a.msg)+' <button class="btn gh sm" style="margin-top:6px" id="aiStatRetry">Try again</button>';
+  $('#aiStatRetry').onclick=()=>{if(S.aiBoard&&S.aiBoard.status==='error')S.aiBoard=null;if(S.ai)S.ai.key='';aiRead()};return}
+ el.style.background='#EEF6E4';el.style.border='1.5px solid var(--forest)';el.innerHTML='<b style="color:var(--forest)">Fitwell AI: '+esc(a.type)+'</b> ('+Math.round((a.conf||0)*100)+'% sure). Matches are ranked for '+esc(a.type.toLowerCase())+'. Click another box on the photo to read a different material.'}
 function clusters(pass){if(!pass.length)return[];const top=pass[0].p;const used=new Set();
  const a=pass.filter(x=>x.p.pattern===top.pattern&&dE(x.p.lab,top.lab)<9).slice(0,3);a.forEach(x=>used.add(x.p.id));
  const b=pass.filter(x=>!used.has(x.p.id)&&(x.p.pattern===top.pattern||(top.pattern.startsWith('herringbone')&&x.p.pattern.startsWith('herringbone')))).slice(0,3);b.forEach(x=>used.add(x.p.id));
