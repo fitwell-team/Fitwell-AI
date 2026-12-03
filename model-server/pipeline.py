@@ -12,7 +12,7 @@ from sklearn.cluster import AgglomerativeClustering
 from skimage.color import rgb2lab
 
 BUNDLE = os.environ.get("FITWELL_BUNDLE") or ("bundle" if os.path.isdir("bundle") else ".")
-DEV = "cuda" if torch.cuda.is_available() else "cpu"
+DEV = os.environ.get("FITWELL_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu")
 W = 0.5                    # 0.5 * Fitwell head + 0.5 * DINOv2
 FLAG_BELOW = 0.40          # CLIP material probability under this -> "Check: may include an object"
 AGREE_MIN = 0.5           # Fitwell model type agreement under this -> also "Check"
