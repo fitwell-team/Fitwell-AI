@@ -535,7 +535,7 @@ function analyse(animate){if(!S.img)return;const c=document.createElement('canva
  let varL=0,mean=px.reduce((s,p)=>s+p[0],0)/px.length;px.forEach(p=>varL+=(p[0]-mean)**2);varL=Math.sqrt(varL/px.length);
  const tp=parseText(S.text);
  let guess=tp.pattern; let conf=guess?'from your words':'';
- if(!guess){ const warmish=S.palette[0].lab[2]>12; if(S.surface==='wall'){guess=varL<6?'plaster':'zellige'}else{guess=varL>9?(warmish?'herringbone-wood':'herringbone'):varL>5?(warmish?'plank':'concrete'):'concrete'} conf='from the photo'}
+ if(!guess){ const warmish=S.palette[0].lab[2]>12; /* how colourful the area is: white, grey and black boards (marble, stone, concrete) are near 0 */ const chroma=S.palette.reduce((t,q)=>t+q.w*Math.hypot(q.lab[1],q.lab[2]),0)/Math.max(.01,S.palette.reduce((t,q)=>t+q.w,0)); const neutral=chroma<9; if(neutral){guess=varL>5?'marble':'concrete'} else if(S.surface==='wall'){guess=varL<6?'plaster':'zellige'}else{guess=varL>9?(warmish?'herringbone-wood':'herringbone'):varL>5?(warmish?'plank':'concrete'):'concrete'} conf='from the photo'}
  if(S.imgKey==='bedroom'&&!tp.pattern){guess='herringbone';conf='from the photo'}
  if(S.imgKey==='green'&&!tp.pattern){guess='herringbone-wood';conf='from the photo'}
  if(S.imgKey==='library'&&!tp.pattern){guess='parquet';conf='from the photo'}
@@ -587,7 +587,7 @@ function score(p){const tp=parseText(S.text);
  const main=S.palette[0];if(main){cs=cs*.6+Math.max(0,100-dE(p.lab,main.lab)*1.7)*.4}
  let ps=50;if(S.pattern){ps=p.pattern===S.pattern?100:(S.pattern.startsWith('herringbone')&&p.pattern.startsWith('herringbone'))?96:(['plank','parquet','herringbone-wood'].includes(S.pattern)&&['plank','parquet','herringbone-wood'].includes(p.pattern))?62:20}
  let ws=0;tp.words.forEach(w=>{if(p.tags.includes(w))ws+=12});if(tp.kind&&p.kind===tp.kind)ws+=18;ws=Math.min(100,ws+30);
- let m=Math.round(cs*.52+ps*.33+ws*.15);const CW=['green','sage','blue','terracotta','oak','sand','white','pink','rose','walnut','grey','black','forest','beige','cream'];CW.forEach(w=>{if(tp.words.includes(w)&&p.tags.includes(w))m+=10});return Math.max(5,Math.min(99,m))}
+ const pw=(tp.pattern||S.patternLocked)?.33:.18;let m=Math.round(cs*(.85-pw)+ps*pw+ws*.15);const CW=['green','sage','blue','terracotta','oak','sand','white','pink','rose','walnut','grey','black','forest','beige','cream'];CW.forEach(w=>{if(tp.words.includes(w)&&p.tags.includes(w))m+=10});return Math.max(5,Math.min(99,m))}
 function colourScore(p){let cs=0,wsum=0;S.palette.forEach(q=>{const d=Math.min(...p.labs.map(l=>dE(l,q.lab)));cs+=q.w*Math.max(0,100-d*1.5);wsum+=q.w});cs=wsum?cs/wsum:50;const main=S.palette[0];if(main)cs=cs*.6+Math.max(0,100-dE(p.lab,main.lab)*1.7)*.4;return Math.round(cs)}
 function check(p){const r=[];if(!p.surf.includes(S.surface))r.push('not for '+S.surface+'s');if(p.price>S.budget)r.push('over budget');if(p.dist>S.radius)r.push('too far');if(p.lead>S.lead)r.push('too slow');if(S.inStock&&p.stock<S.area)r.push('not enough stock');if(S.lowCarbon&&p.carbon>10)r.push('carbon too high');if(S.reclaimedOnly&&!p.reclaimed)r.push('not second-hand');return r}
 function why(p,ms){const o=[];if(S.pattern&&p.pattern===S.pattern)o.push('same pattern');const main=S.palette[0];if(main&&dE(p.lab,main.lab)<14)o.push('close colour');if(p.dist<=8)o.push(p.dist+' km away');if(p.lead<=3)o.push('ready in '+p.lead+' days');if(p.carbon<5)o.push('low carbon');if(p.reclaimed)o.push('second-hand');return o.slice(0,3).join(' · ')}
