@@ -314,7 +314,8 @@ td input{padding:6px 8px;width:90px}
 <!-- OFFERS -->
 <section class="view" id="v-offers"><div class="wrap">
   <div class="res-head"><div><div class="k">Offers from suppliers</div><h2 style="font-size:34px;margin-top:4px">Suppliers bid. <span style="color:var(--copper)">Fitwell AI picks the best fit.</span></h2></div><select id="reqSel" style="width:auto"></select></div>
-  <div style="display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start">
+  <style>.offgrid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}.offtab{overflow-x:auto}.offtab table{min-width:640px}@media(max-width:1200px){.offgrid{grid-template-columns:1fr}}</style>
+  <div class="offgrid">
     <div class="card" style="padding:18px"><div class="k">What matters most to you</div><p class="muted" style="font-size:12px;margin:4px 0 12px">Fitwell AI ranks every offer on these. Move a slider and the ranking updates.</p><div id="wts"></div>
       <p class="muted" style="font-size:11px;margin-top:12px">Fire class is the typical Euroclass for the material type. Ask the supplier for the Declaration of Performance before you specify.</p></div>
     <div id="offList"></div>
@@ -850,9 +851,14 @@ S.wts=S.wts||Object.fromEntries(WTS.map(([k,,v])=>[k,v]));
 function saveReqs(){try{localStorage.setItem('fw_requests',JSON.stringify(reqs))}catch(e){}}
 function hashN(t){let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return h}
 // suppliers that sell the same kind of material, each quoting from their own product
-function demoOffers(item){const base=P.find(p=>p.id===item);if(!base)return[];
- const peers=P.filter(p=>p.kind===base.kind&&p.surf.some(x=>base.surf.includes(x)));const byV={};peers.forEach(p=>{if(!byV[p.v]||p.id===base.id)byV[p.v]=p});
- return Object.values(byV).slice(0,5).map(p=>{const r=hashN(p.id+item)%100/100;return{vendor:p.v,product:p.id,price:Math.round(p.price*(.86+r*.12)),lead:Math.max(1,p.lead-(r>.6?1:0)),dist:p.dist,carbon:p.carbon,fire:fireOf(p),note:r>.7?'Includes delivery to site':r>.4?'Valid 14 days':'Samples available this week',from:'demo'}})}
+const FAMILY={ceramic:'tile',porcelain:'tile',terracotta:'tile',stone:'stone',cement:'stone',wood:'wood',cork:'wood',textile:'textile',plaster:'plaster',brick:'tile'};
+function demoOffers(item){const base=P.find(p=>p.id===item);if(!base)return[];const fam=FAMILY[base.kind]||base.kind;
+ const peers=P.filter(p=>(FAMILY[p.kind]||p.kind)===fam&&p.surf.some(x=>base.surf.includes(x)));const byV={};peers.forEach(p=>{if(!byV[p.v]||p.id===base.id)byV[p.v]=p});
+ const out=Object.values(byV).map(p=>{const r=hashN(p.id+item)%100/100;return{vendor:p.v,product:p.id,price:Math.round(p.price*(.86+r*.12)),lead:Math.max(1,p.lead-(r>.6?1:0)),dist:p.dist,carbon:p.carbon,fire:fireOf(p),note:r>.7?'Includes delivery to site':r>.4?'Valid 14 days':'Samples available this week',from:'demo'}});
+ // other suppliers near the site who can order the same product in
+ Object.keys(VENDORS).filter(v=>!byV[v]).forEach(v=>{if(out.length>=4)return;const any=P.find(p=>p.v===v);if(!any)return;const r=hashN(v+item)%100/100;
+  out.push({vendor:v,product:base.id,price:Math.round(base.price*(.92+r*.2)),lead:base.lead+2+Math.round(r*4),dist:any.dist,carbon:+(base.carbon*(1.02+r*.1)).toFixed(1),fire:fireOf(base),note:'Can order this product in',from:'demo'})});
+ return out.slice(0,5)}
 $('#reqOffers').onclick=()=>{const items=S.board.filter(id=>P.find(p=>p.id===id));if(!items.length){toast('Add materials to your board first');return}
  const r={id:'R'+Date.now().toString(36).slice(-5).toUpperCase(),created:Date.now(),items,area:S.area,days:S.lead,site:'Barcelona',offers:{}};
  items.forEach(id=>r.offers[id]=demoOffers(id));reqs.unshift(r);saveReqs();$('#drawer').classList.remove('on');S.req=r.id;if(location.hash==='#offers')renderOffers();else location.hash='#offers';toast('Request sent to suppliers near your site')};
@@ -864,8 +870,8 @@ function whyBest(o,list){const names={carbon:'lowest carbon',price:'best price',
  const strong=Object.entries(o.parts).filter(([k,v])=>v>=.99&&S.wts[k]>0).sort((a,b)=>S.wts[b[0]]-S.wts[a[0]]).map(([k])=>names[k]);
  return strong.length?strong.slice(0,3).join(', '):'the best balance of your priorities'}
 function renderOffers(){const sel=$('#reqSel');
- if(!reqs.length){sel.innerHTML='';$('#wts').innerHTML='';$('#offList').innerHTML=`<div class="card" style="padding:22px"><b>No requests yet.</b><p class="muted">Add materials to your <b>Material board</b>, then click <b>Request offers from suppliers</b>. Suppliers near your site quote, and Fitwell AI ranks their offers on carbon, fire safety, price, distance and delivery time.</p><a class="btn cu" href="#search">Find materials</a></div>`;return}
- if(!S.req||!reqs.find(r=>r.id===S.req))S.req=reqs[0].id;
+ if(!reqs.length){sel.innerHTML='';sel.style.display='none';$('#wts').innerHTML='';$('#offList').innerHTML=`<div class="card" style="padding:22px"><b>No requests yet.</b><p class="muted">Add materials to your <b>Material board</b>, then click <b>Request offers from suppliers</b>. Suppliers near your site quote, and Fitwell AI ranks their offers on carbon, fire safety, price, distance and delivery time.</p><a class="btn cu" href="#search">Find materials</a></div>`;return}
+ sel.style.display='';if(!S.req||!reqs.find(r=>r.id===S.req))S.req=reqs[0].id;
  sel.innerHTML=reqs.map(r=>`<option value="${r.id}" ${r.id===S.req?'selected':''}>Request ${r.id} · ${r.items.length} material${r.items.length>1?'s':''} · ${new Date(r.created).toLocaleDateString('en-GB')}</option>`).join('');sel.onchange=()=>{S.req=sel.value;renderOffers()};
  $('#wts').innerHTML=WTS.map(([k,l])=>`<div class="lim"><div class="row"><span>${l}</span><b>${['Off','Low','Medium','High','Top'][S.wts[k]]}</b></div><input type="range" min="0" max="4" step="1" value="${S.wts[k]}" data-w="${k}"></div>`).join('');
  $$('#wts input').forEach(i=>i.oninput=()=>{S.wts[i.dataset.w]=+i.value;renderOffers()});
@@ -874,8 +880,8 @@ function renderOffers(){const sel=$('#reqSel');
  r.items.map(id=>{const p=P.find(x=>x.id===id);if(!p)return'';const ranked=rankOffers(r.offers[id]||[]);const best=ranked[0];
   return`<div class="card" style="padding:18px;margin-bottom:14px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span style="width:48px;height:48px;border-radius:10px;background:url(${makeTex(p)}) center/cover;flex:none"></span><div><div class="k">${ranked.length} offer${ranked.length===1?'':'s'}</div><b style="font-size:18px;color:var(--forest)">${p.name}</b></div></div>
   ${best?`<div style="background:#E6EFDC;border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:14px"><span class="pill" style="position:static;background:#17453B;color:#fff;margin-right:8px">FITWELL AI PICK</span><b>${VENDORS[best.vendor]}</b>, €${best.price}/m²: ${whyBest(best,ranked)}.</div>`:''}
-  <table><thead><tr><th>SUPPLIER</th><th>OFFER €/M²</th><th>TOTAL ${r.area} M²</th><th>DELIVERY</th><th>DISTANCE</th><th>CARBON</th><th>FIRE CLASS</th><th>FIT</th><th></th></tr></thead><tbody>
-  ${ranked.map((o,i)=>`<tr${i===0?' style="background:#F4F8EF"':''}><td><b style="font-weight:500;color:var(--forest)">${VENDORS[o.vendor]||o.vendor}</b><br><span class="muted" style="font-size:11px">${o.from==='demo'?'Demo offer · ':''}${o.note||''}</span></td><td>€${o.price}</td><td>€${Math.round(o.price*r.area*1.1).toLocaleString('en-GB')}</td><td>${o.lead} days</td><td>${o.dist} km</td><td>${o.carbon} kg/m²</td><td>${o.fire}</td><td><b>${o.score}</b></td><td><button class="btn sm ${i===0?'cu':'gh'}" data-acc="${id}|${i}">Accept</button></td></tr>`).join('')}</tbody></table>
+  <div class="offtab"><table><thead><tr><th>SUPPLIER</th><th>OFFER €/M²</th><th>TOTAL ${r.area} M²</th><th>DELIVERY</th><th>DISTANCE</th><th>CARBON</th><th>FIRE CLASS</th><th>FIT</th><th></th></tr></thead><tbody>
+  ${ranked.map((o,i)=>`<tr${i===0?' style="background:#F4F8EF"':''}><td><b style="font-weight:500;color:var(--forest)">${VENDORS[o.vendor]||o.vendor}</b><br><span class="muted" style="font-size:11px">${o.from==='demo'?'Demo offer · ':''}${o.note||''}</span></td><td>€${o.price}</td><td>€${Math.round(o.price*r.area*1.1).toLocaleString('en-GB')}</td><td>${o.lead} day${o.lead===1?'':'s'}</td><td>${o.dist} km</td><td>${o.carbon} kg/m²</td><td>${o.fire}</td><td><b>${o.score}</b></td><td><button class="btn sm ${i===0?'cu':'gh'}" data-acc="${id}|${i}">Accept</button></td></tr>`).join('')}</tbody></table></div>
   <p class="muted" style="font-size:11px;margin:8px 0 0">Total includes 10% waste. Demo offers are simulated from the sample catalogue; offers sent from the supplier page show without the label.</p></div>`}).join('');
  $$('[data-acc]').forEach(b=>b.onclick=()=>{const[id,i]=b.dataset.acc.split('|');const o=rankOffers(r.offers[id])[+i];toast(`Offer from ${VENDORS[o.vendor]||o.vendor} accepted. They get your contact details.`)})}
 function renderVReqs(){const v=$('#vendorSel').value,mineKinds=new Set(P.filter(p=>p.v===v).map(p=>p.kind));const el=$('#vreqs');if(!el)return;
