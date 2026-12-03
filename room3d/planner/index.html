@@ -149,7 +149,7 @@
     <h3 style="margin-top:10px">SURFACES</h3>
     <div id="surfList"></div>
   </div>
-  <div class="foot">Photos and phone scans: <a href="../viewer/">Room viewer</a></div>
+  <div class="foot">Photos and phone scans: <a href="../viewer/" id="roomViewerLink">Room viewer</a></div>
 </aside>
 
 <main>
@@ -1123,6 +1123,10 @@ window.fitwell = { get plan() { return plan; }, get rooms() { return R; }, get c
   if (items.length) { $('project').value = items[0]; await openProject(items[0]); }
   else { hint('Click New to upload a floor plan.'); openUpload(); }
 })();
+</script>
+<script>
+// on the website the demo room lives in ../room3d/viewer (the ../viewer copy has no rooms next to it)
+fetch('../room3d/outputs/rooms.json',{method:'HEAD'}).then(r=>{if(r.ok)document.getElementById('roomViewerLink').href='../room3d/viewer/?room=living_room'}).catch(()=>{});
 </script>
 </body>
 </html>
