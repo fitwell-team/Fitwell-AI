@@ -85,5 +85,45 @@
     c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     return await new Promise(ok => c.toBlob(ok, 'image/jpeg', .9));
   }
-  window.FW = { lib, cost, model, shrink };
+  // Second opinion from the Fitwell texture library: colour, grain and speckle of the picture
+  // against the 43 library textures (helps where the model mixes up e.g. terrazzo and marble).
+  const texmatch = (() => {
+    let lib = null;
+    const lab = (r, g, b) => { const f = v => { v /= 255; return v > .04045 ? Math.pow((v + .055) / 1.055, 2.4) : v / 12.92; };
+      const R = f(r), G = f(g), B = f(b); const X = (R * .4124 + G * .3576 + B * .1805) / .9505, Y = R * .2126 + G * .7152 + B * .0722, Z = (R * .0193 + G * .1192 + B * .9505) / 1.089;
+      const h = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; return [116 * h(Y) - 16, 500 * (h(X) - h(Y)), 200 * (h(Y) - h(Z))]; };
+    function feat(img, kf = .8) {
+      const N = 48, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+      const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(w, h) * kf;
+      g.drawImage(img, (w - k) / 2, (h - k) / 2, k, k, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data;
+      const L = [], A = [], B = []; for (let i = 0; i < N * N; i++) { const x = lab(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); L.push(x[0]); A.push(x[1]); B.push(x[2]); }
+      const mean = a => a.reduce((s, v) => s + v, 0) / a.length, sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(v => (v - m) ** 2))); };
+      let sp = 0, gx = 0, gy = 0, chro = [];
+      for (let y = 2; y < N - 2; y++) for (let x = 2; x < N - 2; x++) { let s = 0; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) s += L[(y + j) * N + x + i];
+        const v = L[y * N + x]; if (Math.abs(v - s / 25) > 9) sp++; gx += Math.abs(v - L[y * N + x - 1]); gy += Math.abs(v - L[(y - 1) * N + x]);
+        chro.push(Math.hypot(A[y * N + x] - mean([A[y * N + x]]), 0)); }
+      const cs = Math.hypot(sd(A), sd(B));
+      return { L: mean(L), a: mean(A), b: mean(B), sdL: sd(L), sp: sp / ((N - 4) ** 2), cs, an: Math.abs(Math.log((gx + 1) / (gy + 1))) };
+    }
+    const dist = (p, q) => Math.abs(p.L - q.L) / 18 + Math.hypot(p.a - q.a, p.b - q.b) / 12 + Math.abs(p.sdL - q.sdL) / 6 + Math.abs(p.sp - q.sp) / .08 + Math.abs(p.cs - q.cs) / 4 + Math.abs(p.an - q.an) / .5;
+    const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    async function load(base) { if (lib) return lib; const items = await (await fetch(base + 'materials.json')).json();
+      lib = (await Promise.all(items.map(async m => { try { return { ...m, base, f: await (async () => { const i = await loadImg(base + m.file); return [.8, .4].map(k => feat(i, k)); })() }; } catch (e) { return null; } }))).filter(Boolean); return lib; }
+    // best library matches for a picture (src = url / data uri, or an <img>)
+    async function closest(src, base = './materials/', n = 3) {
+      const L = await load(base), im = typeof src === 'string' ? await loadImg(src) : src, fs = [.8, .53, .4, .27].map(k => feat(im, k));
+      return L.map(m => ({ name: m.name, category: m.category, thumb: base + m.thumb, file: base + m.file, tile_m: m.tile_m, d: Math.min(...fs.flatMap(f => m.f.map(g => dist(f, g)))) })).sort((a, b) => a.d - b.d).slice(0, n);
+    }
+    // families the model is known to mix up; when the closest library texture is clearly another of these, trust the texture
+    const MIX = ['marble', 'terrazzo', 'plaster', 'concrete', 'tile'];
+    // top = closest(src, base, 43): the full ranked list
+    function decide(modelType, top) { const mf = famOf(modelType || ''), b = top && top[0]; if (!b) return { fam: mf, by: 'model' };
+      const fo = t => famOf(t.category + ' ' + t.name), tf = fo(b);
+      if (!mf) return { fam: tf, by: 'library', match: b };
+      const own = top.find(t => fo(t) === mf), margin = tf === 'terrazzo' ? .08 : .3;   // the model's own family must be clearly further away
+      if (tf !== mf && MIX.includes(mf) && MIX.includes(tf) && (!own || own.d - b.d > margin)) return { fam: tf, by: 'library', match: b, model: mf };
+      return { fam: mf, by: 'model', match: own || b }; }
+    return { closest, decide, feat };
+  })();
+  window.FW = { lib, cost, model, shrink, texmatch };
 })();

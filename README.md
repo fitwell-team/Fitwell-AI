@@ -1,12 +1,18 @@
 # Fitwell
 
-**From a picture you love to a material you can buy near your site.**
+**One platform for interior materials: see them in your room, know the cost, buy from suppliers near you.**
 
-![Fitwell home page](readme-images/01-home.png)
+![Fitwell start page](readme-images/platform/10-start.jpg)
 
-Interior designers collect inspiration as photos and mood boards. Turning a photo into a real product takes hours: guessing what the material is, finding who sells it locally, checking the price, the delivery time, the carbon footprint and the fire class.
+Fitwell has three sides, one for each kind of user. It covers interior building materials only (floors, walls, ceilings), not furniture.
 
-**Fitwell does this in one place.** You click a material on a photo. Fitwell's AI cuts it out, recognises what it is, finds the closest real materials and lists the products of that material from suppliers near your site. You collect them on a board, ask suppliers for offers, and Fitwell AI tells you which offer fits your priorities best.
+| Side | Who | What they do |
+|---|---|---|
+| **My home** | Homeowners | Upload a room photo, try floors, walls and ceilings, enter the m², see a rough cost against a budget, and ask suppliers for quotes |
+| **Design studio** | Designers | Moodboard → materials with passports · 2D plan → 3D → materials · your own OBJ/GLB → materials · a designer community |
+| **Suppliers** | Material suppliers | Material passport, stock and price for each product; quotes and bids on homeowner and designer requests |
+
+Every material picker has **♥ save** and **✕ reject**. Saved materials go to **My library**; rejected ones stop showing up.
 
 IAAC studio project by **Hetashri Kalyani** ([Shree123-gif](https://github.com/Shree123-gif)), **Samiha Abeda Nur** ([samihaabedanur](https://github.com/samihaabedanur)) and **Ugo** ([ugomegwa](https://github.com/ugomegwa)).
 
@@ -14,17 +20,63 @@ IAAC studio project by **Hetashri Kalyani** ([Shree123-gif](https://github.com/S
 
 | What | Link |
 |---|---|
-| **Website** | https://fitwell-ai-web.onrender.com |
-| Match (click a material, get products) | https://fitwell-ai-web.onrender.com/#search |
-| 3D room (re-finish any surface, buy nearby) | https://fitwell-ai-web.onrender.com/room3d/viewer/?room=living_room |
+| **Website** (start page) | https://fitwell-ai-web.onrender.com |
+| My home (room photo → look and cost) | https://fitwell-ai-web.onrender.com/room.html |
+| Moodboard → materials | https://fitwell-ai-web.onrender.com/#start |
 | 2D floor plan → 3D | https://fitwell-ai-web.onrender.com/planner/ |
+| 3D Studio (draw a room or upload OBJ/GLB) | https://fitwell-ai-web.onrender.com/editor.html |
+| Community | https://fitwell-ai-web.onrender.com/#themes |
+| Supplier portal | https://fitwell-ai-web.onrender.com/suppliers |
 | **Fitwell model** (Hugging Face Space) | https://huggingface.co/spaces/HetaKalyani/fitwell-model-server |
 
-The 3D room and the floor planner need a browser with WebGL (Chrome, Edge, Firefox or Safari on a laptop).
+The 3D pages need a browser with WebGL (Chrome, Edge, Firefox or Safari on a laptop).
 
 ---
 
-## How it works
+## My home: for homeowners
+
+![My home: a listing photo with a new floor and wall](readme-images/platform/11-my-home.jpg)
+
+1. **Upload a photo** of your room, or start from one of the listing photos. **✨ Fit automatically** asks Fitwell AI to find the floor and ceiling; their edges give the back wall and side walls. You can drag the corners to correct it.
+2. **Enter the room size.** Fitwell fills in the m² of each surface; change any of them (for example, take away a big window).
+3. **Pick a finish** for each surface: library materials grouped by type with a €/m² range, paints, or a picture from **Pinterest or Google** (paste, drop or link).
+4. **See the rough cost** against your budget, then **ask suppliers for quotes**.
+
+### Compare quotes
+
+![My quotes: supplier quotes against the budget](readme-images/platform/12-my-quotes.jpg)
+
+Quotes from the supplier portal come back under **My quotes**: each quote against your budget and the Fitwell estimate, with days to finish and distance. Fitwell AI marks the cheapest, the fastest and the best value.
+
+### A material from the web
+
+![A terrazzo picture from the web, checked against the library](readme-images/platform/13-web-material-terrazzo.jpg)
+
+Fitwell AI reads the picture, and the **Fitwell texture library** gives a second opinion (colour, grain and speckle against 43 library textures). The model has no terrazzo type and often says marble; when the library is clearly closer to terrazzo, Fitwell says so and prices it as terrazzo.
+
+## Design studio: for designers
+
+| Plan → 3D → materials, with cost | Your own OBJ → materials |
+|---|---|
+| ![Floor plan to 3D](readme-images/platform/14-plan-to-3d.jpg) | ![3D Studio with an OBJ](readme-images/platform/15-3d-studio-obj.jpg) |
+
+- **Moodboard → materials:** upload a moodboard, click a material, get the closest real materials with a **material passport** and products from suppliers near the site (details below).
+- **2D plan → 3D:** upload a floor plan; Fitwell builds the rooms in 3D. Click any floor or wall to change its material; the rough cost updates.
+- **3D Studio:** draw floors and walls, or upload an **OBJ (+MTL), GLB or GLTF** from Rhino, SketchUp or Revit. Fitwell splits it into floors, walls and ceilings you can re-finish.
+- **Community:** designers follow each other, like and comment on boards, and reuse palettes. It is shared live between everyone on Fitwell (Supabase).
+
+![Designer community](readme-images/platform/16-community.jpg)
+
+## Suppliers
+
+![Supplier portal](readme-images/platform/17-supplier-portal.jpg)
+
+Suppliers keep a **material passport**, stock and price for each product, see requests from homeowners and designers near them on a map, and send quotes. Fitwell AI tells them how their offer ranks and whether it fits the client's budget.
+
+---
+
+## Moodboard search in detail
+
 
 ![How Fitwell AI reads a material](readme-images/00-how-fitwell-ai-works.png)
 
@@ -90,7 +142,7 @@ Each match comes with a **material passport**: name, description, source and lic
 
 **How well it works.** On a real mood board (photo of physical samples), it named the marble, wood, ceramic mosaic and plaster correctly. It struggles with:
 
-- Materials outside its 13 types. Terrazzo has no type of its own and is often read as plaster or stone. Paper and card are read as metal or plaster.
+- Materials outside its 13 types. Terrazzo has no type of its own and is often read as marble, plaster or stone; the website checks these reads against the texture library (see My home). Paper and card are read as metal or plaster.
 - Glazed or painted objects. A glazed plate was read as fabric.
 - Very small or blurry samples.
 
@@ -146,7 +198,8 @@ MatSynth also contains non-commercial (CC BY-NC-ND) materials. Fitwell uses only
 
 ## Limits of the prototype
 
-- The product catalogue on Match is 49 sample products from 18 Barcelona suppliers. Supplier offers, Themes and the home-page scan use **sample data**, which is labelled on the page.
+- The product catalogue on Match is 49 sample products from 18 Barcelona suppliers. Supplier offers, the demo supplier replies in My quotes and the community accounts are **demo data**, labelled on the page.
+- Costs are **rough estimates, work in progress**: typical €/m² ranges for supply and fitting per material type, plus waste. The m² are entered by the user.
 - Stock is not verified. Fire classes are typical values for the material type: always ask the supplier for the Declaration of Performance.
 - The model recognises 13 material types (see above). Results are a starting point for the designer, not a specification.
 
