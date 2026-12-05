@@ -1,4 +1,7 @@
-"""Fitwell material pipeline (v8), CPU or GPU.
+"""Fitwell material pipeline (v8, or v9 when fitwell_v9_bundle.zip is in the Space), CPU or GPU.
+
+v9: one learned similarity for type + texture + colour (similarity.py, training/similarity/).
+    Matches and products are ranked by that one score; the type is a label, not a filter.
 
 board mode : SAM cuts every sample -> DINOv2 + Fitwell head -> group per type -> search + colour -> passport
 single mode: one centre crop of a single material photo -> same search
@@ -10,6 +13,10 @@ from PIL import Image
 from transformers import AutoModel, pipeline as hf_pipeline
 from sklearn.cluster import AgglomerativeClustering
 from skimage.color import rgb2lab, lab2rgb
+try:
+    import similarity as SIM          # v9; the server still runs v8 without it
+except Exception as _e:
+    SIM = None
 
 BUNDLE = os.environ.get("FITWELL_BUNDLE") or ("bundle" if os.path.isdir("bundle") else ".")
 DEV = os.environ.get("FITWELL_DEVICE") or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -55,6 +62,49 @@ class Fitwell:
         self._thumbs = {}
         if not os.path.isdir(f"{BUNDLE}/thumbs") and os.path.exists(f"{BUNDLE}/thumbs.zip"):
             zipfile.ZipFile(f"{BUNDLE}/thumbs.zip").extractall(f"{BUNDLE}/thumbs")
+        self.v9 = None
+        try:
+            if SIM: self._load_v9()
+        except Exception as e: print("v9 not loaded, using v8:", e)
+
+    # ---------- v9: learned similarity ----------
+    def _load_v9(self):
+        z, d = f"{BUNDLE}/fitwell_v9_bundle.zip", f"{BUNDLE}/v9"
+        if not os.path.isdir(d):
+            if not os.path.exists(z): return
+            zipfile.ZipFile(z).extractall(d)
+        ck = torch.load(f"{d}/v9_head.pt", map_location=DEV, weights_only=False)
+        head = SIM.build_head()(n_types=len(ck["types"])).to(DEV); head.load_state_dict(ck["state"]); head.eval()
+        ix = np.load(f"{d}/v9_index.npz", allow_pickle=True)
+        self.v9 = dict(head=head, fmu=ck["fmu"].astype(np.float32), fsd=ck["fsd"].astype(np.float32), types=list(ck["types"]),
+                       E=ix["E"].astype(np.float32), TYPE=ix["TYPE"].astype(str), LAB=ix["LAB"], LIB=ix["LIB"].astype(int),
+                       extra=json.load(open(f"{d}/passports_extra.json")), dir=d, metrics=ck.get("metrics"))
+        self.v9["n_lib"] = int((self.v9["LIB"] >= 0).sum())
+        # the supplier products, embedded once, so they can be ranked by the same learned score
+        here = os.path.dirname(os.path.abspath(__file__)); pdir = os.path.join(here, "products")
+        if not os.path.isdir(pdir) and os.path.exists(f"{pdir}.zip"): zipfile.ZipFile(f"{pdir}.zip").extractall(pdir)
+        self.products = []
+        if os.path.exists(f"{pdir}/products.json"):
+            P = [p for p in json.load(open(f"{pdir}/products.json")) if not p["id"].startswith("sc-")]   # sc-*: scene photos, not swatches
+            crops = [self.centre_crop(Image.open(f"{pdir}/{p['id']}.jpg").convert("RGB"), 0.8)[0] for p in P]
+            if crops:
+                E, _ = self.v9_embed(self.feats(crops), crops)
+                self.products = [(p["id"], e) for p, e in zip(P, E)]
+        print(f"Fitwell v9 loaded: {len(self.v9['E'])} materials, {len(self.products)} products, types {self.v9['types']}")
+
+    @torch.no_grad()
+    def v9_embed(self, F, crops):
+        v = self.v9; C = np.stack([SIM.colour_feats(c) for c in crops]).astype(np.float32)
+        e, lg = v["head"](torch.tensor((F - v["fmu"]) / v["fsd"], dtype=torch.float32, device=DEV), torch.tensor(C, device=DEV))
+        return e.cpu().numpy(), lg.softmax(1).cpu().numpy()
+
+    def v9_item(self, j):
+        v = self.v9; lib = int(v["LIB"][j])
+        if lib >= 0: return self.thumb(lib), self.passports[lib]
+        k = j - v["n_lib"]; key = f"x{k}"
+        if key not in self._thumbs:
+            self._thumbs[key] = to_b64(Image.open(f"{v['dir']}/thumbs_extra/{k}.jpg").convert("RGB"), 160)
+        return self._thumbs[key], v["extra"][k]
 
     # ---------- features ----------
     @torch.no_grad()
@@ -183,7 +233,17 @@ class Fitwell:
         buf = io.BytesIO(); small.save(buf, "PNG")
         return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
-    def analyse(self, img, mode="board", threshold=0.35, alpha=0.006, pool=120, top_k=5, bonus=0.05, x=0.5, y=0.5):
+    def analyse(self, img, mode="board", **kw):
+        """v9 when it is loaded; if v9 fails on a photo, that photo is answered by v8 instead of an error."""
+        try:
+            return self._analyse(img, mode, **kw)
+        except Exception as e:
+            if not self.v9: raise
+            print("v9 failed, answering with v8:", repr(e)); v9, self.v9 = self.v9, None
+            try: return self._analyse(img, mode, **kw)
+            finally: self.v9 = v9
+
+    def _analyse(self, img, mode="board", threshold=0.35, alpha=0.006, pool=120, top_k=5, bonus=0.05, x=0.5, y=0.5):
         img = img.convert("RGB")
         if max(img.size) > 1024: img.thumbnail((1024, 1024))
         mask_uri = None
@@ -199,7 +259,12 @@ class Fitwell:
             crops, boxes = self.swatches(img)
             if not crops:                       # nothing cut out: treat as one material
                 c, b = self.centre_crop(img); crops, boxes = [c], [b]
-        F = self.feats(crops); R, V = self.raw(F), self.hyb(F); cats = self.category(F)
+        F = self.feats(crops); R, V = self.raw(F), self.hyb(F)
+        if self.v9:
+            E9, P9 = self.v9_embed(F, crops); R = E9
+            cats = [(self.v9["types"][int(p.argmax())], float(p.max())) for p in P9]
+        else:
+            cats = self.category(F)
         pm = [sum(s["score"] for s in r if s["label"] in MATERIAL)
               for r in self.clip(crops, candidate_labels=MATERIAL + OBJECT)]
         if mode in ("single", "point"): pm = [1.0]
@@ -214,6 +279,8 @@ class Fitwell:
         for g in sorted(set(gid)):
             idx = np.where(gid == g)[0]; mat = cats[idx[0]][0]
             agree = float(np.mean([cats[i][1] for i in idx]))
+            if self.v9:
+                groups.append(self._v9_group(idx, crops, boxes, E9, P9, pm, mode)); continue
             q = V[idx].mean(0); q /= np.linalg.norm(q)
             S = self.LIBV @ q
             qlab = np.mean([rgb2lab(np.array(crops[i])[56:168, 56:168] / 255.).reshape(-1, 3).mean(0) for i in idx], 0)
@@ -250,9 +317,39 @@ class Fitwell:
                             for b, tx, cl, f in zip(best, best_tex, best_col, best_final)],
             })
         groups.sort(key=lambda g: (g["flagged"], -g["material_confidence"]))
-        out = {"mode": mode, "width": img.size[0], "height": img.size[1], "materials": groups}
+        out = {"model": "v9" if self.v9 else "v8", "mode": mode, "width": img.size[0], "height": img.size[1], "materials": groups}
         if mask_uri: out["mask"] = mask_uri
         return out
+
+
+def _v9_group(self, idx, crops, boxes, E9, P9, pm, mode, top_k=5):
+    """v9: one learned score for type + texture + colour ranks library materials and products."""
+    v = self.v9
+    q = E9[idx].mean(0); q /= np.linalg.norm(q); p = P9[idx].mean(0)
+    mat = v["types"][int(p.argmax())]; agree = float(p.max())
+    S = v["E"] @ q; best = np.argsort(-S)[:top_k]
+    qlab = np.mean([SIM.lab_mean(crops[i]) for i in idx], 0)
+    col = np.clip(1 - np.linalg.norm(v["LAB"][best] - qlab, axis=1) / 50.0, 0, 1)
+    qrgb = np.clip(lab2rgb(qlab[None, None, :])[0, 0] * 255, 0, 255).astype(int)
+    conf = float(np.mean([pm[i] for i in idx]))
+    flagged = (conf < FLAG_BELOW or agree < AGREE_MIN) and mode == "board"
+    matches = []
+    for b, c in zip(best, col):
+        th, ps = self.v9_item(int(b))
+        matches.append({"lib_index": int(v["LIB"][b]), "score": round(float(S[b]), 3), "category": str(v["TYPE"][b]),
+                        "material_match": bool(v["TYPE"][b] == mat), "texture": round(float(S[b]), 3), "colour": round(float(c), 3),
+                        "thumb": th, "passport": ps})
+    prods = sorted(((pid, float(e @ q)) for pid, e in self.products), key=lambda t: -t[1])
+    top3 = np.argsort(-p)[:3]
+    return {"type": mat, "flagged": bool(flagged), "label": "Check: may include an object" if flagged else mat,
+            "material_confidence": round(conf, 2), "type_agreement": round(agree, 2),
+            "type_probs": {v["types"][int(i)]: round(float(p[i]), 3) for i in top3},
+            "samples": [{"box": boxes[i], "image": to_b64(crops[i])} for i in idx],
+            "colour": "#%02x%02x%02x" % tuple(int(x) for x in qrgb),
+            "matches": matches, "products": [{"id": pid, "score": round(sc, 3)} for pid, sc in prods]}
+
+
+Fitwell._v9_group = _v9_group
 
 
 def to_b64(im, size=160):

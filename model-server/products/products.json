@@ -1,0 +1,296 @@
+[
+ {
+  "id": "hb-blue",
+  "name": "Herringbone ceramic, dusty blue",
+  "kind": "ceramic",
+  "pattern": "herringbone"
+ },
+ {
+  "id": "hb-terra",
+  "name": "Herringbone ceramic, terracotta",
+  "kind": "ceramic",
+  "pattern": "herringbone"
+ },
+ {
+  "id": "hb-sage",
+  "name": "Herringbone ceramic, sage",
+  "kind": "ceramic",
+  "pattern": "herringbone"
+ },
+ {
+  "id": "hb-sand",
+  "name": "Herringbone ceramic, sand",
+  "kind": "ceramic",
+  "pattern": "herringbone"
+ },
+ {
+  "id": "hb-glossblue",
+  "name": "Glazed brick tile, blue mix",
+  "kind": "ceramic",
+  "pattern": "herringbone"
+ },
+ {
+  "id": "hb-oak",
+  "name": "Oak herringbone, light",
+  "kind": "wood",
+  "pattern": "herringbone-wood"
+ },
+ {
+  "id": "hb-walnut",
+  "name": "Walnut herringbone",
+  "kind": "wood",
+  "pattern": "herringbone-wood"
+ },
+ {
+  "id": "pl-oak",
+  "name": "Engineered oak plank",
+  "kind": "wood",
+  "pattern": "plank"
+ },
+ {
+  "id": "pl-limed",
+  "name": "Lime-washed oak plank",
+  "kind": "wood",
+  "pattern": "plank"
+ },
+ {
+  "id": "pq-oak",
+  "name": "Oak stick parquet",
+  "kind": "wood",
+  "pattern": "parquet"
+ },
+ {
+  "id": "pl-reclaim",
+  "name": "Reclaimed oak boards",
+  "kind": "wood",
+  "pattern": "plank"
+ },
+ {
+  "id": "tz-warm",
+  "name": "Terrazzo tile, warm",
+  "kind": "stone",
+  "pattern": "terrazzo"
+ },
+ {
+  "id": "tz-rose",
+  "name": "Terrazzo tile, rose",
+  "kind": "stone",
+  "pattern": "terrazzo"
+ },
+ {
+  "id": "mb-cal",
+  "name": "Calacatta-look porcelain",
+  "kind": "porcelain",
+  "pattern": "marble"
+ },
+ {
+  "id": "st-lime",
+  "name": "Limestone, honed",
+  "kind": "stone",
+  "pattern": "concrete"
+ },
+ {
+  "id": "cn-micro",
+  "name": "Microcement, warm grey",
+  "kind": "cement",
+  "pattern": "concrete"
+ },
+ {
+  "id": "cn-tile",
+  "name": "Concrete-look porcelain",
+  "kind": "porcelain",
+  "pattern": "concrete"
+ },
+ {
+  "id": "pl-lime",
+  "name": "Lime plaster, warm white",
+  "kind": "plaster",
+  "pattern": "plaster"
+ },
+ {
+  "id": "pl-terra",
+  "name": "Clay plaster, terracotta",
+  "kind": "plaster",
+  "pattern": "plaster"
+ },
+ {
+  "id": "zl-green",
+  "name": "Zellige, bottle green",
+  "kind": "ceramic",
+  "pattern": "zellige"
+ },
+ {
+  "id": "zl-white",
+  "name": "Zellige, natural white",
+  "kind": "ceramic",
+  "pattern": "zellige"
+ },
+ {
+  "id": "hx-terra",
+  "name": "Terracotta hexagon",
+  "kind": "terracotta",
+  "pattern": "hex"
+ },
+ {
+  "id": "en-star",
+  "name": "Encaustic tile, Gr\u00e0cia star",
+  "kind": "cement",
+  "pattern": "square"
+ },
+ {
+  "id": "br-hand",
+  "name": "Handmade brick slip, red",
+  "kind": "brick",
+  "pattern": "brick"
+ },
+ {
+  "id": "br-reclaim",
+  "name": "Reclaimed hydraulic tile",
+  "kind": "cement",
+  "pattern": "square"
+ },
+ {
+  "id": "cork",
+  "name": "Cork floor tile, natural",
+  "kind": "cork",
+  "pattern": "cork"
+ },
+ {
+  "id": "wool",
+  "name": "Wool loop carpet tile",
+  "kind": "textile",
+  "pattern": "wool"
+ },
+ {
+  "id": "jute",
+  "name": "Woven jute runner",
+  "kind": "textile",
+  "pattern": "wool"
+ },
+ {
+  "id": "wl-sage",
+  "name": "Herringbone wood-look porcelain, sage",
+  "kind": "porcelain",
+  "pattern": "herringbone-wood"
+ },
+ {
+  "id": "wl-oak",
+  "name": "Herringbone wood-look porcelain, oak",
+  "kind": "porcelain",
+  "pattern": "herringbone-wood"
+ },
+ {
+  "id": "wl-sand",
+  "name": "Herringbone wood-look porcelain, sand",
+  "kind": "porcelain",
+  "pattern": "herringbone-wood"
+ },
+ {
+  "id": "wl-walnut",
+  "name": "Herringbone wood-look porcelain, walnut",
+  "kind": "porcelain",
+  "pattern": "herringbone-wood"
+ },
+ {
+  "id": "tz-white",
+  "name": "Terrazzo tile, white speckle",
+  "kind": "stone",
+  "pattern": "terrazzo"
+ },
+ {
+  "id": "wool-forest",
+  "name": "Wool loop carpet tile, forest",
+  "kind": "textile",
+  "pattern": "wool"
+ },
+ {
+  "id": "sc-boucle-1",
+  "name": "Nube boucl\u00e9, ivory",
+  "kind": "textile",
+  "pattern": "wool"
+ },
+ {
+  "id": "sc-boucle-2",
+  "name": "Cloud wool boucl\u00e9, oat",
+  "kind": "textile",
+  "pattern": "wool"
+ },
+ {
+  "id": "sc-boucle-3",
+  "name": "Recycled loop weave",
+  "kind": "textile",
+  "pattern": "wool"
+ },
+ {
+  "id": "sc-oak-1",
+  "name": "Solid oak, matte oil",
+  "kind": "wood",
+  "pattern": "plank"
+ },
+ {
+  "id": "sc-oak-2",
+  "name": "White-oiled oak",
+  "kind": "wood",
+  "pattern": "plank"
+ },
+ {
+  "id": "sc-oak-3",
+  "name": "FSC oak veneer board",
+  "kind": "wood",
+  "pattern": "plank"
+ },
+ {
+  "id": "sc-plaster-1",
+  "name": "Calce lime plaster, sand",
+  "kind": "plaster",
+  "pattern": "plaster"
+ },
+ {
+  "id": "sc-plaster-2",
+  "name": "Tadelakt finish, oat",
+  "kind": "plaster",
+  "pattern": "plaster"
+ },
+ {
+  "id": "sc-plaster-3",
+  "name": "Clay plaster, linen",
+  "kind": "plaster",
+  "pattern": "plaster"
+ },
+ {
+  "id": "sc-jute-1",
+  "name": "Hand-woven jute, natural",
+  "kind": "textile",
+  "pattern": "wool"
+ },
+ {
+  "id": "sc-jute-2",
+  "name": "Jute and wool blend",
+  "kind": "textile",
+  "pattern": "wool"
+ },
+ {
+  "id": "sc-jute-3",
+  "name": "Sisal weave",
+  "kind": "textile",
+  "pattern": "wool"
+ },
+ {
+  "id": "sc-side-1",
+  "name": "Oak veneer, ribbed",
+  "kind": "wood",
+  "pattern": "plank"
+ },
+ {
+  "id": "sc-side-2",
+  "name": "Ash veneer, natural",
+  "kind": "wood",
+  "pattern": "plank"
+ },
+ {
+  "id": "sc-side-3",
+  "name": "Travertine-look laminate",
+  "kind": "wood",
+  "pattern": "plank"
+ }
+]
