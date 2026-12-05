@@ -625,7 +625,7 @@ try{const b=JSON.parse(localStorage.getItem('fw_board')||'[]');if(Array.isArray(
 function saveBoard(){try{localStorage.setItem('fw_board',JSON.stringify(S.board))}catch(e){}}
 /* ---------- routing ---------- */
 const VIEWS=['welcome','library','home','start','search','room','themes','suppliers','offers','portal'];
-function route(){let h=location.hash.replace('#','');if(h==='scan')h='home';if(!VIEWS.includes(h))h='welcome';$('#appmain').classList.toggle('full',h==='home');VIEWS.forEach(v=>$('#v-'+v).classList.toggle('on',v===h));$$('.appside nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));window.scrollTo(0,0);if(h==='home')$('#fwscan').enter();if(h==='search')renderResults();if(h==='room')initRoom();if(h==='themes'){renderThemes();cloudLoad()}if(h==='suppliers')renderVendor();if(h==='offers')renderOffers();if(h==='portal')renderPortal();if(h==='library')renderLibrary()}
+function route(){let h=location.hash.replace('#','');if(h==='scan')h='home';if(!VIEWS.includes(h))h='welcome';$('#appmain').classList.toggle('full',h==='home');VIEWS.forEach(v=>$('#v-'+v).classList.toggle('on',v===h));$$('.appside nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));window.scrollTo(0,0);if(h==='home')$('#fwscan').enter();if(h==='search'){if(S.imgKey==='moodboard'&&!new URLSearchParams(location.search).get('board'))openMatBoard();renderResults()}if(h==='room')initRoom();if(h==='themes'){renderThemes();cloudLoad()}if(h==='suppliers')renderVendor();if(h==='offers')renderOffers();if(h==='portal')renderPortal();if(h==='library')renderLibrary()}
 window.addEventListener('hashchange',route);
 /* ---------- image loading / analysis ---------- */
 function loadImage(src,key){return new Promise(res=>{const im=new Image();im.onload=()=>{S.img=im;S.imgKey=key;res(im)};im.src=src})}
@@ -637,6 +637,8 @@ async function useImage(src,key){await loadImage(src,key);if(typeof clearWand===
  if(key==='moodboard'){S.region={x:0,y:0,w:1,h:1,all:true};S.surface='floor'}else if(key==='green'){S.region={x:0,y:.62,w:.6,h:.38};S.surface='floor'}else if(key==='bedroom'){S.region={x:0,y:.72,w:.5,h:.28};S.surface='floor'}else if(key==='library'){S.region={x:0,y:.66,w:1,h:.34};S.surface='floor'}else if(key==='living'){S.region={x:0,y:.72,w:1,h:.28};S.surface='floor'}else{S.region={x:0,y:.6,w:1,h:.4};S.surface='floor'}
  drawSel();drawBoxes();S.roomKey=(key==='moodboard'||key==='living'||key==='library')?'iso':(key==='upload'?'upload':key);analyse(true)}
 function fileToImage(f){if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>{S.upSrc=r.result;S._roomInit=false;useImage(r.result,'upload');location.hash='#search';toast('Photo uploaded. Reading it now.')};r.readAsDataURL(f)}
+// the building-materials moodboard (oak, limestone, terracotta, tiles, fluted panel, plaster, zellige), read by the model like an upload
+async function openMatBoard(){try{const r=await fetch('samples/moodboard_materials.jpg');const b=await r.blob();fileToImage(new File([b],'moodboard_materials.jpg',{type:'image/jpeg'}))}catch(e){}}
 // open a moodboard from a link on this site (?board=samples/moodboard_materials.jpg), exactly as if it were uploaded
 (async()=>{const q=new URLSearchParams(location.search).get('board');if(!q||/^[a-z]+:|^\/\//i.test(q))return;try{const r=await fetch(q);if(!r.ok)return;const b=await r.blob();fileToImage(new File([b],q.split('/').pop(),{type:b.type||'image/jpeg'}))}catch(e){}})();
 function kmeans(px,k){let C=[];for(let i=0;i<k;i++)C.push(px[Math.floor(i*px.length/k)].slice());let A=new Array(px.length).fill(0);
@@ -1290,7 +1292,7 @@ $('#homeAsk').onsubmit=async e=>{e.preventDefault();S.text=$('#homeText').value;
 $('#homeFile').onchange=e=>fileToImage(e.target.files[0]);$('#sideFile').onchange=e=>fileToImage(e.target.files[0]);
 const hd=$('#homeDrop');hd.addEventListener('dragover',e=>{e.preventDefault();hd.classList.add('over')});hd.addEventListener('dragleave',()=>hd.classList.remove('over'));hd.addEventListener('drop',e=>{e.preventDefault();hd.classList.remove('over');fileToImage(e.dataTransfer.files[0])});
 $('#insp').addEventListener('dragover',e=>e.preventDefault());$('#insp').addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files[0])fileToImage(e.dataTransfer.files[0])});
-let sIdx=0;$('#samp2').onclick=async()=>{const keys=['moodboard','green','bedroom','living','library'];sIdx=(keys.indexOf(S.imgKey)+1)%keys.length;S.patternLocked=false;await useImage(IMGS[keys[sIdx]],keys[sIdx])};
+let sIdx=0;$('#samp2').onclick=async()=>{const keys=['board','green','bedroom','living','library'];sIdx=(Math.max(0,keys.indexOf(S.imgKey==='upload'?'board':S.imgKey))+1)%keys.length;S.patternLocked=false;if(keys[sIdx]==='board')return openMatBoard();await useImage(IMGS[keys[sIdx]],keys[sIdx])};
 /* ---------- scan a room view (isolated in a shadow root) ---------- */
 (()=>{
 const CSS=`

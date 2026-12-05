@@ -135,6 +135,24 @@ function boxQuads(box) { const [TL, TR, BR, BL] = box.b, v = box.vp, K = 4;
   const out = p => [v[0] + (p[0] - v[0]) * K, v[1] + (p[1] - v[1]) * K];
   const fTL = out(TL), fTR = out(TR), fBR = out(BR), fBL = out(BL);
   return { back: [TL, TR, BR, BL], floor: [BL, BR, fBR, fBL], ceiling: [fTL, fTR, TR, TL], left: [fTL, TL, BL, fBL], right: [TR, fTR, fBR, BR] }; }
+function hMat(dst) { const src = [[0, 0], [1, 0], [1, 1], [0, 1]], A = [], b = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); } return solve(A, b); }
+const hApply = (h, x, y) => { const w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
+// floor and ceiling run past the side walls into alcoves; draw them wider (same plane) and let the outline mask cut them to shape
+const EXT = 1;
+function planeQuad(s) { const q = quadOf(s); if (!(s.mask && (s.kind === 'floor' || s.kind === 'ceiling'))) return { q, sx: 1 };
+  const h = hMat(q), a = -EXT, b = 1 + EXT; return { q: [hApply(h, a, 0), hApply(h, b, 0), hApply(h, b, 1), hApply(h, a, 1)], sx: b - a }; }
+/* the light in the room, without the old material: a blurred grey copy of the photo, scaled per surface so its average is white */
+let LIGHT = null;
+function buildLight() { const img = $('photo'); if (!img.naturalWidth) return; const W = 320, H = Math.round(W * img.naturalHeight / img.naturalWidth);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.filter = `grayscale(1) blur(${Math.round(W * .035)}px)`;
+  g.drawImage(img, -20, -20, W + 40, H + 40); LIGHT = { W, H, d: g.getImageData(0, 0, W, H).data, cache: {} }; }
+function inPoly(x, y, q) { let o = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; }
+function shadeFor(s, q) { if (!LIGHT) buildLight(); if (!LIGHT) return null; const key = s.kind + JSON.stringify(q.map(p => p.map(v => v.toFixed(3)))); if (LIGHT.cache[key]) return LIGHT.cache[key];
+  const { W, H, d } = LIGHT; let sum = 0, n = 0; for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) if (inPoly(x / W, y / H, q)) { sum += d[(y * W + x) * 4]; n++; }
+  const mean = n ? sum / n : 128, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), o = g.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) { const r = d[i * 4] / mean, v = Math.round(255 * Math.min(1, .25 + .72 * Math.min(1.25, r))); o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = v; o.data[i * 4 + 3] = 255; }
+  g.putImageData(o, 0, 0); return LIGHT.cache[key] = c.toDataURL('image/jpeg', .85); }
 function quadOf(s) { return s.quad || boxQuads(S.box)[s.kind]; }
 function dimsOf(s) { const [L, W, H] = S.dims; return s.kind === 'floor' || s.kind === 'ceiling' ? [W, L] : s.kind === 'back' ? [W, H] : [L, H]; }
 function autoM2(s) { const [u, v] = dimsOf(s); return +(u * v).toFixed(1); }
@@ -146,7 +164,7 @@ async function loadPhoto(src, sample) {
   S.box = JSON.parse(JSON.stringify(sample ? sample.box : { b: [[.25, .22], [.75, .22], [.75, .68], [.25, .68]], vp: [.5, .45] }));
   S.surfaces = KINDS.map(([kind, name]) => ({ kind, name, on: true, m2: null, finish: null, mask: sample && sample.masks ? sample.masks[kind] : null, quad: null, now: '' }));
   S.surfaces.forEach(s => s.m2 = autoM2(s));
-  $('photo').src = src; await $('photo').decode().catch(() => {});
+  $('photo').src = src; await $('photo').decode().catch(() => {}); LIGHT = null; buildLight();
   document.querySelectorAll('#samples img').forEach(i => i.classList.toggle('on', sample && i.dataset.id === sample.id));
   $('title').textContent = sample ? sample.label : 'Your room';
   layout(); select('floor'); costs();
@@ -163,13 +181,13 @@ function layout() {
   st.querySelectorAll('.layer,.hd').forEach(e => e.remove());
   const guide = $('guide'); guide.setAttribute('viewBox', `0 0 ${W} ${H}`); guide.innerHTML = '';
   if (!S.before) for (const s of S.surfaces) {
-    if (!s.on || !s.finish) continue; const q = quadOf(s).map(([x, y]) => [x * W, y * H]); const [u, v] = dimsOf(s), f = s.finish;
+    if (!s.on || !s.finish) continue; const pq = planeQuad(s), q = pq.q.map(([x, y]) => [x * W, y * H]); const [u0, v] = dimsOf(s), u = u0 * pq.sx, f = s.finish;
     const L = document.createElement('div'); L.className = 'layer';
     if (s.mask) { L.style.webkitMaskImage = L.style.maskImage = `url(${s.mask})`; }
     const P = document.createElement('div'); P.className = 'plane'; P.style.transform = homography(q);
     if (f.kind === 'paint') P.style.background = f.color;
     else { const t = f.tile || .6; P.style.backgroundImage = `url("${f.src}")`; P.style.backgroundSize = `${1000 * t / u}px ${1000 * t / v}px`; if (f.rot) P.style.backgroundImage = `url("${f.src}")`; }
-    const C = document.createElement('div'); C.className = 'shade'; C.style.backgroundImage = `url("${S.src}")`; C.style.opacity = S.light;
+    const C = document.createElement('div'); C.className = 'shade'; const sh = shadeFor(s, quadOf(s)); C.style.backgroundImage = `url("${sh || S.src}")`; C.style.opacity = S.light; if (sh) C.style.filter = 'none';
     C.style.clipPath = `polygon(${q.map(([x, y]) => `${x}px ${y}px`).join(',')})`;
     L.append(P, C); st.insertBefore(L, guide);
   }
@@ -275,6 +293,11 @@ async function alphaMask(uri) { const img = new Image(); img.src = uri; await im
   for (let i = 0; i < d.data.length; i += 4) { const v = d.data[i]; d.data[i] = d.data[i + 1] = d.data[i + 2] = 0; d.data[i + 3] = v; }
   g.putImageData(d, 0, 0); return c.toDataURL('image/png'); }
 
+// merge the outlines of several clicks that all land on the same material as the first (one floor, several pieces)
+async function unionMasks(list) { list = list.filter(d => d && d.mask); if (!list.length) return {}; const t0 = ((list[0].materials || [])[0] || {}).type;
+  const keep = list.filter(d => ((d.materials || [])[0] || {}).type === t0 || !t0); const imgs = await Promise.all(keep.map(d => { const i = new Image(); i.src = d.mask; return i.decode().then(() => i); }));
+  const c = document.createElement('canvas'); c.width = imgs[0].width; c.height = imgs[0].height; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'lighten'; imgs.forEach(i => g.drawImage(i, 0, 0, c.width, c.height)); return { ...list[0], mask: c.toDataURL('image/png') }; }
 /* ---------- fit automatically: the model outlines floor and ceiling; their edges give the back wall ---------- */
 async function maskGrid(uri) { const img = new Image(); img.src = uri; await img.decode(); const W = img.width, H = img.height;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, W, H).data;
@@ -289,7 +312,8 @@ function flatPart(prof, fromBottom) { const v = prof.filter(p => p !== null); if
 async function autoFit() {
   busy('Fitwell AI is finding the floor, walls and ceiling…');
   try { const blob = await photoBlob();
-    const [df, dc] = [await FW.model.analyze(blob, 'point', .5, .93), await FW.model.analyze(blob, 'point', .5, .05)];
+    const fl3 = []; for (const [x, y] of [[.5, .93], [.25, .9], [.75, .9]]) { try { fl3.push(await FW.model.analyze(blob, 'point', x, y)); } catch (e) { } }
+    const df = await unionMasks(fl3), dc = await FW.model.analyze(blob, 'point', .5, .05);
     const F = df.mask ? await maskGrid(df.mask) : null, C = dc.mask ? await maskGrid(dc.mask) : null;
     const fl = F ? flatPart(edgeProfile(F, true), true) : null, ce = C ? flatPart(edgeProfile(C, false), false) : null;
     busy('');
