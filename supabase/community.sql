@@ -20,3 +20,11 @@ drop policy if exists "add follows" on follows;    create policy "add follows" o
 drop policy if exists "remove follows" on follows; create policy "remove follows" on follows for delete using (true);
 drop policy if exists "read comments" on comments; create policy "read comments" on comments for select using (true);
 drop policy if exists "add comments" on comments;  create policy "add comments" on comments for insert with check (true);
+
+-- New Supabase projects do not give the public (anon) role access to new tables: allow exactly what the site needs.
+grant usage on schema public to anon;
+grant select, insert on posts to anon;
+grant select, insert, delete on likes to anon;
+grant select, insert, delete on follows to anon;
+grant select, insert on comments to anon;
+grant usage, select on sequence comments_id_seq to anon;
