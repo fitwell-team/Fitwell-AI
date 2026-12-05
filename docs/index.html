@@ -625,7 +625,7 @@ try{const b=JSON.parse(localStorage.getItem('fw_board')||'[]');if(Array.isArray(
 function saveBoard(){try{localStorage.setItem('fw_board',JSON.stringify(S.board))}catch(e){}}
 /* ---------- routing ---------- */
 const VIEWS=['welcome','library','home','start','search','room','themes','suppliers','offers','portal'];
-function route(){let h=location.hash.replace('#','');if(h==='scan')h='home';if(!VIEWS.includes(h))h='welcome';$('#appmain').classList.toggle('full',h==='home');VIEWS.forEach(v=>$('#v-'+v).classList.toggle('on',v===h));$$('.appside nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));window.scrollTo(0,0);if(h==='home')$('#fwscan').enter();if(h==='search')renderResults();if(h==='room')initRoom();if(h==='themes'){renderThemes();cloudLoad()}if(h==='suppliers')renderVendor();if(h==='offers')renderOffers();if(h==='portal')renderPortal();if(h==='library')renderLibrary()}
+function route(){let h=location.hash.replace('#','');if(h==='scan')h='home';if(!VIEWS.includes(h))h='welcome';$('#appmain').classList.toggle('full',h==='home');VIEWS.forEach(v=>$('#v-'+v).classList.toggle('on',v===h));$$('.appside nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));window.scrollTo(0,0);if(h==='home')$('#fwscan').enter();if(h==='search'){if(S.imgKey==='moodboard'&&!new URLSearchParams(location.search).get('board'))openMatBoard();renderResults()}if(h==='room')initRoom();if(h==='themes'){renderThemes();cloudLoad()}if(h==='suppliers')renderVendor();if(h==='offers')renderOffers();if(h==='portal')renderPortal();if(h==='library')renderLibrary()}
 window.addEventListener('hashchange',route);
 /* ---------- image loading / analysis ---------- */
 function loadImage(src,key){return new Promise(res=>{const im=new Image();im.onload=()=>{S.img=im;S.imgKey=key;res(im)};im.src=src})}
@@ -637,6 +637,8 @@ async function useImage(src,key){await loadImage(src,key);if(typeof clearWand===
  if(key==='moodboard'){S.region={x:0,y:0,w:1,h:1,all:true};S.surface='floor'}else if(key==='green'){S.region={x:0,y:.62,w:.6,h:.38};S.surface='floor'}else if(key==='bedroom'){S.region={x:0,y:.72,w:.5,h:.28};S.surface='floor'}else if(key==='library'){S.region={x:0,y:.66,w:1,h:.34};S.surface='floor'}else if(key==='living'){S.region={x:0,y:.72,w:1,h:.28};S.surface='floor'}else{S.region={x:0,y:.6,w:1,h:.4};S.surface='floor'}
  drawSel();drawBoxes();S.roomKey=(key==='moodboard'||key==='living'||key==='library')?'iso':(key==='upload'?'upload':key);analyse(true)}
 function fileToImage(f){if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>{S.upSrc=r.result;S._roomInit=false;useImage(r.result,'upload');location.hash='#search';toast('Photo uploaded. Reading it now.')};r.readAsDataURL(f)}
+// the building-materials moodboard (oak, limestone, terracotta, tiles, fluted panel, plaster, zellige), read by the model like an upload
+async function openMatBoard(){try{const r=await fetch('samples/moodboard_materials.jpg');const b=await r.blob();fileToImage(new File([b],'moodboard_materials.jpg',{type:'image/jpeg'}))}catch(e){}}
 // open a moodboard from a link on this site (?board=samples/moodboard_materials.jpg), exactly as if it were uploaded
 (async()=>{const q=new URLSearchParams(location.search).get('board');if(!q||/^[a-z]+:|^\/\//i.test(q))return;try{const r=await fetch(q);if(!r.ok)return;const b=await r.blob();fileToImage(new File([b],q.split('/').pop(),{type:b.type||'image/jpeg'}))}catch(e){}})();
 function kmeans(px,k){let C=[];for(let i=0;i<k;i++)C.push(px[Math.floor(i*px.length/k)].slice());let A=new Array(px.length).fill(0);
@@ -721,7 +723,7 @@ async function aiPoint(nx,ny){if(!S.img)return;const seq=++ptSeq,src0=S.upSrc;S.
   if(!g){S.ai={key:'pt',status:'error',msg:'The model could not cut out a material there. Try clicking the middle of a sample.'};renderResults();return}
   if(d.mask)await showMask(d.mask);
   const b=(g.samples&&g.samples[0]&&g.samples[0].box)||null;if(b&&d.width){S.region={x:b[0]/d.width,y:b[1]/d.height,w:(b[2]-b[0])/d.width,h:(b[3]-b[1])/d.height}}
-  S.ai={key:aiKey(),status:'ok',type:g.type,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],point:true};setTimeout(libCheck,0);
+  S.ai={key:aiKey(),status:'ok',type:g.type,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],products:g.products,model:d.model,point:true};setTimeout(libCheck,0);
   if(S.aiBoard&&S.aiBoard.status==='ok'){S.ai.group=S.aiBoard.groups.findIndex(x=>x.type===g.type);drawAiBoxes()}
   drawSel();S.patternLocked=false;analyse(true);toast('Fitwell AI: '+g.type)
  }catch(e){if(seq!==ptSeq)return;const t=String(e&&e.message||e);S.ai={key:'pt',status:'error',msg:/took too long/.test(t)?t:'Fitwell AI could not be reached right now ('+t.slice(0,90)+'). These results use colour only.'};renderResults()}}
@@ -758,6 +760,9 @@ function computed(){return P.map(p=>({p,m:score(p),fail:check(p)})).sort((a,b)=>
 const FW_SPACE='HetaKalyani/fitwell-model-server';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AI_FITS={ // material type from the model -> which sample products are that material (2 = same, 1 = close)
+ Zellige:p=>p.pattern==='zellige'?2:p.kind==='ceramic'?1:0,
+ Microcement:p=>(p.kind==='cement'||p.pattern==='concrete')?2:p.kind==='plaster'?1:0,
+ 'Wall panel':p=>p.pattern==='panel'?2:p.kind==='wood'?1:0,
  Terrazzo:p=>p.pattern==='terrazzo'?2:(p.kind==='stone'||p.pattern==='concrete')?1:0,
  Marble:p=>p.pattern==='marble'?2:(p.kind==='stone'||p.pattern==='terrazzo')?1:0,
  Stone:p=>(p.kind==='stone'||p.pattern==='marble')?2:(p.pattern==='terrazzo'||p.pattern==='concrete')?1:0,
@@ -786,7 +791,7 @@ async function fwConnect(){return{predict:async(_ep,{image,mode,x=.5,y=.5})=>{
    look-alike families (terrazzo read as marble, zellige as plaster); when the closest library textures are
    clearly another of these families, the library wins and the read says so. */
 const FAMTYPE={terrazzo:'Terrazzo',marble:'Marble',plaster:'Plaster',concrete:'Concrete',tile:'Ceramic',wood:'Wood',terracotta:'Terracotta',brick:'Terracotta',panel:'Wood'};
-async function libCheck(){const a=S.ai;if(!a||a.status!=='ok'||!window.FW||!FW.texmatch)return;const k=a.key;
+async function libCheck(){const a=S.ai;if(!a||a.status!=='ok'||!window.FW||!FW.texmatch||a.model==='v9')return; // v9 learned these types itselfconst k=a.key;
  try{const blob=await cropRegion();const u=URL.createObjectURL(blob);const top=await FW.texmatch.closest(u,'./materials/',43);URL.revokeObjectURL(u);
   if(S.ai!==a||a.key!==k)return;const dcs=FW.texmatch.decide(a.type,top);a.lib={top:top.slice(0,3),by:dcs.by,fam:dcs.fam};
   if(dcs.by==='library'&&FAMTYPE[dcs.fam]&&FAMTYPE[dcs.fam]!==a.type){a.modelType=a.type;a.type=FAMTYPE[dcs.fam];analyse(false)}else renderResults()}catch(e){}}
@@ -806,7 +811,7 @@ async function aiRead(){if(S.imgKey!=='upload'||!S.img)return;
   if(!S.ai||S.ai.key!==key)return; // the user picked another area meanwhile
   let d=res.data[0];if(typeof d==='string')d=JSON.parse(d);const g=(d.materials||[])[0];
   if(!g){S.ai={key,status:'error',msg:'The model found no material in this area. Try a larger or sharper area.'}}
-  else S.ai={key,status:'ok',type:g.type,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[]};setTimeout(libCheck,0);
+  else S.ai={key,status:'ok',type:g.type,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],products:g.products,model:d.model};setTimeout(libCheck,0);
  }catch(e){const t=String(e&&e.message||e);
   S.ai={key,status:'error',msg:/quota|ZeroGPU|exceeded/i.test(t)?'The free GPU limit for today is used up on this network, so these results use colour only. It resets 24 hours after the first use.':/took too long/.test(t)?t:'Fitwell AI could not be reached right now ('+t.slice(0,90)+'). These results use colour only.'}}
  renderResults()}
@@ -819,7 +824,7 @@ S.aiBoard={src,status:'loading'};S.ai={key:'board',status:'loading'};drawAiBoxes
   const res=await Promise.race([cl.predict('/analyze',{image:blob,mode:'board'}),new Promise((_,j)=>setTimeout(()=>j(Error('The model took too long. It may be waking up: try again in a minute.')),180000))]);
   if(S.upSrc!==src)return;let d=res.data[0];if(typeof d==='string')d=JSON.parse(d);
   const W=d.width||c.width,H=d.height||c.height;
-  const groups=(d.materials||[]).map(g=>{const b=(g.samples[0]||{}).box||[0,0,W,H];return{type:g.type,flagged:g.flagged,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],
+  const groups=(d.materials||[]).map(g=>{const b=(g.samples[0]||{}).box||[0,0,W,H];return{type:g.type,flagged:g.flagged,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],products:g.products,model:d.model,
     boxes:g.samples.map(s=>s.box).filter(Boolean).map(b=>({x:b[0]/W,y:b[1]/H,w:(b[2]-b[0])/W,h:(b[3]-b[1])/H}))}}).filter(g=>g.boxes.length);
   // one entry per material type (two marble tiles = one "Marble" with two boxes); pieces the model
   // thinks may be objects (cup, plant, paper) are hidden when real materials were found
@@ -835,7 +840,7 @@ S.aiBoard={src,status:'loading'};S.ai={key:'board',status:'loading'};drawAiBoxes
 function aiPickGroup(i,outline){const g=S.aiBoard.groups[i];S.aiGroup=i;const b0=g.boxes[0];
  if(outline){aiPoint(b0.x+b0.w/2,b0.y+b0.h/2);return} // a pin or chip click: cut the material out with its outline
  S.region=Object.assign({},b0);
- S.ai={key:aiKey(),status:'ok',type:g.type,conf:g.conf,agree:g.agree,matches:g.matches,group:i};setTimeout(libCheck,0);
+ S.ai={key:aiKey(),status:'ok',type:g.type,conf:g.conf,agree:g.agree,matches:g.matches,products:g.products,model:g.model,group:i};setTimeout(libCheck,0);
  drawSel();drawAiBoxes();S.patternLocked=false;analyse(false)}
 function drawAiBoxes(){const el=$('#insp');if(!el)return;el.querySelectorAll('.aibx').forEach(b=>b.remove());const B=S.aiBoard;
  if(S.imgKey!=='upload'||!B||B.status!=='ok'||B.src!==S.upSrc)return;
@@ -859,7 +864,7 @@ function bindAi(R){R.querySelectorAll('[data-aig]').forEach(c=>c.onclick=()=>aiP
 function stale(p){return p.updated>30}
 function card(x,small){const p=x.p;const fail=x.fail.length;const onB=S.board.includes(p.id);
  return`<div class="pc ${fail?'fail':''}" draggable="true" data-id="${p.id}"><div class="im" style="background-image:url(${makeTex(p)})"><span class="fwlb" data-lib="${p.id}"><button class="${FW.lib.state('p:'+p.id)==='saved'?'on':''}" data-lsave="${p.id}" title="Save to my library">♥</button><button class="x ${FW.lib.state('p:'+p.id)==='rejected'?'on':''}" data-lrej="${p.id}" title="Not for me: hide it">✕</button></span><span class="pill" style="left:10px;background:${fail?'#56625E':'#17453B'};color:#F6F0EB">${fail?x.fail[0].toUpperCase():(p.reclaimed?'SECOND-HAND':'PASSES')}</span><span class="pill" style="right:10px;background:#F6F0EB;color:#17453B">${x.m}% match</span></div>
- <div class="bd"><div class="nm">${p.name}</div><div class="meta">${VENDORS[p.v]} · ${p.finish} · ${p.format}</div><div style="font-size:13.5px;margin-top:6px">${stale(p)?'<span style="color:#9E4A30">price to confirm</span>':'€'+p.price+' / m²'} · ${p.lead} days · ${p.dist} km</div>${!small?`<div class="why">${x.parts?`material ${x.parts.material===100?'✓ same':'~ close'} · texture ${x.parts.texture}% · colour ${x.parts.colour}%`:why(p,x.m)}</div>`:''}
+ <div class="bd"><div class="nm">${p.name}</div><div class="meta">${VENDORS[p.v]} · ${p.finish} · ${p.format}</div><div style="font-size:13.5px;margin-top:6px">${stale(p)?'<span style="color:#9E4A30">price to confirm</span>':'€'+p.price+' / m²'} · ${p.lead} days · ${p.dist} km</div>${!small?`<div class="why">${x.parts?(x.parts.learned!=null?`learned match ${x.parts.learned}% · material, texture and colour in one score`:`material ${x.parts.material===100?'✓ same':x.parts.material?'~ close':'other'} · texture ${x.parts.texture}% · colour ${x.parts.colour}%`):why(p,x.m)}</div>`:''}
  <div class="fx"><button class="btn gh sm" data-pass="${p.id}">Passport</button><button class="btn gh sm" data-spec="${p.id}">Spectrum</button><button class="btn sm ${onB?'':'cu'}" data-add="${p.id}">${onB?'On board ✓':'Add to board'}</button>${!small?`<button class="btn gh sm" data-try="${p.id}">Try in room</button>`:''}</div></div></div>`}
 function libItem(id){const p=P.find(x=>x.id===id);return{id:'p:'+id,name:p.name,thumb:makeTex(p),src:makeTex(p),fam:FW.cost.famOf(p.kind+' '+p.name)||'tile',tile:p.tileM||.6,vendor:VENDORS[p.v],price:p.price,from:'catalogue'}}
 function bindCards(root){root.querySelectorAll('[data-lsave]').forEach(b=>b.onclick=e=>{e.stopPropagation();FW.lib.save(libItem(b.dataset.lsave));renderResults();toast(FW.lib.state('p:'+b.dataset.lsave)?'Saved to My library':'Removed from My library')});root.querySelectorAll('[data-lrej]').forEach(b=>b.onclick=e=>{e.stopPropagation();FW.lib.reject(libItem(b.dataset.lrej));renderResults();toast(FW.lib.state('p:'+b.dataset.lrej)?'Hidden. Undo it in My library.':'Shown again')});root.querySelectorAll('[data-pass]').forEach(b=>b.onclick=()=>passport(b.dataset.pass));root.querySelectorAll('[data-spec]').forEach(b=>b.onclick=()=>passport(b.dataset.spec,'spectrum'));root.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>toggleBoard(b.dataset.add));root.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{S.roomProd=b.dataset.try;location.hash='#room'});
@@ -878,12 +883,17 @@ function renderResults(){if(!$('#v-search').classList.contains('on'))return;cons
  // (same material first, then close ones); colour only orders products inside the same material.
  const A=S.ai;if(A&&A.status==='ok'&&AI_FITS[A.type]){const R=$('#results');
   // material + texture + colour: each product is scored on all three, not on one of them
-  const mats=all.filter(x=>aiFit(x.p)>=1).map(x=>{const s=matchParts(x.p);return Object.assign({},x,{m:s.total,parts:s})})
+  // v9: one learned score (type + texture + colour together) ranks every product; no type filter
+  const LS=A.products&&A.products.length?Object.fromEntries(A.products.map(o=>[o.id,o.score])):null;
+  const learned=x=>{const v=LS[x.p.id];return v==null?null:Math.max(1,Math.min(99,Math.round((v-.15)/.7*100)))};
+  const mats=LS?all.map(x=>{const L=learned(x);const s=matchParts(x.p);return Object.assign({},x,{m:L??Math.round(s.total*.6),parts:Object.assign({},s,{learned:L})})}).filter(x=>x.m>=35)
+     .sort((a,b)=>b.m-a.m||(a.fail.length?1:0)-(b.fail.length?1:0)).slice(0,18)
+   :all.filter(x=>aiFit(x.p)>=1).map(x=>{const s=matchParts(x.p);return Object.assign({},x,{m:s.total,parts:s})})
    .sort((a,b)=>b.m-a.m||(a.fail.length?1:0)-(b.fail.length?1:0));
   const same=mats.filter(x=>aiFit(x.p)===2).length,ok=mats.filter(x=>!x.fail.length).length;
   $('#resK').textContent='Material search · '+A.type.toLowerCase();
-  $('#resTitle').textContent=mats.length?`${mats.length} ${A.type.toLowerCase()} ${mats.length===1?'product':'products'} from Barcelona suppliers`:`No ${A.type.toLowerCase()} products in the catalogue yet`;
-  $('#hidNote').innerHTML=`<span>Fitwell AI recognised <b style="color:var(--forest)">${esc(A.type)}</b>, so only ${esc(A.type.toLowerCase())} products are shown, ranked on <b>material + texture + colour</b> together. ${!mats.length?'':ok<mats.length?`<b>${mats.length-ok}</b> of them break one of your limits and are marked.`:'All of them pass your limits.'}</span>`;
+  $('#resTitle').textContent=LS?`The ${mats.length} closest products from Barcelona suppliers`:mats.length?`${mats.length} ${A.type.toLowerCase()} ${mats.length===1?'product':'products'} from Barcelona suppliers`:`No ${A.type.toLowerCase()} products in the catalogue yet`;
+  $('#hidNote').innerHTML=`<span>Fitwell AI recognised <b style="color:var(--forest)">${esc(A.type)}</b>. ${LS?'Products are ranked by <b>one learned similarity</b> that weighs material, texture and colour together (Fitwell model v9).':`Only ${esc(A.type.toLowerCase())} products are shown, ranked on <b>material + texture + colour</b> together.`} ${!mats.length?'':ok<mats.length?`<b>${mats.length-ok}</b> of them break one of your limits and are marked.`:'All of them pass your limits.'}</span>`;
   R.innerHTML=aiPanel(mats)+(mats.length?`<div class="grid">${mats.map(x=>card(x)).join('')}</div>`:`<div class="card" style="padding:18px"><b>No ${esc(A.type.toLowerCase())} in our supplier catalogue yet.</b><div class="muted" style="font-size:13px;margin-top:4px">The 5 materials above are the closest real ${esc(A.type.toLowerCase())} textures in the Fitwell library. Use <b>Request offers</b> to ask suppliers for this material.</div></div>`);
   bindCards(R);bindAi(R);aiStatus();return}
  const sl=S.surface;$('#resK').textContent='Matches · '+sl;
@@ -1290,7 +1300,7 @@ $('#homeAsk').onsubmit=async e=>{e.preventDefault();S.text=$('#homeText').value;
 $('#homeFile').onchange=e=>fileToImage(e.target.files[0]);$('#sideFile').onchange=e=>fileToImage(e.target.files[0]);
 const hd=$('#homeDrop');hd.addEventListener('dragover',e=>{e.preventDefault();hd.classList.add('over')});hd.addEventListener('dragleave',()=>hd.classList.remove('over'));hd.addEventListener('drop',e=>{e.preventDefault();hd.classList.remove('over');fileToImage(e.dataTransfer.files[0])});
 $('#insp').addEventListener('dragover',e=>e.preventDefault());$('#insp').addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files[0])fileToImage(e.dataTransfer.files[0])});
-let sIdx=0;$('#samp2').onclick=async()=>{const keys=['moodboard','green','bedroom','living','library'];sIdx=(keys.indexOf(S.imgKey)+1)%keys.length;S.patternLocked=false;await useImage(IMGS[keys[sIdx]],keys[sIdx])};
+let sIdx=0;$('#samp2').onclick=async()=>{const keys=['board','green','bedroom','living','library'];sIdx=(Math.max(0,keys.indexOf(S.imgKey==='upload'?'board':S.imgKey))+1)%keys.length;S.patternLocked=false;if(keys[sIdx]==='board')return openMatBoard();await useImage(IMGS[keys[sIdx]],keys[sIdx])};
 /* ---------- scan a room view (isolated in a shadow root) ---------- */
 (()=>{
 const CSS=`
