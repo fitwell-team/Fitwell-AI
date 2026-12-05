@@ -105,6 +105,7 @@
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
 </script>
+<script src="../fwlib.js"></script>
 </head>
 <body>
 <aside>
@@ -147,6 +148,8 @@
       <button class="sbtn" id="backBtn" style="flex:1">← Edit plan</button>
       <button class="sbtn" id="glbBtn" style="flex:1" title="Download the 3D model with its materials">Export GLB</button>
     </div>
+    <h3 style="margin-top:10px">ROUGH COST</h3>
+    <div id="costBox" style="background:#E8EDE4;color:#16200F;border-radius:12px;padding:10px 12px;font-size:12px;margin:0 4px 8px">Change a floor or wall to see the cost.</div>
     <h3 style="margin-top:10px">SURFACES</h3>
     <div id="surfList"></div>
   </div>
@@ -172,6 +175,7 @@
   <div class="card" id="panel">
     <h2 id="pName"></h2>
     <div class="meta" id="pMeta"></div>
+    <div id="pCost" style="font-size:12px;margin:-2px 0 8px;color:#17453B"></div>
     <div class="paints" id="paints"></div>
     <div class="grid" id="mats"></div>
     <div class="row"><span>Tile size</span><input type="range" id="tile" min="0.1" max="4" step="0.05"><span id="tileV"></span></div>
@@ -1037,6 +1041,8 @@ function select3D(m) {
   $('pName').textContent = u.name;
   $('pMeta').textContent = (u.kind === 'floor' || u.kind === 'ceiling') ? `${u.area.toFixed(1)} m² · ${f.kind === 'tex' ? f.name : 'paint ' + (f.name || f.color)}`
     : u.kind === 'wall' ? `${(u.len || 0).toFixed(2)} m of wall · ${f.kind === 'tex' ? f.name : 'paint ' + (f.name || f.color)}` : (f.kind === 'tex' ? f.name : 'paint ' + (f.name || f.color));
+  if (window.FW) { const area = m2Of(u), own = plan.finishes[u.key]; const c = own ? FW.cost.estimate(famOfFinish(f), area) : null;
+    $('pCost').innerHTML = `${area.toFixed(1)} m²` + (c ? ` · rough cost <b>${FW.cost.eur(c.lo)}–${FW.cost.eur(c.hi)}</b>` : '') + (own && f.kind === 'tex' ? ` · <a href="../#search" target="_blank" style="color:#C2603F">material passport & suppliers →</a>` : ''); }
   // paints
   const pb = $('paints'); pb.innerHTML = '';
   for (const [name, col] of PAINTS) {
@@ -1056,13 +1062,15 @@ function select3D(m) {
   const fits = t => !t.surfaces || t.surfaces.includes(surf) || (surf === 'ceiling' && t.surfaces.includes('wall'));
   const cats = [...new Set([...order, ...materials.map(t => t.category)])];
   for (const c of cats) {
-    const list = materials.filter(t => t.category === c && fits(t));
+    const list = materials.filter(t => t.category === c && fits(t) && !(window.FW && FW.lib.isRejected('tex:' + t.file)));
     if (!list.length) continue;
     const h = document.createElement('div'); h.className = 'mgroup'; h.textContent = GROUP[c] || c; grid.appendChild(h);
     for (const t of list) {
       const d = document.createElement('div'); d.className = 'sw' + (f.kind === 'tex' && f.file === t.file ? ' on' : '');
       d.style.backgroundImage = (t.thumb ? `url("../materials/${t.thumb}"), ` : "") + `url("../materials/${t.file}")`; d.innerHTML = `<span>${t.name}</span>`; d.title = t.name;
-      d.onclick = () => setFinish(m, { kind: 'tex', file: t.file, name: t.name, tile: t.tile_m || 0.8, rot: 0 }); grid.appendChild(d);
+      d.onclick = () => setFinish(m, { kind: 'tex', file: t.file, name: t.name, cat: t.category, tile: t.tile_m || 0.8, rot: 0 });
+      if (window.FW) d.appendChild(FW.lib.buttons({ id: 'tex:' + t.file, name: t.name, thumb: 'materials/' + (t.thumb || t.file), src: 'materials/' + t.file, fam: FW.cost.famOf(t.category + ' ' + t.name), tile: t.tile_m }, () => select3D(m)));
+      grid.appendChild(d);
     }
   }
   const isTex = f.kind === 'tex';
@@ -1072,20 +1080,31 @@ function select3D(m) {
   $('allBtn').textContent = u.kind === 'wall' ? `All walls in ${u.roomName}` : 'All floors';
   p.classList.add('show');
 }
+function m2Of(u) { return u.kind === 'floor' || u.kind === 'ceiling' ? u.area : (u.len || 0) * (plan.height || 2.6); }
+function famOfFinish(f) { return f.kind === 'paint' ? 'paint' : (window.FW && FW.cost.famOf((f.cat || '') + ' ' + f.name)) || 'tile'; }
+function renderCost() {
+  if (!window.FW || !$('costBox')) return; let lo = 0, hi = 0, n = 0, a = 0; const rows = {};
+  for (const m of surfaces) { const f = plan.finishes[m.userData.key]; if (!f) continue; const u = m.userData, area = m2Of(u), c = FW.cost.estimate(famOfFinish(f), area);
+    lo += c.lo; hi += c.hi; n++; a += area; const k = f.name || f.color; rows[k] = rows[k] || { a: 0, lo: 0, hi: 0 }; rows[k].a += area; rows[k].lo += c.lo; rows[k].hi += c.hi; }
+  $('costBox').innerHTML = !n ? 'Change a floor or wall to see the cost.' : `<b style="font-size:18px;color:#17453B">${FW.cost.eur(lo)} – ${FW.cost.eur(hi)}</b><div>${n} surfaces · ${a.toFixed(1)} m² changed</div>` +
+    Object.entries(rows).map(([k, r]) => `<div style="display:flex;justify-content:space-between;gap:6px;margin-top:4px"><span>${k} · ${r.a.toFixed(1)} m²</span><span>${FW.cost.eur(r.lo)}–${FW.cost.eur(r.hi)}</span></div>`).join('') +
+    '<div style="color:#5C6B57;margin-top:6px">Rough estimate · work in progress · material + fitting</div>';
+}
 function setFinish(m, f, live = false) {
   plan.finishes[m.userData.key] = f; applyFinish(m); if (!live) select3D(m); else { /* keep panel */ }
-  save();
+  save(); renderCost();
 }
 $('tile').oninput = e => { if (!picked) return; const f = plan.finishes[picked.userData.key] = { ...picked.userData.finish }; f.tile = +e.target.value; $('tileV').textContent = `${f.tile.toFixed(2)} m`; applyFinish(picked); save(); };
 $('rotBtn').onclick = () => { if (!picked) return; const f = plan.finishes[picked.userData.key] = { ...picked.userData.finish }; f.rot = ((f.rot || 0) + Math.PI / 2) % (Math.PI * 2); applyFinish(picked); save(); };
-$('resetBtn').onclick = () => { if (!picked) return; delete plan.finishes[picked.userData.key]; applyFinish(picked); select3D(picked); save(); };
+$('resetBtn').onclick = () => { if (!picked) return; delete plan.finishes[picked.userData.key]; applyFinish(picked); select3D(picked); save(); renderCost(); };
 $('allBtn').onclick = () => {
   if (!picked) return; const u = picked.userData, f = u.finish;
   for (const m of surfaces) if (m.userData.kind === u.kind && (u.kind === 'floor' || m.userData.room === u.room)) { plan.finishes[m.userData.key] = { ...f }; applyFinish(m); }
-  save(); select3D(picked);
+  save(); select3D(picked); renderCost();
 };
 
 function listSurfaces() {
+  setTimeout(renderCost, 0);
   const box = $('surfList'); box.innerHTML = '';
   const add = (m, label) => {
     const b = document.createElement('button'); b.className = 's'; b._m = m;

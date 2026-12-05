@@ -47,6 +47,7 @@
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}
 </script>
+<script src="fwlib.js"></script>
 </head>
 <body>
 <aside>
@@ -68,6 +69,8 @@
     <button class="sbtn" id="sampleBtn">Try a sample interior (OBJ)</button>
   </div>
   <p class="hint">Drop an .obj (with its .mtl if you have one) from Rhino, SketchUp or Revit. Fitwell splits it into floors, walls and ceilings you can click.</p>
+  <h3>ROUGH COST</h3>
+  <div id="costBox" style="background:#E8EDE4;color:#16200F;border-radius:12px;padding:10px 12px;font-size:12px;margin:0 6px">Give a surface a material to see its cost.</div>
   <h3>SURFACES</h3>
   <div class="list" id="list"></div>
   <div style="margin:14px 6px;display:grid;gap:6px"><button class="sbtn" id="clearBtn">Clear all</button></div>
@@ -79,7 +82,7 @@
   <div class="tip" id="tip">Draw a floor and walls, or upload your own model.</div>
   <div class="panel" id="panel">
     <div style="display:flex;justify-content:space-between;align-items:start"><div><h4 id="pName">Surface</h4><div class="meta" id="pMeta"></div></div><button class="wbtn" id="pClose" style="box-shadow:none;padding:4px 10px">×</button></div>
-    <div class="paints" id="paints"></div>
+    <div id="pCost" style="font-size:12px;margin:-4px 0 8px;color:#17453B"></div><div class="paints" id="paints"></div>
     <div class="grid" id="mats"></div>
     <div class="prow">Tile size <input type="range" id="tile" min="0.2" max="3" step="0.05"><b id="tileV">—</b></div>
     <div class="pbtns"><button id="rotBtn">Rotate 90°</button><button id="sameBtn">Same on all like it</button><button id="delBtn">Remove</button></div>
@@ -129,7 +132,7 @@ function metreUV(mesh) {
 }
 function roughFor(name) { const n = name.toLowerCase(); if (/zellige|glazed/.test(n)) return 0.25; if (/marble|tile|terrazzo/.test(n)) return 0.4; if (/oak|walnut|wood|parquet|panel/.test(n)) return 0.6; return 0.88; }
 function setFinish(mesh, f) {
-  const u = mesh.userData; u.finish = f; const m = mesh.material;
+  const u = mesh.userData; u.finish = { ...f, set: true }; const m = mesh.material;
   if (f.kind === 'paint') { m.map = null; m.color.set(f.color); m.roughness = 0.9; }
   else { const t = tex(f.file).clone(); t.needsUpdate = true; t.repeat.set(1 / f.tile, 1 / f.tile); t.rotation = (f.rot || 0) * Math.PI / 2; m.map = t; m.color.set('#ffffff'); m.roughness = roughFor(f.name); }
   m.needsUpdate = true; if (picked === mesh) showPanel(mesh); renderList();
@@ -194,21 +197,33 @@ function showPanel(m) {
   const fits = t => !t.surfaces || u.kind === 'part' || t.surfaces.includes(surf) || (surf === 'ceiling' && t.surfaces.includes('wall'));
   const grid = $('mats'); grid.innerHTML = '';
   for (const c of [...new Set([...order, ...materials.map(t => t.category)])]) {
-    const list = materials.filter(t => t.category === c && fits(t)); if (!list.length) continue;
+    const list = materials.filter(t => t.category === c && fits(t) && !FW.lib.isRejected('tex:' + t.file)); if (!list.length) continue;
     const h = document.createElement('div'); h.className = 'mgroup'; h.textContent = GROUP[c] || c; grid.appendChild(h);
     for (const t of list) { const d = document.createElement('div'); d.className = 'sw' + (f.kind === 'tex' && f.file === t.file ? ' on' : ''); d.title = t.name;
       d.style.backgroundImage = `url("materials/${t.thumb || t.file}")`; d.innerHTML = `<span>${t.name}</span>`;
-      d.onclick = () => setFinish(m, { kind: 'tex', file: t.file, name: t.name, tile: t.tile_m || 1, rot: 0 }); grid.appendChild(d); }
+      d.onclick = () => setFinish(m, { kind: 'tex', file: t.file, name: t.name, cat: t.category, tile: t.tile_m || 1, rot: 0 });
+      d.appendChild(FW.lib.buttons({ id: 'tex:' + t.file, name: t.name, thumb: 'materials/' + (t.thumb || t.file), src: 'materials/' + t.file, fam: FW.cost.famOf(t.category + ' ' + t.name), tile: t.tile_m }, () => showPanel(m))); grid.appendChild(d); }
   }
   const isTex = f.kind === 'tex'; $('tile').disabled = $('rotBtn').disabled = !isTex; $('tile').value = isTex ? f.tile : 1; $('tileV').textContent = isTex ? `${(+f.tile).toFixed(2)} m` : '—';
 }
 $('tile').oninput = () => { if (picked && picked.userData.finish.kind === 'tex') setFinish(picked, { ...picked.userData.finish, tile: +$('tile').value }); };
 $('rotBtn').onclick = () => { if (picked && picked.userData.finish.kind === 'tex') setFinish(picked, { ...picked.userData.finish, rot: ((picked.userData.finish.rot || 0) + 1) % 4 }); };
-$('sameBtn').onclick = () => { if (!picked) return; const f = picked.userData.finish; surfaces.filter(s => s.userData.kind === picked.userData.kind).forEach(s => setFinish(s, { ...f })); };
+$('sameBtn').onclick = () => { if (!picked) return; const f = picked.userData.finish; if (!f.set) return; surfaces.filter(s => s.userData.kind === picked.userData.kind).forEach(s => setFinish(s, { ...f })); };
 $('delBtn').onclick = () => picked && remove(picked);
 $('pClose').onclick = () => pick(null);
 function remove(m) { m.parent && m.parent.remove(m); surfaces.splice(surfaces.indexOf(m), 1); pick(null); }
-function renderList() {
+// m² of a surface: floors and ceilings by their top face, walls by their larger side face
+function m2Of(mesh) { const b = new THREE.Box3().setFromObject(mesh), s = b.getSize(new THREE.Vector3()); const u = mesh.userData;
+  if (u.kind === 'floor' || u.kind === 'ceiling') return s.x * s.z; if (u.kind === 'wall') return Math.max(s.x, s.z) * s.y;
+  let a = 0; const g = mesh.geometry, p = g.attributes.position, A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+  for (let i = 0; i < p.count; i += 3) { A.fromBufferAttribute(p, i); B.fromBufferAttribute(p, i + 1); C.fromBufferAttribute(p, i + 2); a += B.sub(A).cross(C.sub(A)).length() / 2; } return a / 2; }
+function famOfFinish(f) { return f.kind === 'paint' ? 'paint' : FW.cost.famOf((f.cat || '') + ' ' + f.name) || 'tile'; }
+function renderCost() { let lo = 0, hi = 0, n = 0, a = 0;
+  for (const s of surfaces) { const f = s.userData.finish; if (!f || !f.set) continue; const area = m2Of(s), c = FW.cost.estimate(famOfFinish(f), area); lo += c.lo; hi += c.hi; n++; a += area; }
+  $('costBox').innerHTML = n ? `<b style="font-size:18px;color:#17453B">${FW.cost.eur(lo)} – ${FW.cost.eur(hi)}</b><div>${n} surfaces · ${a.toFixed(1)} m² changed</div><div style="color:#5C6B57;margin-top:4px">Rough estimate · work in progress</div>` : 'Give a surface a material to see its cost.';
+  if (picked) { const f = picked.userData.finish, area = m2Of(picked), c = f.set ? FW.cost.estimate(famOfFinish(f), area) : null;
+    $('pCost').innerHTML = `${area.toFixed(1)} m²` + (c ? ` · rough cost <b>${FW.cost.eur(c.lo)}–${FW.cost.eur(c.hi)}</b>` : '') + (c && f.kind === 'tex' ? ` · <a href="./#search" target="_blank" style="color:#C2603F">passport & suppliers →</a>` : ''); } }
+function renderList() { setTimeout(renderCost, 0);
   $('list').innerHTML = surfaces.length ? '' : '<p class="hint" style="margin:0 4px">Nothing yet. Draw a floor, or upload a model.</p>';
   surfaces.forEach(s => { const d = document.createElement('div'); d.className = s === picked ? 'on' : ''; const f = s.userData.finish;
     d.innerHTML = `<span>${s.userData.name}</span><small>${f.kind === 'tex' ? f.name : (f.name || 'paint')}</small>`; d.onclick = () => pick(s); $('list').appendChild(d); });
