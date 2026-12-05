@@ -3,5 +3,5 @@
 // Fill both values to make the designer community shared online. Leave them empty to keep it in this browser.
 window.FITWELL_CONFIG = {
   supabaseUrl: 'https://nlceqjdsdbypozpfiqmk.supabase.co',
-  supabaseAnonKey: '',  // Project Settings → API → "anon public"
+  supabaseAnonKey: "",  // the "publishable" key (sb_publishable_…) or the legacy "anon public" key (eyJ…)
 };
