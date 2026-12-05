@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><pre id=o></pre><script>
+const H='https://hetakalyani-fitwell-model-server.hf.space',o=document.getElementById('o'),log=t=>o.textContent+=t+'\n';
+const IM=['../docs/materials/terrazzo/terrazzo_cream.jpg','../docs/materials/terrazzo/terrazzo_tile_chequer.jpg','../docs/materials/tile/zellige_bottle_green.jpg','../docs/materials/concrete/brushed_concrete.jpg','../docs/materials/marble/calacatta_marble.jpg','../docs/materials/wood/oak_herringbone_parquet.jpg','../docs/materials/plaster/lime_plaster_grey.jpg','../docs/materials/brick/red_brick.jpg'];
+(async()=>{for(const u of IM){try{const b=await (await fetch(u)).blob();const fd=new FormData();fd.append('files',b,'x.jpg');const path=(await (await fetch(H+'/gradio_api/upload',{method:'POST',body:fd})).json())[0];
+const c=await (await fetch(H+'/gradio_api/call/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:[{path,meta:{_type:'gradio.FileData'}},'single',.5,.5]})})).json();
+const t=await (await fetch(H+'/gradio_api/call/analyze/'+c.event_id)).text();let d=JSON.parse(t.match(/event: complete\ndata: (.*)/)[1])[0];if(typeof d==='string')d=JSON.parse(d);const g=d.materials[0];
+log(u.split('/').pop()+' -> '+g.type+' '+g.material_confidence+' agree '+g.type_agreement+' | '+g.matches.slice(0,5).map(m=>m.name+'('+m.category+')').join(', '))}catch(e){log(u+' ERR '+e)}}log('DONE')})();
+</script>
