@@ -84,7 +84,8 @@
   <div class="top">
     <span class="pill" id="title">My room</span>
     <span style="flex:1"></span>
-    <button class="wbtn" id="aiBtn" title="Click a floor, wall or ceiling and Fitwell AI outlines it so furniture stays in front">✨ AI outline</button>
+    <button class="wbtn" id="autoBtn" title="Fitwell AI finds the floor, walls and ceiling in your photo">✨ Fit automatically</button>
+    <button class="wbtn" id="aiBtn" title="Click a floor, wall or ceiling and Fitwell AI outlines it so furniture stays in front">AI outline a surface</button>
     <button class="wbtn" id="fitBtn" title="Drag the back-wall corners and the vanishing point so the room lines up">Fit the room</button>
     <button class="wbtn" id="tuneBtn" title="Move the corners of the selected surface only">Fine-tune surface</button>
     <button class="wbtn" id="baBtn">Before</button>
@@ -150,7 +151,7 @@ async function loadPhoto(src, sample) {
   $('title').textContent = sample ? sample.label : 'Your room';
   layout(); select('floor'); costs();
   if (sample && sample.ai) toast(sample.ai);
-  if (!sample) { setMode('fit'); toast('Drag the 4 green corners onto the back wall, then the orange dot to where the room lines meet. Or use ✨ AI outline.'); }
+  if (!sample) autoFit();
 }
 async function photoBlob() { if (!S.blob) S.blob = await FW.shrink(S.src, 1024); return S.blob; }
 
@@ -235,9 +236,9 @@ function costs() {
    <div class="meter"><i style="left:0;width:${pct(lo)}%;background:#5C8A3E"></i><i style="left:${pct(lo)}%;width:${Math.max(0, pct(hi) - pct(lo))}%;background:#C9A227;opacity:.8"></i><i style="left:calc(${pct(b)}% - 1px);width:3px;background:#17453B"></i></div>
    <div style="display:flex;gap:8px;align-items:center;font-size:12px">My budget € <input type="number" id="budget" value="${b}" step="500" style="width:110px;background:#fff;color:var(--ink);border-color:#C9D3C1"></div>
    ${verdict ? `<div class="fit" style="background:${verdict[0]};color:${verdict[1]}">${verdict[2]}</div>` : ''}
-   <div class="row"><button class="btn" id="askQuotes">Ask suppliers for quotes</button></div>`;
+   <div class="row"><button class="btn" id="askQuotes">Ask suppliers for quotes</button>${myReqs().length ? `<button class="btn gh" id="myQuotes">My quotes (${myReqs().reduce((n, r) => n + (r.offers || []).length, 0)})</button>` : ''}</div>`;
   $('budget').onchange = e => { S.budget = +e.target.value || 0; costs(); };
-  $('askQuotes').onclick = askQuotes; renderSurfaces(); }
+  $('askQuotes').onclick = askQuotes; if ($('myQuotes')) $('myQuotes').onclick = () => showQuotes(); renderSurfaces(); }
 function syncTile() { const f = (cur() || {}).finish; const on = f && f.kind !== 'paint'; $('tileRow').style.opacity = on ? 1 : .4; $('tile').disabled = !on;
   $('tile').value = on ? f.tile : .6; $('tileV').textContent = on ? (+f.tile).toFixed(2) + ' m' : '—'; }
 $('tile').oninput = () => { const s = cur(); if (s.finish && s.finish.kind !== 'paint') { s.finish.tile = +$('tile').value; $('tileV').textContent = s.finish.tile.toFixed(2) + ' m'; layout(); } };
@@ -274,6 +275,37 @@ async function alphaMask(uri) { const img = new Image(); img.src = uri; await im
   for (let i = 0; i < d.data.length; i += 4) { const v = d.data[i]; d.data[i] = d.data[i + 1] = d.data[i + 2] = 0; d.data[i + 3] = v; }
   g.putImageData(d, 0, 0); return c.toDataURL('image/png'); }
 
+/* ---------- fit automatically: the model outlines floor and ceiling; their edges give the back wall ---------- */
+async function maskGrid(uri) { const img = new Image(); img.src = uri; await img.decode(); const W = img.width, H = img.height;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, W, H).data;
+  return { W, H, on: (x, y) => d[(y * W + x) * 4] > 127 }; }
+// for each column, the edge of the mask nearest the middle of the photo (top edge of the floor, bottom edge of the ceiling)
+function edgeProfile(M, fromBottom) { const out = []; for (let x = 0; x < M.W; x++) { let e = -1;
+    if (fromBottom) { for (let y = 0; y < M.H; y++) if (M.on(x, y)) { e = y; break; } } else { for (let y = M.H - 1; y >= 0; y--) if (M.on(x, y)) { e = y; break; } }
+    out.push(e < 0 ? null : e / M.H); } return out; }
+function flatPart(prof, fromBottom) { const v = prof.filter(p => p !== null); if (v.length < prof.length * .4) return null;
+  const best = fromBottom ? Math.min(...v) : Math.max(...v), tol = .035; const xs = prof.map((p, i) => p !== null && Math.abs(p - best) <= tol ? i : -1).filter(i => i >= 0);
+  if (xs.length < prof.length * .12) return null; const n = prof.length; return { x0: xs[Math.floor(xs.length * .03)] / n, x1: xs[Math.floor(xs.length * .97)] / n, y: best }; }
+async function autoFit() {
+  busy('Fitwell AI is finding the floor, walls and ceiling…');
+  try { const blob = await photoBlob();
+    const [df, dc] = [await FW.model.analyze(blob, 'point', .5, .93), await FW.model.analyze(blob, 'point', .5, .05)];
+    const F = df.mask ? await maskGrid(df.mask) : null, C = dc.mask ? await maskGrid(dc.mask) : null;
+    const fl = F ? flatPart(edgeProfile(F, true), true) : null, ce = C ? flatPart(edgeProfile(C, false), false) : null;
+    busy('');
+    if (!fl) { setMode('fit'); toast('Fitwell AI could not find a clear floor. Drag the green corners onto the back wall, and the orange dot to where the room lines meet.'); return; }
+    const x0 = ce ? Math.max(fl.x0, ce.x0) : fl.x0, x1 = ce ? Math.min(fl.x1, ce.x1) : fl.x1, top = ce ? ce.y : Math.max(.05, fl.y - (fl.y - .1) * .8);
+    S.box = { b: [[x0, top], [x1, top], [x1, fl.y], [x0, fl.y]], vp: [(x0 + x1) / 2, top + (fl.y - top) * .5] };
+    S.surfaces.forEach(s => { s.quad = null; s.mask = null; });
+    const sf = S.surfaces.find(s => s.kind === 'floor'), sc = S.surfaces.find(s => s.kind === 'ceiling');
+    sf.mask = await alphaMask(df.mask); if ((df.materials || [])[0]) sf.now = df.materials[0].type;
+    if (C && ce) { sc.mask = await alphaMask(dc.mask); }
+    layout(); select(S.sel); setMode('fit');
+    toast('Fitted by Fitwell AI. Check the green corners on the back wall and drag them if needed, then press “Fit the room” to finish.');
+  } catch (e) { busy(''); setMode('fit'); toast('The model is waking up. Drag the green corners onto the back wall for now, or try ✨ Fit automatically again in a minute.'); }
+}
+$('autoBtn').onclick = autoFit;
+
 /* ---------- a material from Pinterest or Google ---------- */
 async function useWebImage(blobOrUrl, label) {
   const found = $('found'); found.style.display = 'block';
@@ -284,16 +316,21 @@ async function useWebImage(blobOrUrl, label) {
   found.innerHTML = `<img src="${src}"><div class="muted" style="margin-top:8px">Fitwell AI is reading the material…</div>`;
   let type = null, conf = 0;
   if (blob) { try { const d = await FW.model.analyze(await FW.shrink(src, 700), 'single'); const g = (d.materials || [])[0]; if (g) { type = g.type; conf = g.material_confidence || 0; } } catch (e) { } }
+  let lib = null, modelType = null; try { const top = await FW.texmatch.closest(src, './materials/', 43); const dc = FW.texmatch.decide(type || label, top); lib = top.slice(0, 3);
+    if (dc.by === 'library' && type) { modelType = type; type = FW.cost.table[dc.fam] ? FW.cost.table[dc.fam].label : type; } else if (!type && dc.fam) type = FW.cost.table[dc.fam] ? FW.cost.table[dc.fam].label : null; } catch (e) { }
   const fam = FW.cost.famOf(type || label || '') || 'tile', pm = FW.cost.perM2(fam), s = cur(), est = FW.cost.estimate(fam, s.m2);
   const ok = est.hi <= S.budget ? ['#DDEBD3', '#2E5E1E', '✓'] : est.lo <= S.budget ? ['#F6EAD2', '#7A5A10', '≈'] : ['#F6DCD0', '#9E4A30', '✕'];
   S.web = { kind: 'tex', src, name: (type ? type : 'Material') + ' from the web', fam, tile: .6, from: 'web' };
-  found.innerHTML = `<img src="${src}"><div style="margin-top:8px"><b>${type ? 'Fitwell AI: ' + type : 'Could not read it with the model'}</b>${type ? ` <span class="muted">${Math.round(conf * 100)}% sure</span>` : ''}</div>
+  found.innerHTML = `<img src="${src}"><div style="margin-top:8px"><b>${type ? 'Fitwell AI: ' + type : 'Could not read it with the model'}</b>${type && conf && !modelType ? ` <span class="muted">${Math.round(conf * 100)}% sure</span>` : ''}</div>
+   ${modelType ? `<div class="muted" style="font-size:12px">The model said ${modelType}; the Fitwell library says it looks closer to ${type.toLowerCase()}.</div>` : ''}
+   ${lib ? `<div class="muted" style="font-size:12px;margin-top:4px">Closest in the Fitwell library: ${lib.map(t => `<a href="#" data-libuse="${t.file}" style="color:inherit">${t.name}</a>`).join(' · ')}</div>` : ''}
    <div class="muted" style="font-size:13px">${FW.cost.table[fam].label}: about <b>€${pm.lo}–${pm.hi} per m²</b> fitted</div>
    <div class="fit" style="background:${ok[0]};color:${ok[1]}">${ok[2]} On your ${s.name.toLowerCase()} (${s.m2} m²): <b>${FW.cost.eur(est.lo)}–${FW.cost.eur(est.hi)}</b>${ok[2] === '✓' ? ' · fits your budget' : ok[2] === '≈' ? ' · may fit your budget' : ' · over your budget'}</div>
    ${!blob ? '<div class="muted" style="font-size:12px;margin-top:6px">This site did not let us read the link. Right-click the picture → Copy image, then Ctrl+V here.</div>' : ''}
    <div class="row"><button class="btn" id="webApply">Try it on the ${s.name.toLowerCase()}</button><button class="btn gh" id="webSave">♥ Save</button></div>
    <a class="muted" style="font-size:12px;display:block;margin-top:8px" href="./?#search" target="_blank">Find real ${type ? type.toLowerCase() : 'products'} from suppliers near you →</a>`;
   $('webApply').onclick = () => { setFinish({ ...S.web }); };
+  found.querySelectorAll('[data-libuse]').forEach(a => a.onclick = e => { e.preventDefault(); const t = lib.find(x => x.file === a.dataset.libuse); setFinish({ kind: 'tex', src: t.file, name: t.name, fam: FW.cost.famOf(t.category + ' ' + t.name), tile: t.tile_m || .6 }); });
   $('webSave').onclick = () => { const id = 'web:' + src.length + ':' + src.slice(-40); FW.lib.save({ id, name: S.web.name, thumb: src, src, fam, tile: .6, from: 'web' }); toast('Saved to your library'); renderLib(); };
 }
 document.addEventListener('paste', e => { const it = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith('image/'));
@@ -311,14 +348,47 @@ $('gGo').onclick = () => open('https://www.google.com/search?tbm=isch&q=' + enco
 function tab(t) { document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['mat', 'web', 'lib'].forEach(k => $('tab-' + k).style.display = k === t ? '' : 'none'); }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
 
-/* ---------- ask suppliers ---------- */
+/* ---------- ask suppliers, and compare their quotes ---------- */
+function myReqs() { try { return JSON.parse(localStorage.getItem('fw_home_reqs') || '[]'); } catch (e) { return []; } }
+const reqRange = r => r.items.reduce((a, t) => { const c = FW.cost.estimate(t.fam, t.m2); return [a[0] + c.lo, a[1] + c.hi]; }, [0, 0]);
 function askQuotes() { const items = S.surfaces.filter(s => s.on && s.finish);
   if (!items.length) { toast('Pick a material for at least one surface first'); return; }
-  let list = []; try { list = JSON.parse(localStorage.getItem('fw_home_reqs') || '[]'); } catch (e) { }
-  const id = 'H' + Date.now().toString(36).slice(-5).toUpperCase();
-  list.unshift({ id, at: Date.now(), room: $('title').textContent, budget: S.budget, items: items.map(s => ({ surface: s.name, m2: s.m2, name: s.finish.name, fam: s.finish.fam, thumb: s.finish.kind === 'paint' ? null : s.finish.src.slice(0, 300000), color: s.finish.color || null })), offers: [] });
-  try { localStorage.setItem('fw_home_reqs', JSON.stringify(list.slice(0, 20))); } catch (e) { }
-  toast(`Request ${id} sent to suppliers near you. They answer in the supplier portal.`); }
+  const list = myReqs(); const id = 'H' + Date.now().toString(36).slice(-5).toUpperCase();
+  const r = { id, at: Date.now(), room: $('title').textContent, budget: S.budget, items: items.map(s => ({ surface: s.name, m2: s.m2, name: s.finish.name, fam: s.finish.fam, thumb: s.finish.kind === 'paint' ? null : s.finish.src.slice(0, 300000), color: s.finish.color || null })), offers: [] };
+  // two demo replies so the comparison can be shown right away; real ones come from the supplier portal
+  const [lo, hi] = reqRange(r), mid = (lo + hi) / 2, sp = hi - lo;
+  r.offers = [{ vendor: 'tr', name: 'Taller Rajola · Gràcia', price: Math.round((mid - sp * .18) / 10) * 10, lead: 14, km: 2.1, demo: true, at: Date.now() },
+    { vendor: 'ec', name: 'EcoMat Catalunya', price: Math.round((mid + sp * .12) / 10) * 10, lead: 7, km: 11.4, demo: true, at: Date.now() }];
+  list.unshift(r); try { localStorage.setItem('fw_home_reqs', JSON.stringify(list.slice(0, 20))); } catch (e) { }
+  toast(`Request ${id} sent to suppliers near you. Quotes arrive under “My quotes”.`); costs(); showQuotes(id); }
+function showQuotes(id) {
+  const L = myReqs(); if (!L.length) return; let r = L.find(x => x.id === id) || L[0];
+  let m = $('qModal'); if (!m) { m = document.createElement('div'); m.id = 'qModal'; m.style.cssText = 'position:fixed;inset:0;background:rgba(10,25,20,.55);z-index:90;display:grid;place-items:center;padding:20px'; m.onclick = e => { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
+  const draw = () => {
+    const [lo, hi] = reqRange(r), O = (r.offers || []).slice().sort((a, b) => a.price - b.price), max = Math.max(r.budget, hi, ...O.map(o => o.price)) * 1.08, X = v => (v / max * 100).toFixed(1) + '%';
+    const cheap = O[0], fast = O.slice().sort((a, b) => a.lead - b.lead)[0];
+    const score = o => (o.price <= r.budget ? 0 : (o.price - r.budget) / r.budget * 3) + o.price / max + o.lead / 30 + (o.km || 5) / 40;
+    const best = O.slice().sort((a, b) => score(a) - score(b))[0];
+    m.innerHTML = `<div style="background:#fff;color:#1E2A1F;border-radius:18px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:22px 24px;font-size:14px">
+     <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><div class="k" style="color:#6B7466">My quotes</div><h2 style="margin:2px 0 4px;font-size:22px">${r.room}</h2>
+      <div style="color:#6B7466;font-size:13px">Request ${r.id} · ${r.items.map(t => t.surface + ' ' + t.m2 + ' m²').join(' · ')}</div></div><button class="btn gh" id="qClose">✕</button></div>
+     ${L.length > 1 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${L.map(x => `<button class="btn gh" data-q="${x.id}" style="padding:5px 10px;font-size:12px;${x.id === r.id ? 'background:#17453B;color:#fff' : ''}">${x.id} · ${(x.offers || []).length} quotes</button>`).join('')}</div>` : ''}
+     <div style="position:relative;height:${44 + O.length * 40}px;margin:18px 0 6px">
+      <div style="position:absolute;left:${X(lo)};width:calc(${X(hi)} - ${X(lo)});top:0;height:100%;background:#EEF3E8;border-radius:8px"></div>
+      <div style="position:absolute;left:${X(r.budget)};top:0;height:100%;border-left:2px dashed #17453B"></div>
+      <div style="position:absolute;left:${X(r.budget)};top:0;transform:translateX(calc(-100% - 6px));white-space:nowrap;font-size:11px;color:#17453B">my budget ${FW.cost.eur(r.budget)}</div>
+      <div style="position:absolute;left:${X(lo)};bottom:0;font-size:11px;color:#6B7466;transform:translateX(4px)">Fitwell estimate ${FW.cost.eur(lo)}–${FW.cost.eur(hi)}</div>
+      ${O.map((o, i) => `<div style="position:absolute;top:${20 + i * 40}px;left:0;width:${X(o.price)};height:24px;border-radius:6px;background:${o.price <= r.budget ? '#5C8A3E' : '#C97B4A'}"></div><div style="position:absolute;top:${22 + i * 40}px;left:calc(${X(o.price)} + 8px);font-size:12px;white-space:nowrap"><b>${FW.cost.eur(o.price)}</b> · ${o.name}</div>`).join('')}
+     </div>
+     ${O.length ? `<table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:13px"><tr style="text-align:left;color:#6B7466"><th style="padding:6px 4px">Supplier</th><th>Total</th><th>vs budget</th><th>Days</th><th>Distance</th><th></th></tr>
+      ${O.map(o => `<tr style="border-top:1px solid #E6EAE2"><td style="padding:8px 4px"><b>${o.name}</b>${o.demo ? ' <span style="font-size:10px;color:#8A9384">demo reply</span>' : ''}</td><td><b>${FW.cost.eur(o.price)}</b></td>
+       <td style="color:${o.price <= r.budget ? '#2E5E1E' : '#9E4A30'}">${o.price <= r.budget ? '✓ ' + FW.cost.eur(r.budget - o.price) + ' under' : '✕ ' + FW.cost.eur(o.price - r.budget) + ' over'}</td><td>${o.lead}</td><td>${o.km ? o.km + ' km' : '—'}</td>
+       <td style="font-size:11px">${[o === best ? '<span style="background:#17453B;color:#fff;border-radius:99px;padding:2px 8px">best value</span>' : '', o === cheap ? '<span style="background:#DDEBD3;border-radius:99px;padding:2px 8px">cheapest</span>' : '', o === fast ? '<span style="background:#F6EAD2;border-radius:99px;padding:2px 8px">fastest</span>' : ''].join(' ')}</td></tr>`).join('')}</table>
+      <div style="background:#E6EFDC;border-radius:12px;padding:10px 14px;margin-top:14px">💡 <b>Fitwell AI:</b> ${best.name} looks like the best value: ${best.price <= r.budget ? 'inside your budget' : 'a little over budget'}, ${best.lead} days${best.km ? ', ' + best.km + ' km away' : ''}. ${best.price < lo ? 'It is below the usual range for these finishes: check that fitting is included.' : best.price > hi ? 'It is above the usual range: ask what is included.' : 'It is within the usual range for these finishes.'}</div>`
+      : `<p style="color:#6B7466">No quotes yet. Suppliers answer in the Fitwell supplier portal.</p>`}
+     <div style="color:#8A9384;font-size:11px;margin-top:12px">Prototype: demo replies are made-up suppliers. Quotes sent from the supplier portal appear here too. Costs are rough estimates.</div></div>`;
+    $('qClose').onclick = () => m.remove(); m.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { r = L.find(x => x.id === b.dataset.q); draw(); });
+  }; draw(); }
 
 /* ---------- start ---------- */
 function toast(t) { let el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17453B;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:99;max-width:80vw;text-align:center'; document.body.appendChild(el); }
