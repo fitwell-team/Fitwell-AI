@@ -226,6 +226,23 @@ class Fitwell:
         return Image.fromarray(arr[y0:y1, x0:x1]).resize((224, 224)), [int(x0), int(y0), int(x1), int(y1)]
 
     @staticmethod
+    def mask_tiles(arr, m, max_n=12):
+        """Patches that cover the whole clicked surface (each at least 85% inside it), so pattern, texture and
+        colour are read from all of the surface, not one spot. Returns [(crop, box), ...]."""
+        ys, xs = np.nonzero(m)
+        if len(ys) < 50: return []
+        y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+        side = int(np.clip(0.4 * min(y1 - y0, x1 - x0), 32, 420)); step = max(8, int(side * 0.6))
+        cand = []
+        for ty in range(y0, max(y0 + 1, y1 - side + 2), step):
+            for tx in range(x0, max(x0 + 1, x1 - side + 2), step):
+                cov = m[ty:ty + side, tx:tx + side].mean()
+                if cov >= 0.85: cand.append((tx, ty))
+        if len(cand) > max_n: cand = [cand[int(i)] for i in np.linspace(0, len(cand) - 1, max_n)]
+        return [(Image.fromarray(arr[ty:ty + side, tx:tx + side]).resize((224, 224)), [int(tx), int(ty), int(tx + side), int(ty + side)])
+                for tx, ty in cand]
+
+    @staticmethod
     def mask_png(m, width=256):
         """Small transparent PNG of the mask, so the website can outline the selected material."""
         h = max(1, round(m.shape[0] * width / m.shape[1]))
@@ -252,7 +269,9 @@ class Fitwell:
             if got is None:
                 c, b = self.centre_crop(img); crops, boxes = [c], [b]
             else:
-                crops, boxes = [got[0]], [got[1]]; mask_uri = self.mask_png(m)
+                tiles = self.mask_tiles(np.array(img), m)       # the whole surface, not one spot
+                crops, boxes = [got[0]] + [t[0] for t in tiles], [got[1]] + [t[1] for t in tiles]
+                mask_uri = self.mask_png(m)
         elif mode == "single":
             c, b = self.centre_crop(img); crops, boxes = [c], [b]
         else:
@@ -267,7 +286,7 @@ class Fitwell:
             cats = self.category(F)
         pm = [sum(s["score"] for s in r if s["label"] in MATERIAL)
               for r in self.clip(crops, candidate_labels=MATERIAL + OBJECT)]
-        if mode in ("single", "point"): pm = [1.0]
+        if mode in ("single", "point"): pm = [1.0] * len(crops)
         gid = np.zeros(len(crops), int); nxt = 0
         for c in sorted(set(cc for cc, _ in cats)):
             idx = [i for i, (cc, _) in enumerate(cats) if cc == c]
@@ -275,6 +294,7 @@ class Fitwell:
                    linkage="average").fit_predict(R[idx]) if len(idx) > 1 else np.zeros(1, int))
             for i, s in zip(idx, sub): gid[i] = nxt + s
             nxt += int(max(sub)) + 1
+        if mode == "point": gid[:] = 0                      # all patches are the one surface that was clicked
         groups = []
         for g in sorted(set(gid)):
             idx = np.where(gid == g)[0]; mat = cats[idx[0]][0]
