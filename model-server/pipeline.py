@@ -69,10 +69,11 @@ class Fitwell:
 
     # ---------- v9: learned similarity ----------
     def _load_v9(self):
-        z, d = f"{BUNDLE}/fitwell_v9_bundle.zip", f"{BUNDLE}/v9"
-        if not os.path.isdir(d):
-            if not os.path.exists(z): return
-            zipfile.ZipFile(z).extractall(d)
+        # v9b (retrained against colour look-alikes) wins over v9 when both are uploaded
+        name = next((n for n in ("fitwell_v9b_bundle", "fitwell_v9_bundle") if os.path.exists(f"{BUNDLE}/{n}.zip") or os.path.isdir(f"{BUNDLE}/{n}")), None)
+        if not name: return
+        z, d = f"{BUNDLE}/{name}.zip", f"{BUNDLE}/{name}"
+        if not os.path.isdir(d): zipfile.ZipFile(z).extractall(d)
         ck = torch.load(f"{d}/v9_head.pt", map_location=DEV, weights_only=False)
         head = SIM.build_head()(n_types=len(ck["types"])).to(DEV); head.load_state_dict(ck["state"]); head.eval()
         ix = np.load(f"{d}/v9_index.npz", allow_pickle=True)
@@ -90,7 +91,7 @@ class Fitwell:
             if crops:
                 E, _ = self.v9_embed(self.feats(crops), crops)
                 self.products = [(p["id"], e) for p, e in zip(P, E)]
-        print(f"Fitwell v9 loaded: {len(self.v9['E'])} materials, {len(self.products)} products, types {self.v9['types']}")
+        print(f"Fitwell {name} loaded: {len(self.v9['E'])} materials, {len(self.products)} products, types {self.v9['types']}")
 
     @torch.no_grad()
     def v9_embed(self, F, crops):

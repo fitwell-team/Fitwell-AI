@@ -28,7 +28,7 @@ Nothing here needs a password or token: all data is public (CC0 textures, MINC-2
 code(r"""
 # 1. Setup
 !nvidia-smi -L || echo "No GPU: Runtime > Change runtime type > T4 GPU"
-!pip -q install -U huggingface_hub transformers
+!pip -q install transformers huggingface_hub   # already on Colab; installs only if missing
 !rm -rf /content/fw && git clone -q --depth 1 https://github.com/fitwell-team/Fitwell-AI.git /content/fw
 import sys, os, json, zipfile, io, re, time, random, glob, urllib.request, shutil
 sys.path.insert(0, '/content/fw/model-server')
