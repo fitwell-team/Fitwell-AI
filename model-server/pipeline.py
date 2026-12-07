@@ -366,7 +366,7 @@ class Fitwell:
             for i, s in zip(idx, sub): gid[i] = nxt + s
             nxt += int(max(sub)) + 1
         if mode == "point": gid[:] = 0                      # all patches are the one surface that was clicked
-        elif self.v9 and len(crops) > 1:
+        elif (self.v9 or self.v10) and len(crops) > 1:
             # same type but clearly different colour (green zellige next to white tile) = two materials
             labs = np.array([SIM.lab_mean(c) for c in crops]); g2 = gid.copy(); nxt = int(gid.max()) + 1
             for g in sorted(set(gid)):
