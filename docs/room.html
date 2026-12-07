@@ -273,10 +273,14 @@ $('stage').addEventListener('click', async e => {
   if (S.mode !== 'ai') { const hit = pick(x, y); if (hit) select(hit); return; }
   const s = cur(); busy(`Fitwell AI is outlining the ${s.name.toLowerCase()}…`);
   try { const d = await FW.model.analyze(await photoBlob(), 'point', x, y);
-    const g = (d.materials || [])[0]; const m = d.mask ? await alphaMask(d.mask) : null; const cov = m ? await coverage(m, quadOf(s)) : 0;
-    busy(''); setMode('');
-    if (!m || cov < .25) { select(s.kind); toast(`Fitwell AI picked out a small object${g ? ' (' + g.type.toLowerCase() + ')' : ''} there, not the whole ${s.name.toLowerCase()}. Click on a plain part of it.`); return; }
-    s.mask = m; if (g) s.now = g.type; select(s.kind); toast(`Outlined: ${Math.round(cov * 100)}% of the ${s.name.toLowerCase()}${g ? ', ' + g.type.toLowerCase() + ' today' : ''}. Objects in front stay in front.`); }
+    const g = (d.materials || [])[0]; let raw = d.mask || null;
+    if (raw && s.raw) raw = (await unionMasks([{ mask: s.raw }, d])).mask;      // add this piece to what is already outlined
+    if (raw) raw = await refineMask(raw, s);
+    const m = raw ? await alphaMask(raw) : null; const cov = m ? await coverage(m, quadOf(s)) : 0;
+    busy('');
+    if (!m || cov < (s.raw ? .1 : .25)) { setMode(''); select(s.kind); toast(`Fitwell AI picked out a small object${g ? ' (' + g.type.toLowerCase() + ')' : ''} there, not the whole ${s.name.toLowerCase()}. Click on a plain part of it.`); return; }
+    s.raw = raw; s.mask = m; if (g && !s.now) s.now = g.type; select(s.kind); if (S.mode !== 'ai') setMode('ai'); else layout();
+    toast(`Outlined ${Math.round(cov * 100)}% of the ${s.name.toLowerCase()}. Click any part still missing to add it, or press “AI outline a surface” again to stop.`); }
   catch (err) { busy(''); toast('The model is waking up. Try again in a minute. You can still drag the corners.'); }
 });
 // which surface was clicked (topmost by quad), so a normal click selects it
@@ -293,9 +297,46 @@ async function alphaMask(uri) { const img = new Image(); img.src = uri; await im
   for (let i = 0; i < d.data.length; i += 4) { const v = d.data[i]; d.data[i] = d.data[i + 1] = d.data[i + 2] = 0; d.data[i + 3] = v; }
   g.putImageData(d, 0, 0); return c.toDataURL('image/png'); }
 
+
+/* ---------- cleaning an AI outline ----------
+   The model outlines one connected piece per click: reflections, plank seams and rugs leave holes, and a click near
+   a wall can spill onto it. refineMask: (1) keeps only the part inside the surface's own plane (floor stays below the
+   back-wall line, a wall stays on its wall), (2) fills holes and gaps inside the surface, column by column and row by
+   row, (3) closes thin cracks. Objects standing at the edge of the surface stay out. */
+async function gridOf(uri) { const img = new Image(); img.src = uri; await img.decode(); const W = img.width, H = img.height;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, W, H).data, a = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) a[i] = d[i * 4] > 127 ? 1 : 0; return { W, H, a }; }
+function gridUri(G) { const c = document.createElement('canvas'); c.width = G.W; c.height = G.H; const g = c.getContext('2d'), o = g.createImageData(G.W, G.H);
+  for (let i = 0; i < G.W * G.H; i++) { const v = G.a[i] ? 255 : 0; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = v; o.data[i * 4 + 3] = 255; } g.putImageData(o, 0, 0); return c.toDataURL('image/png'); }
+function morph(G, r, grow) { const { W, H, a } = G, b = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = grow ? 0 : 1;
+    for (let dy = -r; dy <= r && (grow ? !v : v); dy++) for (let dx = -r; dx <= r; dx++) { const X = x + dx, Y = y + dy; const on = X >= 0 && Y >= 0 && X < W && Y < H ? a[Y * W + X] : (grow ? 0 : 1); if (grow && on) { v = 1; break; } if (!grow && !on) { v = 0; break; } }
+    b[y * W + x] = v; } return { W, H, a: b }; }
+function refineGrid(G, s) { const { W, H } = G; let a = G.a.slice();
+  // 1. only inside the surface's own plane (a little margin)
+  const q = planeQuad(s).q, cx = q.reduce((t, p) => t + p[0], 0) / 4, cy = q.reduce((t, p) => t + p[1], 0) / 4, qq = q.map(([x, y]) => [cx + (x - cx) * 1.04, cy + (y - cy) * 1.04]);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (a[y * W + x] && !inPoly((x + .5) / W, (y + .5) / H, qq)) a[y * W + x] = 0;
+  // 2. fill gaps between outlined parts: per column (floor/ceiling: across depth; walls: up and down) and per row
+  // gaps up to 30% of the photo are filled (reflections, seams, a rug); bigger ones are likely furniture and stay out
+  const span = (get, set, n, m) => { const gap = Math.round(m * .3); for (let i = 0; i < n; i++) { let last = -1; for (let j = 0; j < m; j++) if (get(i, j)) { if (last >= 0 && j - last > 1 && j - last <= gap) for (let k = last; k < j; k++) set(i, k); last = j; } } };
+  const b = a.slice(); span((x, y) => a[y * W + x], (x, y) => { b[y * W + x] = 1; }, W, H);
+  const c = a.slice(); span((y, x) => a[y * W + x], (y, x) => { c[y * W + x] = 1; }, H, W);
+  // a pixel is surface if both directions agree it is between surface pixels (holes and seams), or it was outlined
+  for (let i = 0; i < W * H; i++) a[i] = a[i] || (b[i] && c[i]) ? 1 : 0;
+  // 3. close hairline cracks
+  return morph(morph({ W, H, a }, 1, true), 1, false); }
+async function refineMask(rawUri, s) { const G = await gridOf(rawUri); return gridUri(refineGrid(G, s)); }
+// mean colour of the photo under a mask (to drop clicks that landed on another material)
+async function maskColour(uri) { const G = await gridOf(uri), img = $('photo'); const c = document.createElement('canvas'); c.width = G.W; c.height = G.H;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0, G.W, G.H); const d = g.getImageData(0, 0, G.W, G.H).data; let r = 0, gg = 0, bb = 0, n = 0;
+  for (let i = 0; i < G.W * G.H; i++) if (G.a[i]) { r += d[i * 4]; gg += d[i * 4 + 1]; bb += d[i * 4 + 2]; n++; } return n ? [r / n, gg / n, bb / n, n] : null; }
+
 // merge the outlines of several clicks that all land on the same material as the first (one floor, several pieces)
-async function unionMasks(list) { list = list.filter(d => d && d.mask); if (!list.length) return {}; const t0 = ((list[0].materials || [])[0] || {}).type;
-  const keep = list.filter(d => ((d.materials || [])[0] || {}).type === t0 || !t0); const imgs = await Promise.all(keep.map(d => { const i = new Image(); i.src = d.mask; return i.decode().then(() => i); }));
+async function unionMasks(list) { list = list.filter(d => d && d.mask); if (!list.length) return {};
+  // keep the clicks whose outline has the floor's colour (the median of all clicks): one off the rug or onto a wall is dropped
+  const cols = await Promise.all(list.map(d => maskColour(d.mask))); const ok = cols.map(c => !!c);
+  const med = [0, 1, 2].map(k => { const v = cols.filter(Boolean).map(c => c[k]).sort((a, b) => a - b); return v[v.length >> 1]; });
+  const keep = list.filter((d, i) => ok[i] && Math.hypot(cols[i][0] - med[0], cols[i][1] - med[1], cols[i][2] - med[2]) < 70); if (!keep.length) return list[0]; const imgs = await Promise.all(keep.map(d => { const i = new Image(); i.src = d.mask; return i.decode().then(() => i); }));
   const c = document.createElement('canvas'); c.width = imgs[0].width; c.height = imgs[0].height; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   g.globalCompositeOperation = 'lighten'; imgs.forEach(i => g.drawImage(i, 0, 0, c.width, c.height)); return { ...list[0], mask: c.toDataURL('image/png') }; }
 /* ---------- fit automatically: the model outlines floor and ceiling; their edges give the back wall ---------- */
@@ -312,18 +353,18 @@ function flatPart(prof, fromBottom) { const v = prof.filter(p => p !== null); if
 async function autoFit() {
   busy('Fitwell AI is finding the floor, walls and ceiling…');
   try { const blob = await photoBlob();
-    const fl3 = []; for (const [x, y] of [[.5, .93], [.25, .9], [.75, .9]]) { try { fl3.push(await FW.model.analyze(blob, 'point', x, y)); } catch (e) { } }
-    const df = await unionMasks(fl3), dc = await FW.model.analyze(blob, 'point', .5, .05);
+    const fl3 = []; for (const [x, y] of [[.5, .93], [.25, .9], [.75, .9], [.5, .8], [.35, .84], [.65, .84], [.12, .96], [.88, .96]]) { try { fl3.push(await FW.model.analyze(blob, 'point', x, y)); } catch (e) { } }
+    const df = await unionMasks(fl3), dc3 = []; for (const [x, y] of [[.5, .05], [.3, .07], [.7, .07]]) { try { dc3.push(await FW.model.analyze(blob, 'point', x, y)); } catch (e) { } } const dc = await unionMasks(dc3);
     const F = df.mask ? await maskGrid(df.mask) : null, C = dc.mask ? await maskGrid(dc.mask) : null;
     const fl = F ? flatPart(edgeProfile(F, true), true) : null, ce = C ? flatPart(edgeProfile(C, false), false) : null;
     busy('');
     if (!fl) { setMode('fit'); toast('Fitwell AI could not find a clear floor. Drag the green corners onto the back wall, and the orange dot to where the room lines meet.'); return; }
     const x0 = ce ? Math.max(fl.x0, ce.x0) : fl.x0, x1 = ce ? Math.min(fl.x1, ce.x1) : fl.x1, top = ce ? ce.y : Math.max(.05, fl.y - (fl.y - .1) * .8);
     S.box = { b: [[x0, top], [x1, top], [x1, fl.y], [x0, fl.y]], vp: [(x0 + x1) / 2, top + (fl.y - top) * .5] };
-    S.surfaces.forEach(s => { s.quad = null; s.mask = null; });
+    S.surfaces.forEach(s => { s.quad = null; s.mask = null; s.raw = null; });
     const sf = S.surfaces.find(s => s.kind === 'floor'), sc = S.surfaces.find(s => s.kind === 'ceiling');
-    sf.mask = await alphaMask(df.mask); if ((df.materials || [])[0]) sf.now = df.materials[0].type;
-    if (C && ce) { sc.mask = await alphaMask(dc.mask); }
+    sf.raw = await refineMask(df.mask, sf); sf.mask = await alphaMask(sf.raw); if ((df.materials || [])[0]) sf.now = df.materials[0].type;
+    if (C && ce) { sc.raw = await refineMask(dc.mask, sc); sc.mask = await alphaMask(sc.raw); }
     layout(); select(S.sel); setMode('fit');
     toast('Fitted by Fitwell AI. Check the green corners on the back wall and drag them if needed, then press “Fit the room” to finish.');
   } catch (e) { busy(''); setMode('fit'); toast('The model is waking up. Drag the green corners onto the back wall for now, or try ✨ Fit automatically again in a minute.'); }
