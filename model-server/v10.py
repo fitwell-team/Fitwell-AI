@@ -105,11 +105,13 @@ def build_head10():
             s.col = nn.Sequential(nn.Linear(col_dim, 64), nn.GELU())
             s.mlp = nn.Sequential(nn.Linear(dino_dim + 64, 1024), nn.GELU(), nn.Dropout(0.1),
                                   nn.Linear(1024, 512), nn.GELU(), nn.Linear(512, emb))
-            s.type = nn.Linear(emb, len(S.TYPES)); s.pattern = nn.Linear(emb, len(PATTERNS))
-            s.texture = nn.Linear(emb, len(TEXTURES)); s.feel = nn.Linear(emb, len(FEELS))
+            # (not called 'type': nn.Module already has a .type() method)
+            s.h_type = nn.Linear(emb, len(S.TYPES)); s.h_pattern = nn.Linear(emb, len(PATTERNS))
+            s.h_texture = nn.Linear(emb, len(TEXTURES)); s.h_feel = nn.Linear(emb, len(FEELS))
 
         def forward(s, f, c):
             z = s.mlp(torch.cat([f, s.col(c)], 1))
-            return dict(emb=Fn.normalize(z, dim=1), type=s.type(z), pattern=s.pattern(z), texture=s.texture(z), feel=s.feel(z))
+            return dict(emb=Fn.normalize(z, dim=1), type=s.h_type(z), pattern=s.h_pattern(z),
+                        texture=s.h_texture(z), feel=s.h_feel(z))
 
     return Head10
