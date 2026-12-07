@@ -177,7 +177,7 @@ async function loadPhoto(src, sample) {
   $('title').textContent = sample ? sample.label : 'Your room';
   layout(); select('floor'); costs();
   if (sample && sample.ai) toast(sample.ai);
-  autoFit(!!sample);   // every photo, samples too: the AI outline replaces the saved sample outline when it is ready
+  await wallsFromPhoto(); autoFit(!!sample);   // every photo, samples too: the AI outline replaces the saved sample outline when it is ready
 }
 async function photoBlob() { if (!S.blob) S.blob = await FW.shrink(S.src, 1024); return S.blob; }
 
@@ -388,10 +388,24 @@ async function refineMask(rawUri, s) { const G = typeof rawUri === 'string' ? aw
   const ok = s.kind === 'floor' ? (x, y) => y / G.H > top : s.kind === 'ceiling' ? (x, y) => y / G.H < bot : (x, y) => inPoly((x + .5) / G.W, (y + .5) / G.H, qq);
   R = growGrid(R, lab, ok); R = refineGrid(R, s); s.outline = traceGrid(R); return gridUri(R); }
 // a wall with no AI outline: start from a small patch in its middle and grow over the continuous surface
-async function seedWall(s, W = 256) { const img = $('photo'), H = Math.round(W * img.naturalHeight / img.naturalWidth), a = new Uint8Array(W * H);
-  const q = quadOf(s), cx = q.reduce((t, p) => t + p[0], 0) / 4, cy = q.reduce((t, p) => t + p[1], 0) / 4, r = 3;
-  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const X = Math.round(cx * W) + x, Y = Math.round(cy * H) + y; if (X >= 0 && Y >= 0 && X < W && Y < H) a[Y * W + X] = 1; }
-  return refineMask({ W, H, a }, s); }
+/* a wall straight from the photo, no AI needed: try smooth spots across the wall, grow each over its continuous
+   surface (stops at folds and breaks) and keep the biggest one. A pillar face or an alcove side is a separate surface. */
+async function seedWall(s, W = 256) { const img = $('photo'), H = Math.round(W * img.naturalHeight / img.naturalWidth);
+  const lab = photoLab(W, H), q = quadOf(s), h = hMat(q), cands = [];
+  for (let u = .15; u <= .86; u += .1) for (let v = .15; v <= .86; v += .14) { const [x, y] = hApply(h, u, v), X = Math.round(x * W), Y = Math.round(y * H);
+    if (X < 4 || Y < 4 || X > W - 5 || Y > H - 5) continue; let m = 0, m2 = 0, n = 0;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const L = lab[((Y + dy) * W + X + dx) * 3]; m += L; m2 += L * L; n++; }
+    cands.push({ X, Y, v: m2 / n - (m / n) ** 2 }); }
+  cands.sort((a, b) => a.v - b.v); let best = null, bestN = -1;
+  for (const c of cands.slice(0, 6)) { const a = new Uint8Array(W * H); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) a[(c.Y + dy) * W + c.X + dx] = 1;
+    const G = await gridOf(await refineMask({ W, H, a }, s)); let n = 0; for (let i = 0; i < W * H; i++) n += G.a[i]; if (n > bestN) { bestN = n; best = G; } }
+  return best ? gridUri(best) : null; }
+// every wall, right when a photo opens: selected from the photo itself, minus any outlined floor and ceiling
+async function wallsFromPhoto() { const src0 = S.src; const FC = await Promise.all(S.surfaces.filter(x => ['floor', 'ceiling'].includes(x.kind) && x.raw).map(x => gridOf(x.raw)));
+  for (const w of S.surfaces.filter(x => !['floor', 'ceiling'].includes(x.kind))) { const u = await seedWall(w); if (!u || S.src !== src0) return; const G = await gridOf(u);
+    for (const F of FC) if (F.W === G.W && F.H === G.H) for (let i = 0; i < G.W * G.H; i++) if (F.a[i]) G.a[i] = 0;
+    w.raw = gridUri(G); w.outline = traceGrid(G); w.mask = await alphaMask(w.raw); }
+  layout(); }
 // mean colour of the photo under a mask (to drop clicks that landed on another material)
 async function maskColour(uri) { const G = await gridOf(uri), img = $('photo'); const c = document.createElement('canvas'); c.width = G.W; c.height = G.H;
   const g = c.getContext('2d'); g.drawImage(img, 0, 0, G.W, G.H); const d = g.getImageData(0, 0, G.W, G.H).data; let r = 0, gg = 0, bb = 0, n = 0;
@@ -433,10 +447,7 @@ async function autoFit(quiet) { const src0 = S.src;
     const sf = S.surfaces.find(s => s.kind === 'floor'), sc = S.surfaces.find(s => s.kind === 'ceiling');
     sf.raw = await refineMask(df.mask, sf); sf.mask = await alphaMask(sf.raw); if ((df.materials || [])[0]) sf.now = df.materials[0].type;
     if (C && ce) { sc.raw = await refineMask(dc.mask, sc); sc.mask = await alphaMask(sc.raw); }
-    const FC = await Promise.all([sf.raw, sc.raw].filter(Boolean).map(gridOf));
-    for (const w of S.surfaces.filter(x => !['floor', 'ceiling'].includes(x.kind) && !x.mask)) { const G = await gridOf(await seedWall(w));
-      for (const F of FC) if (F.W === G.W && F.H === G.H) for (let i = 0; i < G.W * G.H; i++) if (F.a[i]) G.a[i] = 0;
-      w.raw = gridUri(G); w.outline = traceGrid(G); w.mask = await alphaMask(w.raw); }
+    await wallsFromPhoto();
     layout(); select(S.sel); if (quiet) { toast('Fitwell AI outlined the floor and ceiling of this photo.'); return; } setMode('fit');
     toast('Fitted by Fitwell AI. Check the green corners on the back wall and drag them if needed, then press “Fit the room” to finish.');
   } catch (e) { busy(''); if (quiet) return; setMode('fit'); toast('The model is waking up. Drag the green corners onto the back wall for now, or try ✨ Fit automatically again in a minute.'); }
