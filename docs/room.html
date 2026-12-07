@@ -348,7 +348,7 @@ function lab3(r, g, b) { const f = c => { c /= 255; return c > .04045 ? Math.pow
    and only where the photo changes gently. Light falling off across a wall is gradual and is followed; a fold
    (wall corner, pillar, step) or a break (skirting, cabinet edge, window frame) is a sudden change and stops it. */
 function growGrid(G, lab, ok) { const { W, H } = G; const a = G.a.slice(); let n = 0, sa = 0, sb = 0, sl = 0;
-  for (let i = 0; i < W * H; i++) if (a[i]) { sl += lab[i * 3]; sa += lab[i * 3 + 1]; sb += lab[i * 3 + 2]; n++; } if (n < 30) return G;
+  for (let i = 0; i < W * H; i++) if (a[i]) { sl += lab[i * 3]; sa += lab[i * 3 + 1]; sb += lab[i * 3 + 2]; n++; } if (n < 9) return G;
   const L0 = sl / n, A0 = sa / n, B0 = sb / n, C0 = Math.hypot(A0, B0), H0 = Math.atan2(B0, A0);
   const like = i => { const L = lab[i * 3], A = lab[i * 3 + 1], B = lab[i * 3 + 2], C = Math.hypot(A, B);
     if (L < L0 - 45 || L > L0 + 30) return false; if (C0 < 12) return Math.hypot(A - A0, B - B0) < 8;
@@ -396,9 +396,11 @@ async function seedWall(s, W = 256) { const img = $('photo'), H = Math.round(W *
     if (X < 4 || Y < 4 || X > W - 5 || Y > H - 5) continue; let m = 0, m2 = 0, n = 0;
     for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const L = lab[((Y + dy) * W + X + dx) * 3]; m += L; m2 += L * L; n++; }
     cands.push({ X, Y, v: m2 / n - (m / n) ** 2 }); }
+  // the region that holds the middle of the wall wins (the wall itself, not a side part); otherwise the biggest
+  const [mx, my] = hApply(h, .5, .5), mid = Math.round(my * H) * W + Math.round(mx * W);
   cands.sort((a, b) => a.v - b.v); let best = null, bestN = -1;
   for (const c of cands.slice(0, 6)) { const a = new Uint8Array(W * H); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) a[(c.Y + dy) * W + c.X + dx] = 1;
-    const G = await gridOf(await refineMask({ W, H, a }, s)); let n = 0; for (let i = 0; i < W * H; i++) n += G.a[i]; if (n > bestN) { bestN = n; best = G; } }
+    const G = await gridOf(await refineMask({ W, H, a }, s)); let n = 0; for (let i = 0; i < W * H; i++) n += G.a[i]; if (G.a[mid]) n += W * H; if (n > bestN) { bestN = n; best = G; } }
   return best ? gridUri(best) : null; }
 // every wall, right when a photo opens: selected from the photo itself, minus any outlined floor and ceiling
 async function wallsFromPhoto() { const src0 = S.src; const FC = await Promise.all(S.surfaces.filter(x => ['floor', 'ceiling'].includes(x.kind) && x.raw).map(x => gridOf(x.raw)));
