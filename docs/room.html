@@ -368,6 +368,10 @@ function traceGrid(G) { const { W, H, a } = G, on = (x, y) => x >= 0 && y >= 0 &
   for (let it = 0; it < W * H * 2; it++) { let found = false; for (let k = 0; k < 8; k++) { const dd = (d + 6 + k) % 8, X = x + D[dd][0], Y = y + D[dd][1]; if (inB(X, Y)) { x = X; y = Y; d = dd; found = true; break; } }
     if (!found || (x === pts[0][0] && y === pts[0][1])) break; pts.push([x, y]); }
   const step = Math.max(1, Math.round(pts.length / 400)); return pts.filter((p, i) => i % step === 0).map(([px, py]) => [(px + .5) / W, (py + .5) / H]); }
+// everything except the given outlines (a wall without its own outline stops at the floor and ceiling edges)
+async function notMask(uris) { uris = uris.filter(Boolean); if (!uris.length) return null; const Gs = await Promise.all(uris.map(gridOf)); const { W, H } = Gs[0];
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), o = g.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) { const on = Gs.some(G => G.a[i]) ? 0 : 255; o.data[i * 4 + 3] = on; } g.putImageData(o, 0, 0); return c.toDataURL('image/png'); }
 async function refineMask(rawUri, s) { const G = await gridOf(rawUri); let R = refineGrid(G, s);
   if (s.kind === 'floor' || s.kind === 'ceiling') { const img = $('photo'); const c = document.createElement('canvas'); c.width = G.W; c.height = G.H; const g = c.getContext('2d'); g.filter = 'blur(1px)'; g.drawImage(img, 0, 0, G.W, G.H);
     const d = g.getImageData(0, 0, G.W, G.H).data, lab = new Float32Array(G.W * G.H * 3); for (let i = 0; i < G.W * G.H; i++) { const v = lab3(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); lab[i * 3] = v[0]; lab[i * 3 + 1] = v[1]; lab[i * 3 + 2] = v[2]; }
@@ -408,11 +412,14 @@ async function autoFit(quiet) { const src0 = S.src;
     busy(''); if (S.src !== src0) return;   // another photo was opened meanwhile
     if (!fl) { if (quiet) return; setMode('fit'); toast('Fitwell AI could not find a clear floor. Drag the green corners onto the back wall, and the orange dot to where the room lines meet.'); return; }
     const x0 = ce ? Math.max(fl.x0, ce.x0) : fl.x0, x1 = ce ? Math.min(fl.x1, ce.x1) : fl.x1, top = ce ? ce.y : Math.max(.05, fl.y - (fl.y - .1) * .8);
-    S.box = { b: [[x0, top], [x1, top], [x1, fl.y], [x0, fl.y]], vp: [(x0 + x1) / 2, top + (fl.y - top) * .5] };
-    S.surfaces.forEach(s => { s.quad = null; s.mask = null; s.raw = null; s.outline = null; });
+    // a sample keeps its checked room box and wall outlines: only floor and ceiling are re-outlined
+    const keepWalls = quiet && S.sample;
+    if (!keepWalls) { S.box = { b: [[x0, top], [x1, top], [x1, fl.y], [x0, fl.y]], vp: [(x0 + x1) / 2, top + (fl.y - top) * .5] };
+      S.surfaces.forEach(s => { s.quad = null; s.mask = null; s.raw = null; s.outline = null; }); }
     const sf = S.surfaces.find(s => s.kind === 'floor'), sc = S.surfaces.find(s => s.kind === 'ceiling');
     sf.raw = await refineMask(df.mask, sf); sf.mask = await alphaMask(sf.raw); if ((df.materials || [])[0]) sf.now = df.materials[0].type;
     if (C && ce) { sc.raw = await refineMask(dc.mask, sc); sc.mask = await alphaMask(sc.raw); }
+    for (const w of S.surfaces.filter(x => !['floor', 'ceiling'].includes(x.kind) && !x.mask)) w.mask = await notMask([sf.raw, sc.raw]);
     layout(); select(S.sel); if (quiet) { toast('Fitwell AI outlined the floor and ceiling of this photo.'); return; } setMode('fit');
     toast('Fitted by Fitwell AI. Check the green corners on the back wall and drag them if needed, then press “Fit the room” to finish.');
   } catch (e) { busy(''); if (quiet) return; setMode('fit'); toast('The model is waking up. Drag the green corners onto the back wall for now, or try ✨ Fit automatically again in a minute.'); }
