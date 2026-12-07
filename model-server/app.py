@@ -73,4 +73,4 @@ with gr.Blocks(title="Fitwell model server") as demo:
     gr.Button("GPU check", visible=False).click(gpu_check, outputs=out, api_name="gpu_check")
 
 if __name__ == "__main__":
-    demo.queue(max_size=20).launch(show_error=True)  # send the real error text to the website
+    demo.queue(max_size=20).launch(show_error=True, ssr_mode=False)  # send the real error text to the website
