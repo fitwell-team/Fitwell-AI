@@ -139,8 +139,9 @@
 
   <div id="side3d" class="hide">
     <h3>VIEW</h3>
-    <div class="tools" style="grid-template-columns:repeat(3,1fr)">
+    <div class="tools" style="grid-template-columns:repeat(4,1fr)">
       <button class="tool on" id="viewTop"><b>◇</b>Overview</button>
+      <button class="tool" id="viewPlan" title="Look straight down on the whole home"><b>▦</b>Top</button>
       <button class="tool" id="viewWalk"><b>⛶</b>Walk</button>
       <button class="tool" id="viewCeil"><b>▔</b>Ceilings</button>
     </div>
@@ -162,6 +163,9 @@
   <div class="top">
     <div class="crumb"><b id="pname">Fitwell planner</b><small id="saveState"></small></div>
     <div class="actions">
+      <button class="btn hide v3d" id="rotL" title="Turn the home 45° to the left">⟲</button>
+      <button class="btn hide v3d" id="rotR" title="Turn the home 45° to the right">⟳</button>
+      <button class="btn hide v3d" id="topBtn" title="Look straight down">Top</button>
       <button class="btn hide" id="shotBtn">Save image</button>
       <button class="btn" id="fitBtn">Fit</button>
     </div>
@@ -748,9 +752,9 @@ function init3D() {
   const ground = new THREE.Mesh(new THREE.CircleGeometry(200, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xE3E7DC, roughness: 1 }));
   ground.position.y = -0.02; ground.receiveShadow = true; scene.add(ground);
   glassMat = new THREE.MeshPhysicalMaterial({ color: 0xcfe3ee, roughness: 0.05, transmission: 0, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
-  orbit = new OrbitControls(cam, renderer.domElement); orbit.enableDamping = true; orbit.maxPolarAngle = 1.48;
+  orbit = new OrbitControls(cam, renderer.domElement); orbit.enableDamping = true; orbit.maxPolarAngle = 1.52; orbit.addEventListener('start', () => { camAnim = null; });
   plc = new PointerLockControls(cam, renderer.domElement);
-  plc.addEventListener('lock', () => { walking = true; cam.fov = 72; cam.updateProjectionMatrix(); orbit.enabled = false; for (const m of surfaces) if (m.userData.kind === 'ceiling') m.visible = true; $('cross').style.display = 'block'; $('viewWalk').classList.add('on'); $('viewTop').classList.remove('on');
+  plc.addEventListener('lock', () => { walking = true; cam.fov = 72; cam.updateProjectionMatrix(); orbit.enabled = false; for (const m of surfaces) if (m.userData.kind === 'ceiling') m.visible = true; $('cross').style.display = 'block'; viewOn('viewWalk');
     hint('Walk: W A S D or arrow keys · move the mouse to look · click a surface to change it · Esc to stop'); });
   plc.addEventListener('unlock', () => { walking = false; cam.fov = 50; cam.updateProjectionMatrix(); $('cross').style.display = 'none'; for (const m of surfaces) if (m.userData.kind === 'ceiling') m.visible = showCeil;
     const fwd = new THREE.Vector3(); cam.getWorldDirection(fwd); orbit.target.copy(cam.position).addScaledVector(fwd, 0.6); orbit.enabled = true;
@@ -763,7 +767,7 @@ function init3D() {
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.05);
     if (mode !== '3d') return;
-    if (walking) stepWalk(dt); else if (orbit.enabled) orbit.update();
+    if (walking) stepWalk(dt); else if (orbit.enabled) { if (camAnim) camAnim(); orbit.update(); }
     renderer.render(scene, cam);
   });
   resize3D();
@@ -960,13 +964,35 @@ function buildHouse() {
   listSurfaces();
 }
 
-function goOverview() {
+function goOverview(instant) {
   if (plc?.isLocked) plc.unlock();
   const box = house.userData.box, c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
   const r = Math.max(sz.x, sz.z);
-  cam.position.set(c.x + r * 0.45, r * 1.25, c.z + r * 1.1); orbit.target.set(c.x, 0.3, c.z); orbit.update();
-  $('viewTop').classList.add('on'); $('viewWalk').classList.remove('on');
+  flyTo(new THREE.Vector3(c.x + r * 0.45, r * 1.25, c.z + r * 1.1), new THREE.Vector3(c.x, 0.3, c.z), instant === true ? 0 : 600);
+  viewOn('viewTop');
   hint('Click any floor or wall to change its material · drag to turn · right-drag to move · scroll to zoom · Walk to go inside');
+}
+// smooth camera moves, so turning and switching views keeps your sense of where you are
+let camAnim = null;
+function flyTo(pos, target, ms = 600) {
+  if (!ms) { cam.position.copy(pos); orbit.target.copy(target); orbit.update(); camAnim = null; return; }
+  const p0 = cam.position.clone(), t0 = orbit.target.clone(), st = performance.now();
+  camAnim = () => { const u = Math.min(1, (performance.now() - st) / ms), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+    cam.position.lerpVectors(p0, pos, e); orbit.target.lerpVectors(t0, target, e); if (u >= 1) camAnim = null; };
+}
+function viewOn(id) { ['viewTop', 'viewPlan', 'viewWalk'].forEach(k => $(k).classList.toggle('on', k === id)); }
+function goTop() {
+  if (plc?.isLocked) plc.unlock();
+  const box = house.userData.box, c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+  const r = Math.max(sz.x, sz.z);
+  flyTo(new THREE.Vector3(c.x, r * 1.35 + 2, c.z + 0.01), new THREE.Vector3(c.x, 0, c.z));
+  viewOn('viewPlan');
+  hint('Top view · drag to turn and tilt · right-drag to move · scroll to zoom · ⟲ ⟳ turn the home');
+}
+function spin(deg) {
+  if (walking) return;
+  const t = orbit.target.clone(), off = cam.position.clone().sub(t).applyAxisAngle(new THREE.Vector3(0, 1, 0), deg * Math.PI / 180);
+  flyTo(t.clone().add(off), t, 450);
 }
 function walkInto(k) {
   const r = R.rooms[k ?? 0] || R.rooms[0]; if (!r) return;
@@ -1130,6 +1156,7 @@ function toggleCeil() {
 }
 $('viewCeil').onclick = toggleCeil;
 $('viewTop').onclick = goOverview;
+$('viewPlan').onclick = goTop; $('topBtn').onclick = goTop; $('rotL').onclick = () => spin(-45); $('rotR').onclick = () => spin(45);
 $('viewWalk').onclick = () => {
   let k = picked ? picked.userData.room : -1;
   const p = cam.position;
@@ -1150,7 +1177,7 @@ function setMode(m) {
   mode = m;
   $('checkSide').classList.toggle('hide', m !== 'check'); $('side3d').classList.toggle('hide', m !== '3d');
   ed.classList.toggle('hide', m !== 'check'); host.classList.toggle('hide', m !== '3d');
-  $('shotBtn').classList.toggle('hide', m !== '3d'); $('insp').classList.remove('show'); $('panel').classList.remove('show');
+  $('shotBtn').classList.toggle('hide', m !== '3d'); document.querySelectorAll('.v3d').forEach(b => b.classList.toggle('hide', m !== '3d')); $('insp').classList.remove('show'); $('panel').classList.remove('show');
   $('st1').classList.toggle('on', !plan); $('st2').classList.toggle('on', !!plan && m === 'check'); $('st3').classList.toggle('on', m === '3d');
   $('tip').style.display = 'none';
   if (m === 'check') { resize2D(); }
@@ -1158,7 +1185,7 @@ function setMode(m) {
 $('buildBtn').onclick = () => {
   if (!plan?.walls.length) { hint('Draw or detect some walls first.'); return; }
   if (!R.rooms.length) { hint('No closed rooms yet: every room needs walls (or doors/windows) all the way round.'); return; }
-  setMode('3d'); resize3D(); buildHouse(); goOverview();
+  setMode('3d'); resize3D(); buildHouse(); goOverview(true);
 };
 $('backBtn').onclick = () => { if (plc?.isLocked) plc.unlock(); setMode('check'); recompute(); setTool('select'); };
 
