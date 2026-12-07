@@ -330,10 +330,13 @@ function refineGrid(G, s) { const { W, H } = G; let a = G.a.slice();
   // 2. fill gaps between outlined parts: per column (floor/ceiling: across depth; walls: up and down) and per row
   // gaps up to 30% of the photo are filled (reflections, seams, a rug); bigger ones are likely furniture and stay out
   const span = (get, set, n, m) => { const gap = Math.round(m * .3); for (let i = 0; i < n; i++) { let last = -1; for (let j = 0; j < m; j++) if (get(i, j)) { if (last >= 0 && j - last > 1 && j - last <= gap) for (let k = last; k < j; k++) set(i, k); last = j; } } };
-  const b = a.slice(); span((x, y) => a[y * W + x], (x, y) => { b[y * W + x] = 1; }, W, H);
-  const c = a.slice(); span((y, x) => a[y * W + x], (y, x) => { c[y * W + x] = 1; }, H, W);
-  // a pixel is surface if both directions agree it is between surface pixels (holes and seams), or it was outlined
-  for (let i = 0; i < W * H; i++) a[i] = a[i] || (b[i] && c[i]) ? 1 : 0;
+  if (s.kind === 'floor' || s.kind === 'ceiling') { const b = a.slice(); span((x, y) => a[y * W + x], (x, y) => { b[y * W + x] = 1; }, W, H);
+    const c = a.slice(); span((y, x) => a[y * W + x], (y, x) => { c[y * W + x] = 1; }, H, W);
+    for (let i = 0; i < W * H; i++) a[i] = a[i] || (b[i] && c[i]) ? 1 : 0; }
+  // holes fully inside the surface (a reflection, a socket, a stain) are filled
+  const out = new Uint8Array(W * H), st = []; for (let x = 0; x < W; x++) st.push(x, (H - 1) * W + x); for (let y = 0; y < H; y++) st.push(y * W, y * W + W - 1);
+  while (st.length) { const i = st.pop(); if (out[i] || a[i]) continue; out[i] = 1; const x = i % W, y = (i / W) | 0; if (x > 0) st.push(i - 1); if (x < W - 1) st.push(i + 1); if (y > 0) st.push(i - W); if (y < H - 1) st.push(i + W); }
+  for (let i = 0; i < W * H; i++) if (!out[i]) a[i] = 1;
   // 3. close hairline cracks
   return morph(morph({ W, H, a }, 1, true), 1, false); }
 function lab3(r, g, b) { const f = c => { c /= 255; return c > .04045 ? Math.pow((c + .055) / 1.055, 2.4) : c / 12.92; }; const R = f(r), G = f(g), B = f(b);
@@ -341,19 +344,26 @@ function lab3(r, g, b) { const f = c => { c /= 255; return c > .04045 ? Math.pow
   const h = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; return [116 * h(Y) - 16, 500 * (h(X) - h(Y)), 200 * (h(Y) - h(Z))]; }
 /* corners and the shadowed strip along the walls are the same material, only darker: the model often leaves them out.
    Grow the outline step by step (up to ~5% of the photo) into neighbours with the surface's colour (lighter or darker is fine). */
-function growGrid(G, lab, ok) { const { W, H } = G; let a = G.a; let n = 0, sa = 0, sb = 0, sl = 0;
-  for (let i = 0; i < W * H; i++) if (a[i]) { sl += lab[i * 3]; sa += lab[i * 3 + 1]; sb += lab[i * 3 + 2]; n++; } if (n < 50) return G;
-  // same hue (angle in a*b*), lighter or darker; for low-colour surfaces (white ceilings, grey concrete) compare a*b* directly
+/* continuous surface: grow from the outlined part to every connected pixel of the same surface, step by step,
+   and only where the photo changes gently. Light falling off across a wall is gradual and is followed; a fold
+   (wall corner, pillar, step) or a break (skirting, cabinet edge, window frame) is a sudden change and stops it. */
+function growGrid(G, lab, ok) { const { W, H } = G; const a = G.a.slice(); let n = 0, sa = 0, sb = 0, sl = 0;
+  for (let i = 0; i < W * H; i++) if (a[i]) { sl += lab[i * 3]; sa += lab[i * 3 + 1]; sb += lab[i * 3 + 2]; n++; } if (n < 30) return G;
   const L0 = sl / n, A0 = sa / n, B0 = sb / n, C0 = Math.hypot(A0, B0), H0 = Math.atan2(B0, A0);
   const like = i => { const L = lab[i * 3], A = lab[i * 3 + 1], B = lab[i * 3 + 2], C = Math.hypot(A, B);
-    if (L < L0 - 45 || L > L0 + 25) return false;
-    if (C0 < 12) return Math.hypot(A - A0, B - B0) < 6;
-    let dh = Math.abs(Math.atan2(B, A) - H0); if (dh > Math.PI) dh = 2 * Math.PI - dh;
-    return dh < .38 && C > C0 * .35 && C < C0 * 1.8; };
-  for (let step = 0, R = Math.round(W * .05); step < R; step++) { const b = a.slice(); let added = 0;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (a[i] || !ok(x, y) || !like(i)) continue;
-      if ((x > 0 && a[i - 1]) || (x < W - 1 && a[i + 1]) || (y > 0 && a[i - W]) || (y < H - 1 && a[i + W])) { b[i] = 1; added++; } }
-    a = b; if (!added) break; } return { W, H, a }; }
+    if (L < L0 - 45 || L > L0 + 30) return false; if (C0 < 12) return Math.hypot(A - A0, B - B0) < 8;
+    let dh = Math.abs(Math.atan2(B, A) - H0); if (dh > Math.PI) dh = 2 * Math.PI - dh; return dh < .4 && C > C0 * .3 && C < C0 * 1.9; };
+  const Lc = i => lab[i * 3], E = new Float32Array(W * H);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x;
+    const gx = Lc(i - W + 1) + 2 * Lc(i + 1) + Lc(i + W + 1) - Lc(i - W - 1) - 2 * Lc(i - 1) - Lc(i + W - 1), gy = Lc(i + W - 1) + 2 * Lc(i + W) + Lc(i + W + 1) - Lc(i - W - 1) - 2 * Lc(i - W) - Lc(i - W + 1); E[i] = Math.hypot(gx, gy) / 8; }
+  const step = (i, j) => Math.abs(lab[i * 3] - lab[j * 3]) < 4 && Math.hypot(lab[i * 3 + 1] - lab[j * 3 + 1], lab[i * 3 + 2] - lab[j * 3 + 2]) < 4 && E[j] < 6;
+  const q = []; for (let i = 0; i < W * H; i++) if (a[i]) q.push(i);
+  for (let h = 0; h < q.length; h++) { const i = q[h], x = i % W, y = (i / W) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const k = Y * W + X;
+      if (!a[k] && ok(X, Y) && like(k) && step(i, k)) { a[k] = 1; q.push(k); } } }
+  return { W, H, a }; }
+function photoLab(W, H) { const img = $('photo'); const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.filter = 'blur(1px)'; g.drawImage(img, 0, 0, W, H);
+  const d = g.getImageData(0, 0, W, H).data, lab = new Float32Array(W * H * 3); for (let i = 0; i < W * H; i++) { const v = lab3(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); lab[i * 3] = v[0]; lab[i * 3 + 1] = v[1]; lab[i * 3 + 2] = v[2]; } return lab; }
 /* the outline drawn on the photo: the edge of the real outlined surface (largest piece), not the box guess */
 function traceGrid(G) { const { W, H, a } = G, on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && a[y * W + x];
   // largest piece
@@ -372,12 +382,16 @@ function traceGrid(G) { const { W, H, a } = G, on = (x, y) => x >= 0 && y >= 0 &
 async function notMask(uris) { uris = uris.filter(Boolean); if (!uris.length) return null; const Gs = await Promise.all(uris.map(gridOf)); const { W, H } = Gs[0];
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), o = g.createImageData(W, H);
   for (let i = 0; i < W * H; i++) { const on = Gs.some(G => G.a[i]) ? 0 : 255; o.data[i * 4 + 3] = on; } g.putImageData(o, 0, 0); return c.toDataURL('image/png'); }
-async function refineMask(rawUri, s) { const G = await gridOf(rawUri); let R = refineGrid(G, s);
-  if (s.kind === 'floor' || s.kind === 'ceiling') { const img = $('photo'); const c = document.createElement('canvas'); c.width = G.W; c.height = G.H; const g = c.getContext('2d'); g.filter = 'blur(1px)'; g.drawImage(img, 0, 0, G.W, G.H);
-    const d = g.getImageData(0, 0, G.W, G.H).data, lab = new Float32Array(G.W * G.H * 3); for (let i = 0; i < G.W * G.H; i++) { const v = lab3(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); lab[i * 3] = v[0]; lab[i * 3 + 1] = v[1]; lab[i * 3 + 2] = v[2]; }
-    const q = planeQuad(s).q, top = Math.min(q[0][1], q[1][1]) - .08, bot = Math.max(q[2][1], q[3][1]) + .08;
-    R = growGrid(R, lab, s.kind === 'floor' ? (x, y) => y / G.H > top : (x, y) => y / G.H < bot); R = refineGrid(R, s); }
-  s.outline = traceGrid(R); return gridUri(R); }
+async function refineMask(rawUri, s) { const G = typeof rawUri === 'string' ? await gridOf(rawUri) : rawUri; let R = refineGrid(G, s);
+  const lab = photoLab(G.W, G.H), q = planeQuad(s).q, top = Math.min(q[0][1], q[1][1]) - .08, bot = Math.max(q[2][1], q[3][1]) + .08;
+  const cx = q.reduce((t, p) => t + p[0], 0) / 4, cy = q.reduce((t, p) => t + p[1], 0) / 4, qq = q.map(([x, y]) => [cx + (x - cx) * 1.04, cy + (y - cy) * 1.04]);
+  const ok = s.kind === 'floor' ? (x, y) => y / G.H > top : s.kind === 'ceiling' ? (x, y) => y / G.H < bot : (x, y) => inPoly((x + .5) / G.W, (y + .5) / G.H, qq);
+  R = growGrid(R, lab, ok); R = refineGrid(R, s); s.outline = traceGrid(R); return gridUri(R); }
+// a wall with no AI outline: start from a small patch in its middle and grow over the continuous surface
+async function seedWall(s, W = 256) { const img = $('photo'), H = Math.round(W * img.naturalHeight / img.naturalWidth), a = new Uint8Array(W * H);
+  const q = quadOf(s), cx = q.reduce((t, p) => t + p[0], 0) / 4, cy = q.reduce((t, p) => t + p[1], 0) / 4, r = 3;
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const X = Math.round(cx * W) + x, Y = Math.round(cy * H) + y; if (X >= 0 && Y >= 0 && X < W && Y < H) a[Y * W + X] = 1; }
+  return refineMask({ W, H, a }, s); }
 // mean colour of the photo under a mask (to drop clicks that landed on another material)
 async function maskColour(uri) { const G = await gridOf(uri), img = $('photo'); const c = document.createElement('canvas'); c.width = G.W; c.height = G.H;
   const g = c.getContext('2d'); g.drawImage(img, 0, 0, G.W, G.H); const d = g.getImageData(0, 0, G.W, G.H).data; let r = 0, gg = 0, bb = 0, n = 0;
@@ -419,7 +433,10 @@ async function autoFit(quiet) { const src0 = S.src;
     const sf = S.surfaces.find(s => s.kind === 'floor'), sc = S.surfaces.find(s => s.kind === 'ceiling');
     sf.raw = await refineMask(df.mask, sf); sf.mask = await alphaMask(sf.raw); if ((df.materials || [])[0]) sf.now = df.materials[0].type;
     if (C && ce) { sc.raw = await refineMask(dc.mask, sc); sc.mask = await alphaMask(sc.raw); }
-    for (const w of S.surfaces.filter(x => !['floor', 'ceiling'].includes(x.kind) && !x.mask)) w.mask = await notMask([sf.raw, sc.raw]);
+    const FC = await Promise.all([sf.raw, sc.raw].filter(Boolean).map(gridOf));
+    for (const w of S.surfaces.filter(x => !['floor', 'ceiling'].includes(x.kind) && !x.mask)) { const G = await gridOf(await seedWall(w));
+      for (const F of FC) if (F.W === G.W && F.H === G.H) for (let i = 0; i < G.W * G.H; i++) if (F.a[i]) G.a[i] = 0;
+      w.raw = gridUri(G); w.outline = traceGrid(G); w.mask = await alphaMask(w.raw); }
     layout(); select(S.sel); if (quiet) { toast('Fitwell AI outlined the floor and ceiling of this photo.'); return; } setMode('fit');
     toast('Fitted by Fitwell AI. Check the green corners on the back wall and drag them if needed, then press “Fit the room” to finish.');
   } catch (e) { busy(''); if (quiet) return; setMode('fit'); toast('The model is waking up. Drag the green corners onto the back wall for now, or try ✨ Fit automatically again in a minute.'); }
