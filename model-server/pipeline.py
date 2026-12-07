@@ -284,6 +284,18 @@ class Fitwell:
         return Image.fromarray(arr[y0:y1, x0:x1]).resize((224, 224)), [int(x0), int(y0), int(x1), int(y1)]
 
     @staticmethod
+    def mask_whole(arr, m, pad=0.04):
+        """The clicked sample as a whole (its bounding box, trimmed 4% at the edges). Close-up patches of one tile look like
+        flat glaze or paint; the grid, the joints and the layout only show when the whole sample is in view."""
+        ys, xs = np.nonzero(m)
+        if len(ys) < 50: return None
+        y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+        if m[y0:y1, x0:x1].mean() < 0.6: return None                # an odd shape: the bounding box is mostly background
+        py, px = int((y1 - y0) * pad), int((x1 - x0) * pad)
+        y0, x0 = max(0, y0 + py), max(0, x0 + px); y1, x1 = max(y0 + 8, y1 - py), max(x0 + 8, x1 - px)
+        return Image.fromarray(arr[y0:y1, x0:x1]).resize((224, 224)), [int(x0), int(y0), int(x1), int(y1)]
+
+    @staticmethod
     def mask_tiles(arr, m, max_n=12):
         """Patches that cover the whole clicked surface (each at least 85% inside it), so pattern, texture and
         colour are read from all of the surface, not one spot. Returns [(crop, box), ...]."""
@@ -336,7 +348,9 @@ class Fitwell:
                 c, b = self.centre_crop(img); crops, boxes = [c], [b]
             else:
                 tiles = self.mask_tiles(np.array(img), m)       # the whole surface, not one spot
+                whole = self.mask_whole(np.array(img), m)       # the whole sample at once: tile grids, joints, layout
                 crops, boxes = [got[0]] + [t[0] for t in tiles], [got[1]] + [t[1] for t in tiles]
+                if whole is not None: crops, boxes = [whole[0]] + crops, [whole[1]] + boxes
                 mask_uri = self.mask_png(m)
         elif mode == "single":
             c, b = self.centre_crop(img); crops, boxes = [c], [b]
@@ -459,8 +473,11 @@ Fitwell._v9_group = _v9_group
 def _v10_group(self, idx, crops, boxes, O, pm, mode, top_k=5):
     """v10: the learned score ranks library materials and products; the heads say type, pattern, texture and feel."""
     v = self.v10
-    q = O["emb"][idx].mean(0); q /= np.linalg.norm(q)
-    avg = {k: O[k][idx].mean(0) for k in ("type", "pattern", "texture", "feel")}
+    w = np.ones(len(idx))
+    if mode == "point" and len(idx) > 2: w[0] = len(idx) - 1              # the whole sample counts as much as all patches
+    w = w / w.sum()
+    q = (O["emb"][idx] * w[:, None]).sum(0); q /= np.linalg.norm(q)
+    avg = {k: (O[k][idx] * w[:, None]).sum(0) for k in ("type", "pattern", "texture", "feel")}
     p = avg["type"]; mat = v["types"][int(p.argmax())]; agree = float(p.max())
     S = v["E"] @ q; best = np.argsort(-S)[:top_k]
     qlab = np.mean([SIM.lab_mean(crops[i]) for i in idx], 0)
