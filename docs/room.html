@@ -336,7 +336,11 @@ function refineGrid(G, s) { const { W, H } = G; let a = G.a.slice();
   // holes fully inside the surface (a reflection, a socket, a stain) are filled
   const out = new Uint8Array(W * H), st = []; for (let x = 0; x < W; x++) st.push(x, (H - 1) * W + x); for (let y = 0; y < H; y++) st.push(y * W, y * W + W - 1);
   while (st.length) { const i = st.pop(); if (out[i] || a[i]) continue; out[i] = 1; const x = i % W, y = (i / W) | 0; if (x > 0) st.push(i - 1); if (x < W - 1) st.push(i + 1); if (y > 0) st.push(i - W); if (y < H - 1) st.push(i + W); }
-  for (let i = 0; i < W * H; i++) if (!out[i]) a[i] = 1;
+  // only small holes (a socket, a reflection): a window or a door inside a wall is a big hole and stays out
+  const seen = new Uint8Array(W * H), lim = W * H * .004;
+  for (let i0 = 0; i0 < W * H; i0++) { if (out[i0] || a[i0] || seen[i0]) continue; const part = [i0], st2 = [i0]; seen[i0] = 1;
+    while (st2.length) { const i = st2.pop(), x = i % W, y = (i / W) | 0; for (const k of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]) if (k >= 0 && !out[k] && !a[k] && !seen[k]) { seen[k] = 1; part.push(k); st2.push(k); } }
+    if (part.length <= lim) for (const i of part) a[i] = 1; }
   // 3. close hairline cracks
   return morph(morph({ W, H, a }, 1, true), 1, false); }
 function lab3(r, g, b) { const f = c => { c /= 255; return c > .04045 ? Math.pow((c + .055) / 1.055, 2.4) : c / 12.92; }; const R = f(r), G = f(g), B = f(b);
