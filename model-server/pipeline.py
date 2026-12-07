@@ -267,6 +267,9 @@ class Fitwell:
             a = m.mean()
             s2 = s - (0.3 if a < 0.004 or a > 0.6 else 0)
             if s2 > best_s: best, best_s = m, s2
+        # the largest sensible answer (often the whole sample when the best one is a single tile), for the whole view
+        ok = [m for m, s in zip(masks, scores) if 0.004 <= m.mean() <= 0.6 and s > 0.6]
+        self._point_whole = max(ok, key=lambda m: m.sum()) if ok else best
         return best
 
     @staticmethod
@@ -348,7 +351,9 @@ class Fitwell:
                 c, b = self.centre_crop(img); crops, boxes = [c], [b]
             else:
                 tiles = self.mask_tiles(np.array(img), m)       # the whole surface, not one spot
-                whole = self.mask_whole(np.array(img), m)       # the whole sample at once: tile grids, joints, layout
+                big = getattr(self, "_point_whole", None)
+                if big is None or big.shape != m.shape or big.sum() < m.sum(): big = m
+                whole = self.mask_whole(np.array(img), big)     # the whole sample at once: tile grids, joints, layout
                 crops, boxes = [got[0]] + [t[0] for t in tiles], [got[1]] + [t[1] for t in tiles]
                 if whole is not None: crops, boxes = [whole[0]] + crops, [whole[1]] + boxes
                 mask_uri = self.mask_png(m)
