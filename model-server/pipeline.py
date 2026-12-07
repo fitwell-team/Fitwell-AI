@@ -366,6 +366,17 @@ class Fitwell:
             for i, s in zip(idx, sub): gid[i] = nxt + s
             nxt += int(max(sub)) + 1
         if mode == "point": gid[:] = 0                      # all patches are the one surface that was clicked
+        elif self.v9 and len(crops) > 1:
+            # same type but clearly different colour (green zellige next to white tile) = two materials
+            labs = np.array([SIM.lab_mean(c) for c in crops]); g2 = gid.copy(); nxt = int(gid.max()) + 1
+            for g in sorted(set(gid)):
+                idx = np.where(gid == g)[0]
+                if len(idx) < 2: continue
+                sub = AgglomerativeClustering(n_clusters=None, distance_threshold=20.0, linkage="average").fit_predict(labs[idx])
+                for i, sb in zip(idx, sub):
+                    if sb: g2[i] = nxt + sb - 1
+                nxt += int(sub.max())
+            gid = g2
         groups = []
         for g in sorted(set(gid)):
             idx = np.where(gid == g)[0]; mat = cats[idx[0]][0]
