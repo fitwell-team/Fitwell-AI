@@ -95,6 +95,8 @@
     <div class="panel">
       <div class="k" id="selName">Floor</div>
       <div class="muted" style="font-size:12px;margin-bottom:8px" id="selMeta"></div>
+      <div class="slider" id="tileRow" title="How big one picture of the material is in the room: smaller = smaller boards and tiles">Scale <input type="range" id="tile" min="0.1" max="2.5" step="0.05"><b id="tileV">—</b></div>
+      <div class="slider">Room light <input type="range" id="light" min="0" max="1" step="0.05" value="0.8"></div>
       <div class="tabs"><button data-tab="mat" class="on">Materials</button><button data-tab="web">From Pinterest / Google</button><button data-tab="lib">My library</button></div>
       <div id="tab-mat"><div class="paints" id="paints"></div><div class="grid" id="mats"></div></div>
       <div id="tab-web" style="display:none">
@@ -104,8 +106,6 @@
         <div class="found" id="found"></div>
       </div>
       <div id="tab-lib" style="display:none"><div class="grid" id="libGrid"></div></div>
-      <div class="slider" id="tileRow">Tile size <input type="range" id="tile" min="0.1" max="2.5" step="0.05"><b id="tileV">—</b></div>
-      <div class="slider">Room light <input type="range" id="light" min="0" max="1" step="0.05" value="0.8"></div>
     </div>
   </div>
 </main>
@@ -155,6 +155,14 @@ function shadeFor(s, q) { if (!LIGHT) buildLight(); if (!LIGHT) return null; con
   g.putImageData(o, 0, 0); return LIGHT.cache[key] = c.toDataURL('image/jpeg', .85); }
 function quadOf(s) { return s.quad || boxQuads(S.box)[s.kind]; }
 function dimsOf(s) { const [L, W, H] = S.dims; return s.kind === 'floor' || s.kind === 'ceiling' ? [W, L] : s.kind === 'back' ? [W, H] : [L, H]; }
+/* the real size the texture is spread over. The back wall the model finds is often narrower than the room
+   (an alcove, a bay), so its width is measured from the photo: same distance as its height, which you entered.
+   The depth comes from the wall's size in the photo and a usual phone lens (about 65° across). */
+function texDims(s) { const img = $('photo'); if (!S.box || !img.naturalWidth) return dimsOf(s);
+  const [TL, TR, BR, BL] = S.box.b, iw = img.naturalWidth, ih = img.naturalHeight, Hm = S.dims[2];
+  const hPx = ((BL[1] - TL[1]) + (BR[1] - TR[1])) / 2 * ih, wPx = ((TR[0] - TL[0]) + (BR[0] - BL[0])) / 2 * iw; if (hPx < 8 || wPx < 8) return dimsOf(s);
+  const backW = wPx / hPx * Hm, Z0 = 0.78 * iw * Hm / hPx, D = Math.min(Z0 * 0.75, S.dims[0] * 1.5);
+  return s.kind === 'floor' || s.kind === 'ceiling' ? [backW, D] : s.kind === 'back' ? [backW, Hm] : [D, Hm]; }
 function autoM2(s) { const [u, v] = dimsOf(s); return +(u * v).toFixed(1); }
 
 /* ---------- photo ---------- */
@@ -181,7 +189,7 @@ function layout() {
   st.querySelectorAll('.layer,.hd').forEach(e => e.remove());
   const guide = $('guide'); guide.setAttribute('viewBox', `0 0 ${W} ${H}`); guide.innerHTML = '';
   if (!S.before) for (const s of S.surfaces) {
-    if (!s.on || !s.finish) continue; const pq = planeQuad(s), q = pq.q.map(([x, y]) => [x * W, y * H]); const [u0, v] = dimsOf(s), u = u0 * pq.sx, f = s.finish;
+    if (!s.on || !s.finish) continue; const pq = planeQuad(s), q = pq.q.map(([x, y]) => [x * W, y * H]); const [u0, v] = texDims(s), u = u0 * pq.sx, f = s.finish;
     const L = document.createElement('div'); L.className = 'layer';
     if (s.mask) { L.style.webkitMaskImage = L.style.maskImage = `url(${s.mask})`; }
     const P = document.createElement('div'); P.className = 'plane'; P.style.transform = homography(q);
