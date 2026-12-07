@@ -64,11 +64,12 @@ def check_internet():
 def find_photos(limit=None):
     """The checked photo folders, wherever the dataset was mounted (each folder has credits.csv)."""
     roots = ["/kaggle/input", "/content", WORK, "/tmp/mp/clean"]
-    for r in roots:
-        for z in glob.glob(f"{r}/**/fitwell_material_photos*.zip", recursive=True):
-            d = os.path.join(CACHE, "photos"); os.makedirs(d, exist_ok=True)
-            if not os.listdir(d): zipfile.ZipFile(z).extractall(d)
-            roots.insert(0, d)
+    zips = [z for r in roots if os.path.isdir(r)
+            for z in glob.glob(f"{r}/*.zip") + glob.glob(f"{r}/*/*.zip") if "fitwell_material_photos" in os.path.basename(z)]
+    if zips:                                   # Colab: the zip uploaded as it is
+        d = os.path.join(CACHE, "photos"); os.makedirs(d, exist_ok=True)
+        if not os.listdir(d): zipfile.ZipFile(zips[0]).extractall(d)
+        roots = [d] + roots
     seen, out = set(), []
     for r in roots:
         for c in sorted(glob.glob(f"{r}/**/credits.csv", recursive=True)):
