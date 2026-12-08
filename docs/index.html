@@ -737,14 +737,14 @@ function clickMark(nx,ny){const el=$('#insp');el.querySelectorAll('.clk').forEac
 function photoBlob(){const im=S.img,k=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
 let ptSeq=0;
 async function aiPoint(nx,ny){if(!S.img)return;const seq=++ptSeq,src0=S.upSrc;S._wand=true;clearWand();clickMark(nx,ny);
- S.region={x:Math.max(0,nx-.05),y:Math.max(0,ny-.05),w:.1,h:.1};S.surface=ny>.62?'floor':'wall';
+ S.region={x:Math.max(0,nx-.05),y:Math.max(0,ny-.05),w:.1,h:.1};S.surface=S.imgKey!=='upload'?(ny>.58?'floor':S.surface):(ny<.5?'wall':ny>.7?'floor':S.surface);
  S.ai={key:'pt',status:'loading',point:true};drawSel();S.patternLocked=false;analyse(false);
  try{const blob=await photoBlob();const c=await fwConnect();
   const res=await Promise.race([c.predict('/analyze',{image:blob,mode:'point',x:nx,y:ny}),new Promise((_,j)=>setTimeout(()=>j(Error('The model took too long. It may be waking up: try again in a minute.')),180000))]);
   if(seq!==ptSeq||S.upSrc!==src0)return;let d=res.data[0];if(typeof d==='string')d=JSON.parse(d);const g=(d.materials||[])[0];
   if(!g){S.ai={key:'pt',status:'error',msg:'The model could not cut out a material there. Try clicking the middle of a sample.'};renderResults();return}
   if(d.mask)await showMask(d.mask);
-  const b=(g.samples&&g.samples[0]&&g.samples[0].box)||null;if(b&&d.width){S.region={x:b[0]/d.width,y:b[1]/d.height,w:(b[2]-b[0])/d.width,h:(b[3]-b[1])/d.height};const top=S.region.y,bot=S.region.y+S.region.h;S.surface=top>.5&&bot>.85?'floor':(top<.35||S.region.h>S.region.w*.9)?'wall':S.surface}
+  const b=(g.samples&&g.samples[0]&&g.samples[0].box)||null;if(b&&d.width){S.region={x:b[0]/d.width,y:b[1]/d.height,w:(b[2]-b[0])/d.width,h:(b[3]-b[1])/d.height}}
   S.ai={key:aiKey(),status:'ok',type:g.type,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],products:g.products,read:g.read,model:d.model,point:true};setTimeout(libCheck,0);
   if(S.aiBoard&&S.aiBoard.status==='ok'){S.ai.group=S.aiBoard.groups.findIndex(x=>x.type===g.type);drawAiBoxes()}
   drawSel();S.patternLocked=false;analyse(true);toast('Fitwell AI: '+g.type)
