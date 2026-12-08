@@ -150,7 +150,7 @@
       return s.access_token; },
     // sends a one-click sign-in link by email (no password)
     async signIn(email) { const c = await account.cfg(); if (!c) throw new Error('Accounts are not set up on this site yet.');
-      const back = location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html';
+      const back = BASE + 'index.html';
       const r = await fetch(c.url + '/auth/v1/otp?redirect_to=' + encodeURIComponent(back), { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, create_user: true }) });
       if (!r.ok) { let m = r.status + ''; try { const j = await r.json(); m = j.msg || j.message || j.error_description || m; } catch (e) { } throw new Error(m); } },
     signOut() { writeS(null); },
@@ -206,6 +206,36 @@
     return id; };
   lib.estimate = estimate;
 
+  // Sign-in box usable on every page, and a one-time reminder after the first save
+  const CSS = `.fwacc{position:fixed;z-index:9999;inset:0;background:rgba(10,20,8,.45);display:grid;place-items:center;font:14px/1.45 'DM Sans',system-ui,sans-serif}
+.fwacc .bx{background:#fff;color:#16200F;border-radius:18px;padding:22px 24px;width:min(400px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.fwacc h3{margin:0 0 6px;font-size:19px}.fwacc p{margin:0 0 12px;color:#5C6B57}.fwacc input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #C9D3C3;border-radius:10px;font:inherit}
+.fwacc .r{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}.fwacc button{border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;background:#EEF1EB;color:#16200F}
+.fwacc button.go{background:#5E8C3E;color:#fff}.fwacc .m{font-size:12.5px;margin-top:8px;color:#5C6B57}
+.fwnudge{position:fixed;z-index:9998;right:18px;bottom:18px;background:#17453B;color:#F6F0EB;border-radius:16px;padding:14px 16px;max-width:320px;font:13.5px/1.45 'DM Sans',system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.fwnudge b{display:block;font-size:14.5px;margin-bottom:3px}.fwnudge .r{display:flex;gap:8px;margin-top:10px}.fwnudge button{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer;background:#F6F0EB;color:#17453B}
+.fwnudge button.x{background:transparent;color:#F6F0EB;opacity:.8}`;
+  const accCss = () => { if (!document.getElementById('fwacc-css')) { const st = document.createElement('style'); st.id = 'fwacc-css'; st.textContent = CSS; document.head.appendChild(st); } };
+  const escA = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  account.panel = () => { accCss(); const u = account.user(), w = document.createElement('div'); w.className = 'fwacc';
+    w.innerHTML = u ? `<div class="bx"><h3>Your Fitwell account</h3><p>Signed in as <b>${escA(u.email || '…')}</b>. Your library, ♥ and ✕ are saved to your account and follow you to any device.</p><div class="r"><button data-k="out">Sign out</button><button class="go" data-k="close">Done</button></div></div>`
+      : `<div class="bx"><h3>Sign in to Fitwell</h3><p>Keep your library, saved materials and moodboard on every device. No password: we email you a sign-in link.</p><input type="email" placeholder="you@email.com" autocomplete="email"><div class="m"></div><div class="r"><button data-k="close">Not now</button><button class="go" data-k="send">Send link</button></div></div>`;
+    const close = () => w.remove(); w.onclick = e => { if (e.target === w) close(); };
+    w.querySelector('[data-k=close]').onclick = close;
+    const out = w.querySelector('[data-k=out]'); if (out) out.onclick = () => { account.signOut(); close(); };
+    const send = w.querySelector('[data-k=send]'); if (send) { const inp = w.querySelector('input'), m = w.querySelector('.m');
+      const go = async () => { const e = inp.value.trim(); if (!/^\S+@\S+\.\S+$/.test(e)) { m.textContent = 'Type your email address.'; return; } m.textContent = 'Sending…'; send.disabled = true;
+        try { await account.signIn(e); m.innerHTML = 'Check your inbox and open the link <b>in this browser</b>.'; send.textContent = 'Sent ✓'; } catch (er) { m.textContent = 'Could not send the link: ' + er.message; send.disabled = false; } };
+      send.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => inp.focus(), 30); }
+    document.body.appendChild(w); };
+  const nudge = () => { try { if (account.user() || localStorage.getItem('fw_nudged')) return; localStorage.setItem('fw_nudged', '1'); } catch (e) { return; }
+    setTimeout(() => { accCss(); const n = document.createElement('div'); n.className = 'fwnudge';
+      n.innerHTML = `<b>Saved to your library ♥</b>It's kept in this browser for now. Sign in to keep it on every device.<div class="r"><button data-k="in">Sign in</button><button class="x" data-k="x">Later</button></div>`;
+      n.querySelector('[data-k=in]').onclick = () => { n.remove(); account.panel(); }; n.querySelector('[data-k=x]').onclick = () => n.remove();
+      document.body.appendChild(n); setTimeout(() => n.remove(), 15000); }, 900); };
+  const _s2 = lib.save, _p2 = lib.put;
+  lib.save = item => { const was = lib.state(item.id); _s2(item); if (!was && lib.state(item.id) === 'saved') nudge(); };
+  lib.put = item => { const isNew = !read().saved[item.id]; _p2(item); if (isNew) nudge(); };
   window.FW = { lib, cost, model, shrink, texmatch, account };
   if (readS()) account.load();
 })();

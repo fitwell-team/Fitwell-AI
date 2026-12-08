@@ -78,7 +78,7 @@
   <h3>4 · ROUGH COST</h3>
   <div class="total" id="total"></div>
   <p class="note">Rough estimate · work in progress. Material + fitting + waste from typical Barcelona prices. Not a quote: ask suppliers for offers.</p>
-  <p class="note"><a href="./">← Fitwell home</a> · <a href="./?#search">Find products</a></p>
+  <p class="note"><a href="./">← Fitwell home</a> · <a href="./?#search">Find products</a> · <a href="#" id="accLink" onclick="FW.account.panel();return false">Sign in</a></p>
 </aside>
 <main>
   <div class="top">
@@ -337,7 +337,9 @@ function refineGrid(G, s) { const { W, H } = G; let a = G.a.slice();
     const c = a.slice(); span((y, x) => a[y * W + x], (y, x) => { c[y * W + x] = 1; }, H, W);
     for (let i = 0; i < W * H; i++) a[i] = a[i] || (b[i] && c[i]) ? 1 : 0; }
   // holes fully inside the surface (a reflection, a socket, a stain) are filled
-  const out = new Uint8Array(W * H), st = []; for (let x = 0; x < W; x++) st.push(x, (H - 1) * W + x); for (let y = 0; y < H; y++) st.push(y * W, y * W + W - 1);
+  const out = new Uint8Array(W * H), st = [];
+  // the photo edge the surface runs into (bottom for a floor, top for a ceiling) is not "outside": a dark plank or a shadow cut by it is a hole to fill
+  for (let x = 0; x < W; x++) { if (s.kind !== 'ceiling') st.push(x); if (s.kind !== 'floor') st.push((H - 1) * W + x); } for (let y = 0; y < H; y++) st.push(y * W, y * W + W - 1);
   while (st.length) { const i = st.pop(); if (out[i] || a[i]) continue; out[i] = 1; const x = i % W, y = (i / W) | 0; if (x > 0) st.push(i - 1); if (x < W - 1) st.push(i + 1); if (y > 0) st.push(i - W); if (y < H - 1) st.push(i + W); }
   // only small holes (a socket, a reflection): a window or a door inside a wall is a big hole and stays out
   const seen = new Uint8Array(W * H), lim = W * H * .004;
@@ -354,7 +356,7 @@ function lab3(r, g, b) { const f = c => { c /= 255; return c > .04045 ? Math.pow
 /* continuous surface: grow from the outlined part to every connected pixel of the same surface, step by step,
    and only where the photo changes gently. Light falling off across a wall is gradual and is followed; a fold
    (wall corner, pillar, step) or a break (skirting, cabinet edge, window frame) is a sudden change and stops it. */
-function growGrid(G, lab, ok) { const { W, H } = G; const a = G.a.slice(); let n = 0, sa = 0, sb = 0, sl = 0;
+function growGrid(G, lab, ok, jump = 0) { const { W, H } = G; const a = G.a.slice(); let n = 0, sa = 0, sb = 0, sl = 0;
   for (let i = 0; i < W * H; i++) if (a[i]) { sl += lab[i * 3]; sa += lab[i * 3 + 1]; sb += lab[i * 3 + 2]; n++; } if (n < 9) return G;
   const L0 = sl / n, A0 = sa / n, B0 = sb / n, C0 = Math.hypot(A0, B0), H0 = Math.atan2(B0, A0);
   const like = i => { const L = lab[i * 3], A = lab[i * 3 + 1], B = lab[i * 3 + 2], C = Math.hypot(A, B);
@@ -367,7 +369,10 @@ function growGrid(G, lab, ok) { const { W, H } = G; const a = G.a.slice(); let n
   const q = []; for (let i = 0; i < W * H; i++) if (a[i]) q.push(i);
   for (let h = 0; h < q.length; h++) { const i = q[h], x = i % W, y = (i / W) | 0;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const k = Y * W + X;
-      if (!a[k] && ok(X, Y) && like(k) && step(i, k)) { a[k] = 1; q.push(k); } } }
+      if (!a[k] && ok(X, Y) && like(k) && step(i, k)) { a[k] = 1; q.push(k); continue; }
+      // a thin object in front (railing bar, chair or table leg): the same floor shows again a few pixels further on
+      if (jump && dy === 0 && !a[k] && !step(i, k)) for (let t = 2; t <= jump; t++) { const X2 = x + dx * t; if (X2 < 0 || X2 >= W) break; const k2 = Y * W + X2; if (a[k2]) break;
+        if (ok(X2, Y) && like(k2) && E[k2] < 6 && Math.abs(lab[i * 3] - lab[k2 * 3]) < 9 && Math.hypot(lab[i * 3 + 1] - lab[k2 * 3 + 1], lab[i * 3 + 2] - lab[k2 * 3 + 2]) < 7) { a[k2] = 1; q.push(k2); break; } } } }
   return { W, H, a }; }
 function photoLab(W, H) { const img = $('photo'); const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.filter = 'blur(1px)'; g.drawImage(img, 0, 0, W, H);
   const d = g.getImageData(0, 0, W, H).data, lab = new Float32Array(W * H * 3); for (let i = 0; i < W * H; i++) { const v = lab3(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); lab[i * 3] = v[0]; lab[i * 3 + 1] = v[1]; lab[i * 3 + 2] = v[2]; } return lab; }
@@ -393,7 +398,7 @@ async function refineMask(rawUri, s) { const G = typeof rawUri === 'string' ? aw
   const lab = photoLab(G.W, G.H), q = planeQuad(s).q, top = Math.min(q[0][1], q[1][1]) - .08, bot = Math.max(q[2][1], q[3][1]) + .08;
   const cx = q.reduce((t, p) => t + p[0], 0) / 4, cy = q.reduce((t, p) => t + p[1], 0) / 4, qq = q.map(([x, y]) => [cx + (x - cx) * 1.04, cy + (y - cy) * 1.04]);
   const ok = s.kind === 'floor' ? (x, y) => y / G.H > top : s.kind === 'ceiling' ? (x, y) => y / G.H < bot : (x, y) => inPoly((x + .5) / G.W, (y + .5) / G.H, qq);
-  R = growGrid(R, lab, ok); R = refineGrid(R, s); s.outline = traceGrid(R); return gridUri(R); }
+  R = growGrid(R, lab, ok, s.kind === 'floor' || s.kind === 'ceiling' ? Math.max(3, Math.round(G.W * .035)) : 0); R = refineGrid(R, s); s.outline = traceGrid(R); return gridUri(R); }
 // a wall with no AI outline: start from a small patch in its middle and grow over the continuous surface
 /* a wall straight from the photo, no AI needed: try smooth spots across the wall, grow each over its continuous
    surface (stops at folds and breaks) and keep the biggest one. A pillar face or an alcove side is a separate surface. */
@@ -502,6 +507,7 @@ drop.onclick = () => { const i = document.createElement('input'); i.type = 'file
 $('webGo').onclick = () => { const u = $('webUrl').value.trim(); if (u) useWebImage(u); };
 $('pinGo').onclick = () => open('https://www.pinterest.com/search/pins/?q=' + encodeURIComponent($('webQ').value || 'interior ' + cur().name.toLowerCase() + ' material'), '_blank');
 $('gGo').onclick = () => open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent($('webQ').value || 'interior ' + cur().name.toLowerCase() + ' material'), '_blank');
+const accLabel = () => { const u = FW.account.user(), l = document.getElementById('accLink'); if (l) l.textContent = u ? 'Account: ' + (u.email || 'signed in') : 'Sign in'; }; window.addEventListener('fwaccount', accLabel); accLabel();
 function tab(t) { document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['mat', 'web', 'lib'].forEach(k => $('tab-' + k).style.display = k === t ? '' : 'none'); }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
 

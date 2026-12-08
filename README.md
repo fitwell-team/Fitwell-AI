@@ -8,11 +8,11 @@ Fitwell has three sides, one for each kind of user. It covers interior building 
 
 | Side | Who | What they do |
 |---|---|---|
-| **My home** | Homeowners | Upload a room photo, try floors, walls and ceilings, enter the m², see a rough cost against a budget, and ask suppliers for quotes |
+| **My home** | Homeowners | Upload a room photo, try floors, walls and ceilings, enter the m², see a rough cost against a budget, and ask suppliers for quotes. Keep pictures from Pinterest or Google in **My library** and use them in every tool |
 | **Design studio** | Designers | Moodboard → materials with passports · 2D plan → 3D → materials · your own OBJ/GLB → materials · a designer community |
 | **Suppliers** | Material suppliers | Material passport, stock and price for each product; quotes and bids on homeowner and designer requests |
 
-Every material picker has **♥ save** and **✕ reject**. Saved materials go to **My library**; rejected ones stop showing up.
+Every material picker has **♥ save** and **✕ reject**. Saved materials go to **My library**; rejected ones stop showing up. Sign in with your email (a one-click link, no password) to keep your library on every device.
 
 IAAC studio project by **Hetashri Kalyani** ([Shree123-gif](https://github.com/Shree123-gif)), **Samiha Abeda Nur** ([samihaabedanur](https://github.com/samihaabedanur)) and **Ugo** ([ugomegwa](https://github.com/ugomegwa)).
 
@@ -37,9 +37,9 @@ The 3D pages need a browser with WebGL (Chrome, Edge, Firefox or Safari on a lap
 
 ![My home: a listing photo with a new floor and wall](readme-images/platform/11-my-home.jpg)
 
-1. **Upload a photo** of your room, or start from one of the listing photos. **✨ Fit automatically** asks Fitwell AI to find the floor and ceiling; their edges give the back wall and side walls. You can drag the corners to correct it.
+1. **Upload a photo** of your room, or start from one of the listing photos. **✨ Fit automatically** asks Fitwell AI to find the floor and ceiling; their edges give the back wall and side walls. Each surface is then selected as one continuous piece straight from the photo: it follows gentle changes of light and stops where the surface folds or breaks (a wall corner, a skirting, a window frame). Windows and doors stay visible, the floor carries on behind thin things like railing bars and chair legs, and the green outline follows the real edge. You can drag the corners to correct it.
 2. **Enter the room size.** Fitwell fills in the m² of each surface; change any of them (for example, take away a big window).
-3. **Pick a finish** for each surface: library materials grouped by type with a €/m² range, paints, or a picture from **Pinterest or Google** (paste, drop or link).
+3. **Pick a finish** for each surface: library materials grouped by type with a €/m² range, paints, or a picture from **Pinterest or Google** (paste, drop or link). Materials are shown at real size (plank and tile size from the room dimensions).
 4. **See the rough cost** against your budget, then **ask suppliers for quotes**.
 
 ### Compare quotes
@@ -54,6 +54,18 @@ Quotes from the supplier portal come back under **My quotes**: each quote agains
 
 Fitwell AI reads the picture, and the **Fitwell texture library** gives a second opinion (colour, grain and speckle against 43 library textures). The model has no terrazzo type and often says marble; when the library is clearly closer to terrazzo, Fitwell says so and prices it as terrazzo.
 
+### My library
+
+Saw a material you love on Pinterest or Google? Copy the picture and press **Ctrl+V** on the **My library** page (or drop it, choose a file, or paste its link). Fitwell AI reads it:
+
+- **What it is:** material type, pattern, texture, colour and feel (for example *Terrazzo · chips / speckles · polished · natural, warm*).
+- **Typical properties for that material:** cost per m² fitted, carbon (kg CO₂e/m²) and fire class. These are estimates for the material type, not product data, and are labelled so.
+- **The closest real products** from Barcelona suppliers, with price, carbon, fire class, lead time and distance, and their material passport.
+
+From the library, each picture can be **tried on your room photo**, used in the **2D plan → 3D** and **3D Studio** (a *My library* group at the top of the material list), put on **My moodboard** (download it, or search materials from the whole moodboard), or used to **find similar** materials.
+
+Without an account the library is kept in the browser. **Signed in** (email link, Supabase Auth), it is saved to your account and follows you to any device; each user can only see their own items ([`supabase/library.sql`](supabase/library.sql), row-level security).
+
 ## Design studio: for designers
 
 | Plan → 3D → materials, with cost | Your own OBJ → materials |
@@ -61,7 +73,7 @@ Fitwell AI reads the picture, and the **Fitwell texture library** gives a second
 | ![Floor plan to 3D](readme-images/platform/14-plan-to-3d.jpg) | ![3D Studio with an OBJ](readme-images/platform/15-3d-studio-obj.jpg) |
 
 - **Moodboard → materials:** upload a moodboard, click a material, get the closest real materials with a **material passport** and products from suppliers near the site (details below).
-- **2D plan → 3D:** upload a floor plan; Fitwell builds the rooms in 3D. Click any floor or wall to change its material; the rough cost updates.
+- **2D plan → 3D:** upload a floor plan; Fitwell builds the rooms in 3D. Look from the top or rotate with the mouse to see any angle. Click any floor or wall to change its material; the rough cost updates.
 - **3D Studio:** draw floors and walls, or upload an **OBJ (+MTL), GLB or GLTF** from Rhino, SketchUp or Revit. Fitwell splits it into floors, walls and ceilings you can re-finish.
 - **Community:** designers follow each other, like and comment on boards, and reuse palettes. It is shared live between everyone on Fitwell (Supabase).
 
@@ -128,13 +140,17 @@ Fitwell uses AI in two places: **recognising materials** in photos, and **rankin
 
 It runs on a Hugging Face Space: [HetaKalyani/fitwell-model-server](https://huggingface.co/spaces/HetaKalyani/fitwell-model-server). The code is in [`model-server/`](model-server/), and its README explains the API.
 
+The live model is **Fitwell v10** (older versions v9 and v8 stay as fall-backs if the v10 files are missing).
+
 | Step | What happens | Model |
 |---|---|---|
-| Cut out | Finds every sample on a mood board, or the one region under a click | SAM, `facebook/sam-vit-base` |
-| Describe | Turns each cut-out into a texture description (a feature vector) | DINOv2-small, `facebook/dinov2-small` |
-| Recognise | Maps that description to one of 13 material types: Ceramic, Concrete, Fabric, Ground, Leather, Marble, Metal, Misc, Plaster, Plastic, Stone, Terracotta, Wood | **Fitwell head**, trained by the team on MINC-2500 and MatSynth |
-| Match | Finds the 5 closest of **3,246 open-licence (CC0) materials** (half Fitwell head, half DINOv2), then re-ranks by colour | Fitwell index |
+| Cut out | Finds every sample on a mood board, or the region under a click. For a click it also takes the largest sensible region, so a whole tile sample is read, not just one tile | SAM, `facebook/sam-vit-base` |
+| Describe | Turns each cut-out into a texture description, plus colour measured from the pixels (CIELAB) | DINOv2-base, `facebook/dinov2-base` |
+| Read | Five readings from one model: **material type** (17: Ceramic, Concrete, Fabric, Ground, Leather, Marble, Metal, Misc, Plaster, Plastic, Stone, Terracotta, Wood, Terrazzo, Zellige, Microcement, Wall panel), **pattern** (14, e.g. veined, chips / speckles, herringbone, hexagon), **texture** (6, e.g. polished, rough / porous), **colour**, and **look and feel** (12, e.g. warm, minimal, rustic) | **Fitwell v10 head**, trained by the team ([`training/v10/`](training/v10/)) |
+| Match | Finds the closest materials and supplier products to the 256-number v10 description, then re-ranks by colour | Fitwell index |
 | Check | Flags cut-outs that are probably objects (a cup, a plant, a label), not materials | CLIP, `openai/clip-vit-base-patch32` |
+
+**Training data for v10:** MINC-2500 and MatSynth, plus **620 photos in 33 folders** collected and checked by the team (zellige, terrazzo, microcement, wall panels, herringbone, porcelain looks and more). Each folder gives the type, pattern and texture. The look-and-feel head learns from CLIP, used as a teacher. The team's photos are used for training and testing only and are not published on the site.
 
 Each match comes with a **material passport**: name, description, source and licence.
 
@@ -142,7 +158,7 @@ Each match comes with a **material passport**: name, description, source and lic
 
 **How well it works.** On a real mood board (photo of physical samples), it named the marble, wood, ceramic mosaic and plaster correctly. It struggles with:
 
-- Materials outside its 13 types. Terrazzo has no type of its own and is often read as marble, plaster or stone; the website checks these reads against the texture library (see My home). Paper and card are read as metal or plaster.
+- Types with few training photos: microcement, polished concrete, wainscot and slatted panels, cork, modern zellige and octagon tiles are the weakest. More photos for these are planned for v10.1. Paper and card are read as metal or plaster.
 - Glazed or painted objects. A glazed plate was read as fabric.
 - Very small or blurry samples.
 
@@ -164,6 +180,7 @@ The 3D room pipeline ([`room3d/`](room3d/)) uses MoGe-2 for depth, SAM 3 for sur
 | [`model-server/`](model-server/) | **The Fitwell model** as a Gradio app. The same files run the Hugging Face Space |
 | [`room3d/`](room3d/) | Photo, scan or floor plan → clickable 3D room (`build_room.py`), its viewer and planner |
 | [`data/`](data/) | Barcelona vendor catalogue (`vendor_catalog.json`) and the scripts that build it |
+| [`supabase/`](supabase/) | Database setup: `community.sql` (designer community) and `library.sql` (My library accounts) |
 | [`web/`](web/) | Next.js version of the upload pages, calling the model server |
 | [`fitwell-v2/`](fitwell-v2/) | Ugo's material finder app and vendor catalogue |
 | [`fitwell-dms/`](fitwell-dms/) | Apple DMS46 material segmentation, used by `room3d` |
@@ -183,6 +200,7 @@ The 3D room pipeline ([`room3d/`](room3d/)) uses MoGe-2 for depth, SAM 3 for sur
 
 - **Website:** Render deploys `docs/` automatically on every merge to `main` (static site `fitwell-site`, see [`render.yaml`](render.yaml)).
 - **Model:** copy changed files from `model-server/` to the Space (**Files → Contribute → Upload files**). The Space restarts by itself.
+- **Accounts (once):** in Supabase, run [`supabase/library.sql`](supabase/library.sql) in the SQL Editor, turn on **Email** under Authentication → Sign In / Providers, and set the Site URL and a redirect URL to `https://fitwell-ai-web.onrender.com/index.html` under Authentication → URL Configuration. The project URL and public key go in `docs/fw-config.js`.
 
 ## Data and licences
 
@@ -201,7 +219,8 @@ MatSynth also contains non-commercial (CC BY-NC-ND) materials. Fitwell uses only
 - The product catalogue on Match is 49 sample products from 18 Barcelona suppliers. Supplier offers, the demo supplier replies in My quotes and the community accounts are **demo data**, labelled on the page.
 - Costs are **rough estimates, work in progress**: typical €/m² ranges for supply and fitting per material type, plus waste. The m² are entered by the user.
 - Stock is not verified. Fire classes are typical values for the material type: always ask the supplier for the Declaration of Performance.
-- The model recognises 13 material types (see above). Results are a starting point for the designer, not a specification.
+- The model recognises 17 material types (see above). Results are a starting point for the designer, not a specification.
+- Room photo surfaces are found from the photo itself; very busy or dark photos may need the corners adjusted by hand.
 
 ## Licence
 
