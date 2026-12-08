@@ -124,6 +124,15 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--teal);border-col
 .pc .meta{font-size:12.5px;color:var(--mute)}
 .pc .fx{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .pc.fail{opacity:.55}
+.libdrop{margin-top:8px;border:2px dashed #C9D3C3;border-radius:14px;padding:18px;text-align:center;font-size:14px;color:#3E4A3B;background:#FBFCF9}.libdrop.over{border-color:#5E8C4A;background:#F0F6EC}
+.libpics{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.lp{background:#fff;border-radius:18px;overflow:hidden;border:1px solid #E3E8DF}.lp .ph{height:190px;background-size:cover;background-position:center;position:relative}
+.lp .bd{padding:12px 14px}.lp .nm{font-size:16px;font-weight:600}.lp .rd{font-size:13px;margin-top:4px;line-height:1.5}.lp .es{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.lp .es div{background:#F3F6F0;border-radius:10px;padding:6px 8px;font-size:11.5px;color:#5C6B57}.lp .es b{display:block;font-size:13px;color:#17453B}
+.lp .pr{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:6px 0;border-top:1px solid #EEF1EB}.lp .pr .sw{width:34px;height:34px;border-radius:8px;background-size:cover;flex:0 0 auto}
+.lp .pr .t{flex:1;min-width:0}.lp .pr small{display:block;color:#5C6B57}.lp .fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mbstrip{display:flex;gap:8px;overflow-x:auto;margin-top:10px}.mbstrip div{width:90px;height:90px;border-radius:10px;background-size:cover;background-position:center;flex:0 0 auto;position:relative}
+.mbstrip button{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:#fff;font-size:11px;padding:0;cursor:pointer}
 .grid.sm{grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px}.grid.sm .pc .im{height:92px}.grid.sm .pc .nm{font-size:14px}.grid.sm .pc .bd{padding:10px 12px}
 .why{font-size:12px;color:var(--tealD);margin-top:4px}
 .clusters{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -313,8 +322,17 @@ a.whoc:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(23,69,59,.12
 
 <!-- LIBRARY -->
 <section class="view" id="v-library"><div class="wrap">
-  <div class="res-head"><div><div class="k">My library</div><h2 style="font-size:34px;margin-top:4px">Materials I love, and ones I don't</h2></div><span class="muted" style="max-width:380px;font-size:13px">Tap ♥ or ✕ on any material in any Fitwell tool. Rejected materials stop showing up in your results.</span></div>
-  <div class="k" style="margin:6px 0 8px">Saved ♥</div><div class="libg" id="libSaved"></div>
+  <div class="res-head"><div><div class="k">My library</div><h2 style="font-size:34px;margin-top:4px">Pictures and materials I love</h2></div><div id="acct" class="card" style="padding:12px 14px;max-width:420px;font-size:13px"></div></div>
+  <div class="card" style="padding:16px 18px;margin-bottom:18px">
+    <div class="k">Add a picture from Pinterest or Google</div>
+    <div class="libdrop" id="libDrop"><b>Saw a material you love online?</b> Right-click the picture → <b>Copy image</b>, then press <b>Ctrl+V</b> on this page. Or drop it here, or <label style="text-decoration:underline;cursor:pointer">choose a file<input type="file" id="libFile" accept="image/*" multiple hidden></label>.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="libUrl" placeholder="…or paste the picture's link" style="flex:2;min-width:220px"><button class="btn gh sm" id="libUrlGo">Add</button>
+      <input id="libQ" placeholder="Search e.g. terrazzo floor" style="flex:1;min-width:180px"><button class="btn gh sm" id="libPin">Pinterest ↗</button><button class="btn gh sm" id="libGoo">Google ↗</button></div>
+    <p class="muted" style="font-size:12px;margin-top:8px">Fitwell AI reads each picture: material, pattern, texture, colour and feel, typical cost, carbon and fire class, and the closest products from Barcelona suppliers. Use it in every tool: your room photo, the 3D plan, 3D Studio, your moodboard, and the material search.</p>
+  </div>
+  <div id="mbWrap" class="card" style="padding:14px 18px;margin-bottom:18px;display:none"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="k" style="margin:0">My moodboard</div><span class="muted" style="font-size:12px" id="mbN"></span><span style="flex:1"></span><button class="btn sm cu" id="mbFind">Find materials in my moodboard</button><button class="btn gh sm" id="mbDl">Download</button><button class="btn gh sm" id="mbClear">Clear</button></div><div class="mbstrip" id="mbStrip"></div></div>
+  <div class="k" style="margin:6px 0 8px">My pictures</div><div class="libpics" id="libPics"></div>
+  <div class="k" style="margin:22px 0 8px">Saved ♥ materials and products</div><div class="libg" id="libSaved"></div>
   <div class="k" style="margin:22px 0 8px">Rejected ✕</div><div class="libg" id="libRej"></div>
 </div></section>
 
@@ -1291,7 +1309,58 @@ $('#portSHadd').onclick=()=>{const v=$('#portVendor').value,n=$('#portSHname').v
 if(new URLSearchParams(location.search).get('portal')){document.body.classList.add('portal');if(!location.hash||location.hash==='#home')location.hash='#portal'}
 function renderLibrary(){const d=FW.lib.all();const tile=t=>`<div class="libi"><div class="ph" style="background-image:url('${t.thumb||t.src||''}')${t.color?';background:'+t.color:''}"></div><div class="t">${esc(t.name)}<small>${t.vendor?esc(t.vendor)+' · ':''}${t.price?'€'+t.price+'/m² · ':''}${t.from==='web'?'from the web':t.from==='catalogue'?'supplier product':'texture'}</small></div></div>`;
  const fill=(el,list,kind)=>{el.innerHTML=list.length?'':`<p class="muted">${kind==='s'?'Nothing saved yet. Tap ♥ on a material in search, My home, the 2D plan or 3D Studio.':'Nothing rejected.'}</p>`;list.forEach(t=>{const w=document.createElement('div');w.innerHTML=tile(t);const c=w.firstChild;c.appendChild(FW.lib.buttons(t,renderLibrary));el.appendChild(c)})};
- fill($('#libSaved'),Object.values(d.saved),'s');fill($('#libRej'),Object.values(d.rejected),'r')}
+ fill($('#libSaved'),Object.values(d.saved).filter(t=>t.kind!=='image'),'s');fill($('#libRej'),Object.values(d.rejected),'r');renderAccount();renderPics();renderMB()}
+/* ---------- My library: account, pictures from Pinterest / Google, moodboard ---------- */
+function renderAccount(){const u=FW.account.user(),el=$('#acct');if(!el)return;
+ if(u){el.innerHTML=`Signed in as <b>${esc(u.email||'…')}</b>. Your library is saved to your account and follows you to any device. <button class="btn gh sm" id="acOut" style="margin-left:6px">Sign out</button>`;$('#acOut').onclick=()=>{FW.account.signOut();toast('Signed out. Your library stays in this browser.');renderLibrary()};return}
+ el.innerHTML=`<b>Keep your library on every device.</b> Sign in with your email, no password: we send you a link.<div style="display:flex;gap:6px;margin-top:8px"><input id="acMail" type="email" placeholder="you@email.com" style="flex:1"><button class="btn sm cu" id="acGo">Send link</button></div><div class="muted" id="acMsg" style="margin-top:6px;font-size:12px"></div>`;
+ $('#acGo').onclick=async()=>{const m=$('#acMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){$('#acMsg').textContent='Type your email address.';return}$('#acMsg').textContent='Sending…';
+  try{await FW.account.signIn(m);$('#acMsg').innerHTML='Check your inbox: open the link <b>in this browser</b> to sign in.'}catch(e){$('#acMsg').textContent='Could not send the link: '+e.message}}}
+window.addEventListener('fwaccount',()=>{if($('#v-library').classList.contains('on'))renderAccount()});
+window.addEventListener('fwlib',()=>{if($('#v-library').classList.contains('on'))renderLibrary()});
+
+function renderPics(){const el=$('#libPics');if(!el)return;const L=FW.lib.images();
+ if(!L.length){el.innerHTML='<p class="muted">No pictures yet. Copy a picture on Pinterest or Google and press Ctrl+V here.</p>';return}
+ const mb=getMB(),rng=a=>a?`${a[0]}–${a[1]}`:'—';
+ el.innerHTML=L.map(t=>{const e=t.est,rd=t.read||{};const prods=(t.products||[]).map(q=>({p:P.find(x=>x.id===q.id),s:q.score})).filter(q=>q.p).slice(0,3);
+  return`<div class="lp" data-img="${t.id}"><div class="ph" style="background-image:url('${t.src}')"><span class="pill" style="left:10px;background:#17453B;color:#F6F0EB">${esc((t.from||'web').toUpperCase())}</span></div><div class="bd">
+  <div class="nm">${esc(t.type||'Reading…')}</div>
+  <div class="rd">${t.status==='reading'?'<span class="muted">Fitwell AI is reading this picture… (about 20 s, longer if the model is asleep)</span>':t.status==='error'?`<span style="color:#9E4A30">Could not read it: ${esc(t.error||'')}</span> <button class="btn gh sm" data-reread="${t.id}">Try again</button>`:`Pattern <b>${esc((rd.pattern||'').toLowerCase())}</b> · texture <b>${esc((rd.texture||'').toLowerCase())}</b>${rd.feel&&rd.feel.length?` · feels <b>${esc(rd.feel.join(', '))}</b>`:''}${t.colour?` · <span style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${t.colour};vertical-align:-1px"></span>`:''}`}</div>
+  ${e?`<div class="es"><div>Cost, fitted<b>€${rng([e.cost.lo,e.cost.hi])}/m²</b></div><div>Carbon<b>${rng(e.carbon)} kg/m²</b></div><div>Fire class<b style="font-size:11.5px">${esc(e.fire||'—')}</b></div></div><div class="muted" style="font-size:11px;margin-top:4px">Typical for ${esc(e.label.toLowerCase())}: estimates, not product data.</div>`:''}
+  ${prods.length?`<div class="k" style="margin:10px 0 2px;font-size:11px">Closest products near Barcelona</div>`+prods.map(q=>`<div class="pr"><div class="sw" style="background-image:url(${makeTex(q.p)})"></div><div class="t"><b>${esc(q.p.name)}</b><small>€${q.p.price}/m² · ${q.p.carbon} kg CO₂e/m² · fire ${esc(fireOf(q.p))} · ${q.p.lead} days · ${q.p.dist} km</small></div><button class="btn gh sm" data-pass="${q.p.id}">Passport</button><button class="btn sm ${S.board.includes(q.p.id)?'':'cu'}" data-add="${q.p.id}">${S.board.includes(q.p.id)?'✓':'+'}</button></div>`).join(''):''}
+  <div class="fx"><a class="btn sm cu" href="./room.html?lib=${encodeURIComponent(t.id)}">Try on my photo</a><a class="btn gh sm" href="./planner/?lib=${encodeURIComponent(t.id)}">Use in 3D plan</a><a class="btn gh sm" href="./editor.html?lib=${encodeURIComponent(t.id)}">3D Studio</a>
+   <button class="btn gh sm" data-mb="${t.id}">${mb.includes(t.id)?'On moodboard ✓':'Add to moodboard'}</button><button class="btn gh sm" data-find="${t.id}">Find similar</button><button class="btn gh sm" data-del="${t.id}" title="Remove from my library">Remove</button></div></div></div>`}).join('');
+ el.querySelectorAll('[data-pass]').forEach(b=>b.onclick=()=>passport(b.dataset.pass));
+ el.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{toggleBoard(b.dataset.add);renderPics()});
+ el.querySelectorAll('[data-mb]').forEach(b=>b.onclick=()=>{const m=getMB(),i=m.indexOf(b.dataset.mb);i>=0?m.splice(i,1):m.push(b.dataset.mb);setMB(m);renderPics();renderMB()});
+ el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Remove this picture from your library?')){FW.lib.remove(b.dataset.del);setMB(getMB().filter(x=>x!==b.dataset.del))}});
+ el.querySelectorAll('[data-find]').forEach(b=>b.onclick=async()=>{const t=FW.lib.all().saved[b.dataset.find];const bl=await (await fetch(t.src)).blob();fileToImage(new File([bl],'library.jpg',{type:'image/jpeg'}))});
+ el.querySelectorAll('[data-reread]').forEach(b=>b.onclick=()=>{const t=FW.lib.all().saved[b.dataset.reread];FW.lib.addImage(t.src,{from:t.from,url:t.url})})}
+function getMB(){try{return JSON.parse(localStorage.getItem('fw_moodboard')||'[]')}catch(e){return[]}}
+function setMB(m){try{localStorage.setItem('fw_moodboard',JSON.stringify(m))}catch(e){}}
+function renderMB(){const m=getMB(),sv=FW.lib.all().saved,L=m.map(id=>sv[id]).filter(Boolean);$('#mbWrap').style.display=L.length?'':'none';if(!L.length)return;
+ $('#mbN').textContent=`${L.length} picture${L.length>1?'s':''}`;$('#mbStrip').innerHTML=L.map(t=>`<div style="background-image:url('${t.src}')"><button data-mbx="${t.id}" title="Take off the moodboard">✕</button></div>`).join('');
+ $$('#mbStrip [data-mbx]').forEach(b=>b.onclick=()=>{setMB(getMB().filter(x=>x!==b.dataset.mbx));renderLibrary()})}
+async function mbCanvas(){const sv=FW.lib.all().saved,L=getMB().map(id=>sv[id]).filter(Boolean);const n=L.length,cols=n<=2?n:n<=4?2:3,rows=Math.ceil(n/cols),S0=420,G=24;
+ const c=document.createElement('canvas');c.width=cols*S0+(cols+1)*G;c.height=rows*S0+(rows+1)*G;const g=c.getContext('2d');g.fillStyle='#EFEBE4';g.fillRect(0,0,c.width,c.height);
+ for(let i=0;i<n;i++){const im=new Image();im.src=L[i].src;await im.decode();const k=Math.min(im.width,im.height),x=G+(i%cols)*(S0+G),y=G+Math.floor(i/cols)*(S0+G);g.drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,x,y,S0,S0)}
+ return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9))}
+async function addLibImage(src,from,url){toast('Saved to My library. Fitwell AI is reading it…');try{await FW.lib.addImage(src,{from,url})}catch(e){toast('Could not use that picture: '+(/taint|cross|load/i.test(e.message||'')?'the site blocks copying it by link. Copy the image itself and press Ctrl+V instead.':e.message||e))}}
+(()=>{const drop=$('#libDrop');
+ document.addEventListener('paste',e=>{if(!$('#v-library').classList.contains('on'))return;if(/input|textarea/i.test((e.target||{}).tagName||'')&&!(e.clipboardData.files||[]).length)return;
+  const f=[...(e.clipboardData.files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();addLibImage(f,'web');return}
+  const t=e.clipboardData.getData('text');if(/^https?:\/\/\S+$/.test(t)&&!/input|textarea/i.test((e.target||{}).tagName||'')){e.preventDefault();addLibImage(t,/pinimg|pinterest/.test(t)?'pinterest':/google|gstatic/.test(t)?'google':'web',t)}});
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');
+ drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const fs=[...e.dataTransfer.files].filter(x=>/^image\//.test(x.type));if(fs.length){fs.forEach(f=>addLibImage(f,'upload'));return}
+  const u=e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text');if(/^https?:/.test(u))addLibImage(u.trim(),/pinimg|pinterest/.test(u)?'pinterest':/google|gstatic/.test(u)?'google':'web',u.trim())};
+ $('#libFile').onchange=e=>[...e.target.files].forEach(f=>addLibImage(f,'upload'));
+ $('#libUrlGo').onclick=()=>{const u=$('#libUrl').value.trim();if(u){addLibImage(u,/pinimg|pinterest/.test(u)?'pinterest':/google|gstatic/.test(u)?'google':'web',u);$('#libUrl').value=''}};
+ const q=()=>encodeURIComponent($('#libQ').value.trim()||'interior material texture');
+ $('#libPin').onclick=()=>window.open('https://www.pinterest.com/search/pins/?q='+q(),'_blank','noopener');
+ $('#libGoo').onclick=()=>window.open('https://www.google.com/search?tbm=isch&q='+q(),'_blank','noopener');
+ $('#mbClear').onclick=()=>{setMB([]);renderLibrary()};
+ $('#mbDl').onclick=async()=>{const b=await mbCanvas();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='fitwell-moodboard.jpg';a.click()};
+ $('#mbFind').onclick=async()=>{const b=await mbCanvas();fileToImage(new File([b],'my-moodboard.jpg',{type:'image/jpeg'}))}})();
 function renderOffers(){const sel=$('#reqSel');
  if(!reqs.length){sel.innerHTML='';sel.style.display='none';$('#wts').innerHTML='';$('#offList').innerHTML=`<div class="card" style="padding:22px"><b>No requests yet.</b><p class="muted">Add materials to your <b>Material board</b>, then click <b>Request offers from suppliers</b>. Suppliers near your site quote, and Fitwell AI ranks their offers on carbon, fire safety, price, distance and delivery time.</p><a class="btn cu" href="#search">Find materials</a></div>`;return}
  sel.style.display='';if(!S.req||!reqs.find(r=>r.id===S.req))S.req=reqs[0].id;

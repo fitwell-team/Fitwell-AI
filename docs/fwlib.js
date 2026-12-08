@@ -125,5 +125,87 @@
       return { fam: mf, by: 'model', match: own || b }; }
     return { closest, decide, feat };
   })();
-  window.FW = { lib, cost, model, shrink, texmatch };
+
+  /* ---------- accounts (Supabase email sign-in) and My library in the cloud ----------
+     Signed out: the library lives in this browser. Signed in: every change is also saved to the user's own rows
+     (table library_items, see supabase/library.sql), and the library follows them to any device. */
+  const BASE = (document.currentScript && document.currentScript.src || location.href).replace(/[^/]*$/, '');
+  const cfgReady = window.FITWELL_CONFIG ? Promise.resolve() : new Promise(ok => { const t = document.createElement('script'); t.src = BASE + 'fw-config.js'; t.onload = t.onerror = () => ok(); document.head.appendChild(t); });
+  const SKEY = 'fw_session';
+  const readS = () => { try { return JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { return null; } };
+  const writeS = v => { try { v ? localStorage.setItem(SKEY, JSON.stringify(v)) : localStorage.removeItem(SKEY); } catch (e) { } window.dispatchEvent(new CustomEvent('fwaccount')); };
+  // the magic link comes back as #access_token=…&refresh_token=…: keep the session, then go to My library
+  (() => { const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get('access_token')) { writeS({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_at: Date.now() / 1000 + (+h.get('expires_in') || 3600), email: '' });
+      history.replaceState(null, '', location.pathname + '#library'); }
+    else if (h.get('error_description')) { const msg = h.get('error_description'); history.replaceState(null, '', location.pathname + '#library'); setTimeout(() => alert('Sign-in link problem: ' + msg + '. Ask for a new link.'), 300); } })();
+  const account = {
+    async cfg() { await cfgReady; const c = window.FITWELL_CONFIG || {}; return c.supabaseUrl && c.supabaseAnonKey ? { url: c.supabaseUrl.replace(/\/$/, ''), key: c.supabaseAnonKey } : null; },
+    user() { const s = readS(); return s ? { email: s.email } : null; },
+    async token() { let s = readS(); if (!s) return null; const c = await account.cfg(); if (!c) return null;
+      if (s.expires_at - Date.now() / 1000 < 60) {
+        const r = await fetch(c.url + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: s.refresh_token }) });
+        if (!r.ok) { writeS(null); return null; } const j = await r.json();
+        s = { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() / 1000 + (j.expires_in || 3600), email: (j.user && j.user.email) || s.email }; writeS(s); }
+      return s.access_token; },
+    // sends a one-click sign-in link by email (no password)
+    async signIn(email) { const c = await account.cfg(); if (!c) throw new Error('Accounts are not set up on this site yet.');
+      const back = location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html';
+      const r = await fetch(c.url + '/auth/v1/otp?redirect_to=' + encodeURIComponent(back), { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, create_user: true }) });
+      if (!r.ok) { let m = r.status + ''; try { const j = await r.json(); m = j.msg || j.message || j.error_description || m; } catch (e) { } throw new Error(m); } },
+    signOut() { writeS(null); },
+    async rest(path, opt = {}) { const c = await account.cfg(), t = await account.token(); if (!c || !t) return null;
+      const r = await fetch(c.url + '/rest/v1/' + path, { ...opt, headers: { apikey: c.key, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+      if (!r.ok) throw new Error('library ' + r.status); return r.status === 204 ? null : r.json().catch(() => null); },
+    async load() { const t = await account.token(); if (!t) return; const c = await account.cfg();
+      const s = readS(); if (s && !s.email) { try { const u = await (await fetch(c.url + '/auth/v1/user', { headers: { apikey: c.key, Authorization: 'Bearer ' + t } })).json(); s.email = u.email || ''; writeS(s); } catch (e) { } }
+      await sync.pull(); },
+  };
+  const sync = {
+    async push(id, state, item) { if (!account.user()) return; try {
+      if (!state) await account.rest('library_items?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+      else await account.rest('library_items?on_conflict=user_id,id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ id, state, item, updated_at: new Date().toISOString() }) });
+    } catch (e) { console.warn('library sync', e); } },
+    // the cloud copy wins; anything only in this browser is uploaded (first sign-in brings the local library along)
+    async pull() { let rows; try { rows = await account.rest('library_items?select=id,state,item'); } catch (e) { console.warn(e); return; } if (!rows) return;
+      const d = read(), seen = new Set(rows.map(r => r.id));
+      for (const k of ['saved', 'rejected']) for (const [id, it] of Object.entries(d[k])) if (!seen.has(id)) await sync.push(id, k, it);
+      const n = { saved: {}, rejected: {} }; for (const r of rows) n[r.state][r.id] = r.item;
+      for (const k of ['saved', 'rejected']) for (const [id, it] of Object.entries(d[k])) if (!seen.has(id)) n[k][id] = it;
+      write(n); },
+  };
+  // every change made with ♥ / ✕ is also saved for the signed-in user
+  const _save = lib.save, _reject = lib.reject;
+  lib.save = item => { _save(item); const st = lib.state(item.id); sync.push(item.id, st, st ? read()[st][item.id] : null); };
+  lib.reject = item => { _reject(item); const st = lib.state(item.id); sync.push(item.id, st, st ? read()[st][item.id] : null); };
+  lib.put = item => { const d = read(); delete d.rejected[item.id]; d.saved[item.id] = { ...(d.saved[item.id] || {}), ...item, at: (d.saved[item.id] || {}).at || Date.now() }; write(d); sync.push(item.id, 'saved', d.saved[item.id]); };
+  lib.remove = id => { const d = read(); delete d.saved[id]; delete d.rejected[id]; write(d); sync.push(id, null); };
+  lib.images = () => Object.values(read().saved).filter(t => t.kind === 'image').sort((a, b) => (b.at || 0) - (a.at || 0));
+
+  // Typical values per material family, for a picture with no product behind it. Estimates, not product data.
+  const CARBON = { wood: [5, 15], tile: [10, 20], marble: [15, 45], terrazzo: [15, 25], terracotta: [10, 20], brick: [15, 30], plaster: [3, 8], concrete: [10, 25],
+    panel: [5, 15], paint: [0.5, 1.5], wallpaper: [1, 4], carpet: [8, 20], metal: [30, 90] };
+  const FIRE = { wood: 'Cfl-s1 (treated) to Dfl', tile: 'A1fl', marble: 'A1fl', terrazzo: 'A1fl', terracotta: 'A1fl', brick: 'A1', plaster: 'A1', concrete: 'A1fl',
+    panel: 'B-s1,d0 (treated) to D-s2,d0', paint: 'as the wall behind it', wallpaper: 'B-s1,d0', carpet: 'Bfl-s1 to Cfl-s1', metal: 'A1' };
+  const estimate = fam => fam ? { fam, label: (COST[fam] || {}).label || fam, cost: cost.perM2(fam), carbon: CARBON[fam] || null, fire: FIRE[fam] || null } : null;
+  const toData = blob => new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(blob); });
+  const hash = str => { let h = 0; for (let i = 0; i < str.length; i += 7) h = (h * 31 + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  // Save a picture from Pinterest, Google or the user's files, then let Fitwell AI read it
+  lib.addImage = async (src, meta = {}) => {
+    if (src instanceof Blob) src = URL.createObjectURL(src);
+    const blob = await shrink(src, 512), data = await toData(blob), id = 'img:' + hash(data) + data.length.toString(36);
+    const from = meta.from || 'web', name = meta.name || ({ pinterest: 'From Pinterest', google: 'From Google', upload: 'My photo' }[from] || 'From the web');
+    lib.put({ id, kind: 'image', name, src: data, thumb: data, from, url: meta.url || '', status: 'reading' });
+    try { const d = await model.analyze(blob, 'single'), g = (d.materials || [])[0] || {}, r = g.read || {};
+      const fam = famOf(g.type || '') || null;
+      lib.put({ id, status: 'ready', model: d.model, type: g.type || '', fam, colour: g.colour || '',
+        read: { pattern: (r.pattern || [])[0]?.name || '', texture: (r.texture || [])[0]?.name || '', feel: (r.feel || []).slice(0, 2).map(f => f.name) },
+        est: estimate(fam), products: (g.products || []).slice(0, 6), similar: (g.matches || []).slice(0, 4).map(m => ({ name: (m.passport || {}).name || m.category, category: m.category, thumb: m.thumb, score: m.score })),
+        name: meta.name || `${g.type || 'Material'} · ${name.toLowerCase()}` });
+    } catch (e) { lib.put({ id, status: 'error', error: String(e.message || e) }); }
+    return id; };
+  lib.estimate = estimate;
+
+  window.FW = { lib, cost, model, shrink, texmatch, account };
+  if (readS()) account.load();
 })();

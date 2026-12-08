@@ -782,7 +782,7 @@ function texFor(file) {  // -> {tex, ready}; textures load once and are shared
   if (!texCache.has(file)) {
     const e = {};
     e.ready = new Promise(res => {
-      e.tex = new THREE.TextureLoader().load('../materials/' + file, () => { e.loaded = true; res(); }, undefined, () => { e.failed = true; res(); });
+      e.tex = new THREE.TextureLoader().load(/^(data:|blob:|https?:)/.test(file) ? file : '../materials/' + file, () => { e.loaded = true; res(); }, undefined, () => { e.failed = true; res(); });
     });
     e.tex.colorSpace = THREE.SRGBColorSpace; e.tex.wrapS = e.tex.wrapT = THREE.RepeatWrapping; e.tex.anisotropy = 8;
     texCache.set(file, e);
@@ -1086,6 +1086,14 @@ function select3D(m) {
   const grid = $('mats'); grid.innerHTML = '';
   if (!materials.length) grid.innerHTML = '<div style="grid-column:1/5;font-size:12px;color:#5C6B57">No texture library found.</div>';
   const fits = t => !t.surfaces || t.surfaces.includes(surf) || (surf === 'ceiling' && t.surfaces.includes('wall'));
+
+  // My library first: pictures saved from Pinterest / Google and saved textures, usable here as well
+  const mine = window.FW ? Object.values(FW.lib.all().saved).filter(t => t.kind === 'image' || /^tex:/.test(t.id || '')) : [];
+  if (mine.length) { const h = document.createElement('div'); h.className = 'mgroup'; h.textContent = 'My library'; grid.appendChild(h);
+    for (const t of mine) { const file = t.kind === 'image' ? t.src : t.id.slice(4), name = t.kind === 'image' ? (t.type || 'Material') + ' from my library' : t.name;
+      const d = document.createElement('div'); d.className = 'sw' + (f.kind === 'tex' && f.file === file ? ' on' : ''); d.title = name;
+      d.style.backgroundImage = `url("${t.kind === 'image' ? t.src : '../materials/' + (t.thumb || '').replace(/^materials\//, '')}")`; d.innerHTML = `<span>${name}</span>`;
+      d.onclick = () => setFinish(m, { kind: 'tex', file, name, cat: t.fam || (t.est && t.est.fam) || 'tile', tile: t.tile || .6, rot: 0 }); grid.appendChild(d); } }
   const cats = [...new Set([...order, ...materials.map(t => t.category)])];
   for (const c of cats) {
     const list = materials.filter(t => t.category === c && fits(t) && !(window.FW && FW.lib.isRejected('tex:' + t.file)));
