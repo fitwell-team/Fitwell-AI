@@ -112,7 +112,7 @@ const surfaces = [];   // every clickable mesh
 const PAINTS = [['Chalk', '#F2EFE8'], ['Linen', '#EAE1D0'], ['Stone', '#D6CFC4'], ['Mist', '#C9CDC8'], ['Taupe', '#A79F92'], ['Sage', '#B6C4A8'], ['Olive', '#7F8F5E'], ['Forest', '#3F5A3C'], ['Sky', '#BFD3D6'], ['Powder', '#AFC4D9'], ['Navy', '#2E3A57'], ['Blush', '#E5CBC4'], ['Clay', '#C07A5A'], ['Ochre', '#C9A256'], ['Charcoal', '#3E4142'], ['Ink', '#1E1F1F'], ['Sand', '#B89474']];
 try { materials = await (await fetch('materials/materials.json')).json(); } catch (e) { materials = []; }
 const texLoader = new THREE.TextureLoader(), texCache = new Map();
-function tex(file) { if (!texCache.has(file)) { const t = texLoader.load('materials/' + file); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; texCache.set(file, t); } return texCache.get(file); }
+function tex(file) { if (!texCache.has(file)) { const t = texLoader.load(/^(data:|blob:|https?:)/.test(file) ? file : 'materials/' + file); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; texCache.set(file, t); } return texCache.get(file); }
 
 /* UVs in metres, projected on the box side each triangle faces, so any texture shows at real size */
 function metreUV(mesh) {
@@ -196,6 +196,14 @@ function showPanel(m) {
   const GROUP = { panel: 'Wall panels', plaster: 'Plaster', tile: 'Tiles', marble: 'Marble & stone', terrazzo: 'Terrazzo', brick: 'Brick', concrete: 'Concrete & microcement', wood: 'Wood', terracotta: 'Terracotta' };
   const fits = t => !t.surfaces || u.kind === 'part' || t.surfaces.includes(surf) || (surf === 'ceiling' && t.surfaces.includes('wall'));
   const grid = $('mats'); grid.innerHTML = '';
+
+  // My library first: pictures saved from Pinterest / Google and saved textures, usable here as well
+  const mine = window.FW ? Object.values(FW.lib.all().saved).filter(t => t.kind === 'image' || /^tex:/.test(t.id || '')) : [];
+  if (mine.length) { const h = document.createElement('div'); h.className = 'mgroup'; h.textContent = 'My library'; grid.appendChild(h);
+    for (const t of mine) { const file = t.kind === 'image' ? t.src : t.id.slice(4), name = t.kind === 'image' ? (t.type || 'Material') + ' from my library' : t.name;
+      const d = document.createElement('div'); d.className = 'sw' + (f.kind === 'tex' && f.file === file ? ' on' : ''); d.title = name;
+      d.style.backgroundImage = `url("${t.kind === 'image' ? t.src : 'materials/' + (t.thumb || '').replace(/^materials\//, '')}")`; d.innerHTML = `<span>${name}</span>`;
+      d.onclick = () => setFinish(m, { kind: 'tex', file, name, cat: t.fam || (t.est && t.est.fam) || 'tile', tile: t.tile || .6, rot: 0 }); grid.appendChild(d); } }
   for (const c of [...new Set([...order, ...materials.map(t => t.category)])]) {
     const list = materials.filter(t => t.category === c && fits(t) && !FW.lib.isRejected('tex:' + t.file)); if (!list.length) continue;
     const h = document.createElement('div'); h.className = 'mgroup'; h.textContent = GROUP[c] || c; grid.appendChild(h);

@@ -177,7 +177,9 @@ async function loadPhoto(src, sample) {
   $('title').textContent = sample ? sample.label : 'Your room';
   layout(); select('floor'); costs();
   if (sample && sample.ai) toast(sample.ai);
-  await wallsFromPhoto(); autoFit(!!sample);   // every photo, samples too: the AI outline replaces the saved sample outline when it is ready
+  await wallsFromPhoto(); autoFit(!!sample);
+  const libId = new URLSearchParams(location.search).get('lib'); if (libId && !S._libShown) { S._libShown = true; tab('lib'); const t = FW.lib.all().saved[libId];
+    if (t) toast(`Your picture is in “My library”: pick the floor, a wall or the ceiling, then tap it.`); }   // every photo, samples too: the AI outline replaces the saved sample outline when it is ready
 }
 async function photoBlob() { if (!S.blob) S.blob = await FW.shrink(S.src, 1024); return S.blob; }
 
@@ -241,7 +243,8 @@ function renderMats() {
 function renderLib() { const d = FW.lib.all(), g = $('libGrid'); const items = Object.values(d.saved);
   g.innerHTML = items.length ? '' : '<p class="muted" style="grid-column:1/-1;font-size:13px">Tap ♥ on any material, here or in other Fitwell tools, to keep it. Tap ✕ to hide ones you don\'t like.</p>';
   for (const t of items) { const e = document.createElement('div'); e.className = 'tile'; e.style.backgroundImage = `url("${t.thumb || t.src}")`; e.innerHTML = `<span>${t.name}</span>`;
-    e.onclick = () => t.src && setFinish({ kind: t.color ? 'paint' : 'tex', color: t.color, src: t.src, name: t.name, fam: t.fam || 'tile', tile: t.tile || .6, from: t.from });
+    e.onclick = () => t.src && setFinish({ kind: t.color ? 'paint' : 'tex', color: t.color, src: t.src, name: t.kind === 'image' ? (t.type || 'Material') + ' from my library' : t.name, fam: t.fam || 'tile', tile: t.tile || .6, from: t.kind === 'image' ? 'library' : t.from });
+    if (t.kind === 'image') e.title = [t.type, t.read && t.read.pattern, t.est && `€${t.est.cost.lo}–${t.est.cost.hi}/m² typical`].filter(Boolean).join(' · ');
     e.appendChild(FW.lib.buttons(t, renderLib)); g.appendChild(e); }
   const rj = Object.values(d.rejected).length; if (rj) { const p = document.createElement('p'); p.className = 'muted'; p.style.cssText = 'grid-column:1/-1;font-size:12px'; p.textContent = `${rj} material${rj > 1 ? 's' : ''} hidden because you tapped ✕.`; g.appendChild(p); } }
 window.addEventListener('fwlib', () => renderLib());
@@ -485,7 +488,7 @@ async function useWebImage(blobOrUrl, label) {
    <a class="muted" style="font-size:12px;display:block;margin-top:8px" href="./?#search" target="_blank">Find real ${type ? type.toLowerCase() : 'products'} from suppliers near you →</a>`;
   $('webApply').onclick = () => { setFinish({ ...S.web }); };
   found.querySelectorAll('[data-libuse]').forEach(a => a.onclick = e => { e.preventDefault(); const t = lib.find(x => x.file === a.dataset.libuse); setFinish({ kind: 'tex', src: t.file, name: t.name, fam: FW.cost.famOf(t.category + ' ' + t.name), tile: t.tile_m || .6 }); });
-  $('webSave').onclick = () => { const id = 'web:' + src.length + ':' + src.slice(-40); FW.lib.save({ id, name: S.web.name, thumb: src, src, fam, tile: .6, from: 'web' }); toast('Saved to your library'); renderLib(); };
+  $('webSave').onclick = async () => { toast('Saved to My library: use it in every Fitwell tool'); try { await FW.lib.addImage(src, { from: /pinimg|pinterest/.test(src) ? 'pinterest' : 'web' }); } catch (e) { toast('Could not save it: ' + (e.message || e)); } renderLib(); };
 }
 document.addEventListener('paste', e => { const it = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith('image/'));
   if (it) { e.preventDefault(); tab('web'); useWebImage(it.getAsFile()); return; }
