@@ -804,7 +804,8 @@ const AI_FITS={ // material type from the model -> which sample products are tha
 /* Talk to the Space over Gradio's plain REST API (upload -> call -> read the result stream).
    The @gradio/client library asked huggingface.co for a ZeroGPU token with cookies, which browsers
    block from another website, so every read failed with "Failed to fetch". */
-const FW_HOST='https://hetakalyani-fitwell-model-server.hf.space';
+// ?space=<name> (a copy of the Space on huggingface.co/HetaKalyani) tests a new server without touching the live one
+const FW_HOST=(()=>{try{const n=new URLSearchParams(location.search).get('space');if(n&&/^[a-z0-9-]{3,60}$/.test(n))return 'https://hetakalyani-'+n+'.hf.space'}catch(e){}return 'https://hetakalyani-fitwell-model-server.hf.space'})();
 async function fwConnect(){return{predict:async(_ep,{image,mode,x=.5,y=.5})=>{
  const fd=new FormData();fd.append('files',image,'photo.jpg');
  const up=await fetch(FW_HOST+'/gradio_api/upload',{method:'POST',body:fd});if(!up.ok)throw Error('upload failed ('+up.status+')');
