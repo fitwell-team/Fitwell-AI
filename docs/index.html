@@ -925,8 +925,8 @@ function renderResults(){if(!$('#v-search').classList.contains('on'))return;cons
   // v9: one learned score (type + texture + colour together) ranks every product; no type filter
   const LS=A.products&&A.products.length?Object.fromEntries(A.products.map(o=>[o.id,o.score])):null;
   const learned=x=>{const v=LS[x.p.id];return v==null?null:Math.max(1,Math.min(97,Math.round((v-.2)/.8*100)))};
-  const mats=LS?all.map(x=>{const L=learned(x);const s=matchParts(x.p);const m0=L??Math.round(s.total*.6);return Object.assign({},x,{m:A.corrected?Math.round(.6*m0+.4*s.material):m0,parts:Object.assign({},s,{learned:L})})}).filter(x=>x.m>=35||aiFit(x.p)===2)
-     .sort((a,b)=>aiFit(b.p)-aiFit(a.p)||b.m-a.m||(a.fail.length?1:0)-(b.fail.length?1:0)).slice(0,18)  // 1. same material, 2. close material, then the model score
+  const mats=LS?all.map(x=>{const L=learned(x);const s=matchParts(x.p);const m0=L??Math.round(s.total*.6);return Object.assign({},x,{m:A.corrected?Math.round(.6*m0+.4*s.material):m0,parts:Object.assign({},s,{learned:L})})}).filter(x=>x.m>=35)
+     .sort((a,b)=>b.m-a.m||(a.fail.length?1:0)-(b.fail.length?1:0)).slice(0,18)
    :all.filter(x=>aiFit(x.p)>=1).map(x=>{const s=matchParts(x.p);return Object.assign({},x,{m:s.total,parts:s})})
    .sort((a,b)=>b.m-a.m||(a.fail.length?1:0)-(b.fail.length?1:0));
   const same=mats.filter(x=>aiFit(x.p)===2).length,ok=mats.filter(x=>!x.fail.length).length;
