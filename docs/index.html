@@ -792,7 +792,7 @@ const AI_FITS={ // material type from the model -> which sample products are tha
  Microcement:p=>(p.kind==='cement'||p.pattern==='concrete')?2:p.kind==='plaster'?1:0,
  'Wall panel':p=>p.pattern==='panel'?2:p.kind==='wood'?1:0,
  Terrazzo:p=>p.pattern==='terrazzo'?2:(p.kind==='stone'||p.pattern==='concrete')?1:0,
- Marble:p=>p.pattern==='marble'?2:(p.kind==='stone'||p.pattern==='terrazzo')?1:0,
+ Marble:p=>(p.pattern==='marble'||(p.kind==='stone'&&p.pattern!=='terrazzo'))?2:(p.kind==='stone'||p.pattern==='terrazzo')?1:0,
  Stone:p=>(p.kind==='stone'||p.pattern==='marble')?2:(p.pattern==='terrazzo'||p.pattern==='concrete')?1:0,
  Wood:p=>p.kind==='wood'?2:['herringbone-wood','plank','parquet'].includes(p.pattern)?1:p.kind==='cork'?1:0,
  Ceramic:p=>['ceramic','porcelain'].includes(p.kind)&&!['herringbone-wood','plank','parquet','concrete','marble'].includes(p.pattern)?2:p.kind==='terracotta'?1:0,
