@@ -500,6 +500,18 @@ def _v10_group(self, idx, crops, boxes, O, pm, mode, top_k=5):
                         "texture_name": v["textures"][int(v["TEXTURE"][b].argmax())],
                         "thumb": th, "passport": ps})
     prods = sorted(((pid, float(e @ q)) for pid, e in self.products10), key=lambda t: -t[1])
+    # Extra, nothing above changes: the 4 closest library materials of each type, in the model's own order,
+    # so the website can show the right type when the person corrects it (e.g. Plaster -> Concrete).
+    order = np.argsort(-S)
+    alts = {}
+    for t in ALT_TYPES:
+        for b in order[v["TYPE"][order] == t][:4]:
+            _, ps = self.v10_item(int(b))
+            alts.setdefault(t, []).append({"lib_index": int(v["LIB"][b]), "score": round(float(S[b]), 3), "category": t,
+                "texture": round(float(S[b]), 3), "colour": round(float(np.clip(1 - np.linalg.norm(v["LAB"][b] - qlab) / 50.0, 0, 1)), 3),
+                "pattern_name": v["patterns"][int(v["PATTERN"][b].argmax())],
+                "texture_name": v["textures"][int(v["TEXTURE"][b].argmax())],
+                "thumb": self.small_thumb(int(b)), "passport": ps})
     read = {"pattern": top(avg["pattern"], v["patterns"], 3), "texture": top(avg["texture"], v["textures"], 2),
             "feel": top(avg["feel"], v["feels"], 3), "lab": [round(float(x), 1) for x in qlab]}
     return {"type": mat, "flagged": bool(flagged), "label": "Check: may include an object" if flagged else mat,
@@ -507,10 +519,24 @@ def _v10_group(self, idx, crops, boxes, O, pm, mode, top_k=5):
             "type_probs": {t["name"]: t["p"] for t in top(p, v["types"], 3)}, "read": read,
             "samples": [{"box": boxes[i], "image": to_b64(crops[i])} for i in idx],
             "colour": "#%02x%02x%02x" % tuple(int(x) for x in qrgb),
-            "matches": matches, "products": [{"id": pid, "score": round(sc, 3)} for pid, sc in prods]}
+            "matches": matches, "alts": alts, "products": [{"id": pid, "score": round(sc, 3)} for pid, sc in prods]}
+
+
+ALT_TYPES = ("Wood", "Stone", "Marble", "Concrete", "Microcement", "Plaster", "Ceramic", "Zellige", "Terrazzo", "Terracotta", "Wall panel")
+
+
+def _small_thumb(self, j, size=72):
+    """Small thumbnail (own cache, so the normal 160 px thumbnails are not affected)."""
+    c = self.__dict__.setdefault("_thumbs_small", {})
+    if j not in c:
+        v = self.v10; lib = int(v["LIB"][j])
+        f = f"{BUNDLE}/thumbs/{lib}.jpg" if lib >= 0 else f"{v['dir']}/thumbs_extra/{j - v['n_lib']}.jpg"
+        c[j] = to_b64(Image.open(f).convert("RGB"), size)
+    return c[j]
 
 
 Fitwell._v10_group = _v10_group
+Fitwell.small_thumb = _small_thumb
 
 
 def to_b64(im, size=160):
