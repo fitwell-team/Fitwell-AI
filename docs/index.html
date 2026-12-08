@@ -679,9 +679,7 @@ function parseText(t){t=(t||'').toLowerCase();const o={pattern:null,kind:null,wo
  o.words=t.split(/[^a-z\-]+/).filter(w=>w.length>2);return o}
 let anaTimer=null;
 function analyse(animate){if(!S.img)return;if(S.imgKey==='upload')setTimeout(aiRead,0);else if(!(S.ai&&S.ai.point))S.ai=null;const c=document.createElement('canvas'),W=120,H=Math.round(120*S.img.height/S.img.width);c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(S.img,0,0,W,H);
- const r=S.region;const px=[];const regs=(S.imgKey==='moodboard'&&r.all)?MB_BOXES.map(b=>({x:b[0],y:b[1],w:b[2]-b[0],h:b[3]-b[1]})):[r];const M=S._wand&&WAND.mask&&S.ai&&S.ai.point?WAND:null;
- if(M){const d=g.getImageData(0,0,W,H).data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!M.mask[Math.floor(y*M.H/H)*M.W+Math.floor(x*M.W/W)])continue;const i=(y*W+x)*4;px.push(rgb2lab([d[i],d[i+1],d[i+2]]))}}
- if(px.length<20)regs.forEach(q=>{const d=g.getImageData(Math.floor(q.x*W),Math.floor(q.y*H),Math.max(2,Math.floor(q.w*W)),Math.max(2,Math.floor(q.h*H))).data;for(let i=0;i<d.length;i+=4*2)px.push(rgb2lab([d[i],d[i+1],d[i+2]]))});
+ const r=S.region;const px=[];const regs=(S.imgKey==='moodboard'&&r.all)?MB_BOXES.map(b=>({x:b[0],y:b[1],w:b[2]-b[0],h:b[3]-b[1]})):[r];regs.forEach(q=>{const d=g.getImageData(Math.floor(q.x*W),Math.floor(q.y*H),Math.max(2,Math.floor(q.w*W)),Math.max(2,Math.floor(q.h*H))).data;for(let i=0;i<d.length;i+=4*2)px.push(rgb2lab([d[i],d[i+1],d[i+2]]))});
  let pal=kmeans(px,5).sort((a,b)=>b.w-a.w);
  // merge near-duplicates
  const out=[];pal.forEach(p=>{const q=out.find(o=>dE(o.lab,p.lab)<7);if(q){q.w+=p.w}else out.push(p)});S.palette=out.filter(p=>p.w>.04);
@@ -737,7 +735,7 @@ function clickMark(nx,ny){const el=$('#insp');el.querySelectorAll('.clk').forEac
 function photoBlob(){const im=S.img,k=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
 let ptSeq=0;
 async function aiPoint(nx,ny){if(!S.img)return;const seq=++ptSeq,src0=S.upSrc;S._wand=true;clearWand();clickMark(nx,ny);
- S.region={x:Math.max(0,nx-.05),y:Math.max(0,ny-.05),w:.1,h:.1};S.surface=S.imgKey!=='upload'?(ny>.58?'floor':S.surface):(ny<.5?'wall':ny>.7?'floor':S.surface);
+ S.region={x:Math.max(0,nx-.05),y:Math.max(0,ny-.05),w:.1,h:.1};S.surface=ny>.58&&S.imgKey!=='upload'?'floor':S.surface;
  S.ai={key:'pt',status:'loading',point:true};drawSel();S.patternLocked=false;analyse(false);
  try{const blob=await photoBlob();const c=await fwConnect();
   const res=await Promise.race([c.predict('/analyze',{image:blob,mode:'point',x:nx,y:ny}),new Promise((_,j)=>setTimeout(()=>j(Error('The model took too long. It may be waking up: try again in a minute.')),180000))]);
@@ -925,8 +923,8 @@ function renderResults(){if(!$('#v-search').classList.contains('on'))return;cons
   // v9: one learned score (type + texture + colour together) ranks every product; no type filter
   const LS=A.products&&A.products.length?Object.fromEntries(A.products.map(o=>[o.id,o.score])):null;
   const learned=x=>{const v=LS[x.p.id];return v==null?null:Math.max(1,Math.min(97,Math.round((v-.2)/.8*100)))};
-  const mats=LS?all.map(x=>{const L=learned(x);const s=matchParts(x.p);const m0=L??Math.round(s.total*.6);return Object.assign({},x,{m:A.corrected?Math.round(.6*m0+.4*s.material):m0,parts:Object.assign({},s,{learned:L})})}).filter(x=>x.m>=35||aiFit(x.p)===2)
-     .sort((a,b)=>aiFit(b.p)-aiFit(a.p)||b.m-a.m||(a.fail.length?1:0)-(b.fail.length?1:0)).slice(0,18)  // 1. same material, 2. close material, then the model score
+  const mats=LS?all.map(x=>{const L=learned(x);const s=matchParts(x.p);const m0=L??Math.round(s.total*.6);return Object.assign({},x,{m:A.corrected?Math.round(.6*m0+.4*s.material):m0,parts:Object.assign({},s,{learned:L})})}).filter(x=>x.m>=35)
+     .sort((a,b)=>b.m-a.m||(a.fail.length?1:0)-(b.fail.length?1:0)).slice(0,18)
    :all.filter(x=>aiFit(x.p)>=1).map(x=>{const s=matchParts(x.p);return Object.assign({},x,{m:s.total,parts:s})})
    .sort((a,b)=>b.m-a.m||(a.fail.length?1:0)-(b.fail.length?1:0));
   const same=mats.filter(x=>aiFit(x.p)===2).length,ok=mats.filter(x=>!x.fail.length).length;
