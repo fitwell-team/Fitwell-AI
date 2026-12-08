@@ -492,15 +492,16 @@ def _v10_group(self, idx, crops, boxes, O, pm, mode, top_k=5):
     plain = qsd < 5.0
     # rank: 1. the same material type first, 2. texture likeness and colour together (colour counts more for a plain
     # surface: a white painted wall should find white plasters, not blue and rust ones), 3. a plain sample prefers plain materials
-    cand = np.argsort(-S)[:150]
-    same = cand[v["TYPE"][cand] == mat]
-    if len(same) >= top_k: cand = same
-    colc = np.clip(1 - np.linalg.norm(v["LAB"][cand] - qlab, axis=1) / 50.0, 0, 1)
-    sn = (S[cand] - S[cand].min()) / max(1e-6, float(S[cand].max() - S[cand].min()))
-    wc = 0.6 if plain else 0.35
-    score = (1 - wc) * sn + wc * colc
-    if plain and "Plain" in v["patterns"]: score = score + 0.25 * v["PATTERN"][cand][:, v["patterns"].index("Plain")]
-    best = cand[np.argsort(-score)][:top_k]
+    best = np.argsort(-S)[:top_k]               # the original v10 ranking, unchanged for every sample with a pattern
+    if plain:                                   # plain painted / plastered surface only: colour and plainness count too
+        cand = np.argsort(-S)[:150]
+        same = cand[v["TYPE"][cand] == mat]
+        if len(same) >= top_k: cand = same
+        colc = np.clip(1 - np.linalg.norm(v["LAB"][cand] - qlab, axis=1) / 50.0, 0, 1)
+        sn = (S[cand] - S[cand].min()) / max(1e-6, float(S[cand].max() - S[cand].min()))
+        score = 0.4 * sn + 0.6 * colc
+        if "Plain" in v["patterns"]: score = score + 0.25 * v["PATTERN"][cand][:, v["patterns"].index("Plain")]
+        best = cand[np.argsort(-score)][:top_k]
     col = np.clip(1 - np.linalg.norm(v["LAB"][best] - qlab, axis=1) / 50.0, 0, 1)
     qrgb = np.clip(lab2rgb(qlab[None, None, :])[0, 0] * 255, 0, 255).astype(int)
     conf = float(np.mean([pm[i] for i in idx]))
