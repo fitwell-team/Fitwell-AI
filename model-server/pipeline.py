@@ -142,9 +142,6 @@ class Fitwell:
                 out = self.v10_embed(crops)
                 self.products10 = [(p["id"], e) for p, e in zip(P, out["emb"])]
                 self.products10_lab = {p["id"]: np.asarray(SIM.lab_mean(c), np.float32) for p, c in zip(P, crops)}
-                # what each product is: its material kind from the catalogue, and the model's pattern / texture / feel
-                self.products10_info = {p["id"]: dict(kind=p.get("kind", ""), pattern=out["pattern"][i], texture=out["texture"][i],
-                                                      feel=out["feel"][i]) for i, p in enumerate(P)}
         print(f"Fitwell v10 loaded: {len(self.v10['E'])} materials, {len(self.products10)} products, backbone {ck['backbone']}")
 
     @torch.no_grad()
@@ -493,31 +490,17 @@ def _v10_group(self, idx, crops, boxes, O, pm, mode, top_k=5):
     # how plain the sample is: spread of lightness inside it (a painted wall ~2-4, marble or terrazzo 10+)
     qsd = float(np.mean([SIM._srgb_to_lab(np.asarray(crops[i].convert("RGB").resize((64, 64)), dtype=np.float32))[..., 0].std() for i in idx]))
     plain = qsd < 5.0
-    pat, tex, feel = avg["pattern"].copy(), avg["texture"].copy(), avg["feel"].copy()
-    if plain:   # a plain, even surface: say so, whatever the heads guessed from a few shadows
-        if "Plain" in v["patterns"]: pat[v["patterns"].index("Plain")] = max(pat.max() + 0.05, 0.6)
-        if "Smooth matte" in v["textures"]: tex[v["textures"].index("Smooth matte")] = max(tex.max() + 0.05, 0.5)
-        for f in ("bold", "rustic", "industrial"):
-            if f in v["feels"]: feel[v["feels"].index(f)] *= 0.2
-        for f in ("minimal", "soft"):
-            if f in v["feels"]: feel[v["feels"].index(f)] += 0.15
-    # THE MATCHING ORDER (team spec):
-    #   1. the same material type only (plaster finds plaster, wood finds wood)
-    #   2. inside that type: pattern + colour, together
-    #   3. then texture
-    #   4. then look & feel
-    # Each step weighs less than the one before, so a later step only decides between materials that are close on
-    # the earlier ones. For library materials the look & feel step is the learned v10 likeness (trained on feel).
-    cos = lambda A, b: (A @ b) / (np.linalg.norm(A, axis=-1) * np.linalg.norm(b) + 1e-9)
-    colsim = lambda L: np.clip(1 - np.linalg.norm(L - qlab, axis=-1) / 50.0, 0, 1)
-    W_PC, W_TEX, W_FEEL = 1.0, 0.30, 0.12
-    cand = np.where(v["TYPE"] == mat)[0]
-    if len(cand) < top_k: cand = np.argsort(-S)[:200]                   # type with almost no library materials
-    s_pat, s_col, s_tex = cos(v["PATTERN"][cand], pat), colsim(v["LAB"][cand]), cos(v["TEXTURE"][cand], tex)
-    s_feel = (S[cand] - S[cand].min()) / max(1e-6, float(S[cand].max() - S[cand].min()))
-    score = W_PC * (0.5 * s_pat + 0.5 * s_col) + W_TEX * s_tex + W_FEEL * s_feel
-    order = np.argsort(-score); best = cand[order[:top_k]]
-    why = {int(cand[j]): (float(s_pat[j]), float(s_col[j]), float(s_tex[j]), float(score[j])) for j in order[:top_k]}
+    # rank: 1. the same material type first, 2. texture likeness and colour together (colour counts more for a plain
+    # surface: a white painted wall should find white plasters, not blue and rust ones), 3. a plain sample prefers plain materials
+    cand = np.argsort(-S)[:150]
+    same = cand[v["TYPE"][cand] == mat]
+    if len(same) >= top_k: cand = same
+    colc = np.clip(1 - np.linalg.norm(v["LAB"][cand] - qlab, axis=1) / 50.0, 0, 1)
+    sn = (S[cand] - S[cand].min()) / max(1e-6, float(S[cand].max() - S[cand].min()))
+    wc = 0.6 if plain else 0.35
+    score = (1 - wc) * sn + wc * colc
+    if plain and "Plain" in v["patterns"]: score = score + 0.25 * v["PATTERN"][cand][:, v["patterns"].index("Plain")]
+    best = cand[np.argsort(-score)][:top_k]
     col = np.clip(1 - np.linalg.norm(v["LAB"][best] - qlab, axis=1) / 50.0, 0, 1)
     qrgb = np.clip(lab2rgb(qlab[None, None, :])[0, 0] * 255, 0, 255).astype(int)
     conf = float(np.mean([pm[i] for i in idx]))
@@ -526,28 +509,23 @@ def _v10_group(self, idx, crops, boxes, O, pm, mode, top_k=5):
     matches = []
     for b, c in zip(best, col):
         th, ps = self.v10_item(int(b))
-        wp, wc, wt, ws = why.get(int(b), (0, float(c), 0, float(S[b])))
-        matches.append({"lib_index": int(v["LIB"][b]), "score": round(ws / (W_PC + W_TEX + W_FEEL), 3), "category": str(v["TYPE"][b]),
-                        "material_match": bool(v["TYPE"][b] == mat), "pattern": round(wp, 3), "texture": round(wt, 3), "colour": round(float(c), 3),
+        matches.append({"lib_index": int(v["LIB"][b]), "score": round(float(S[b]), 3), "category": str(v["TYPE"][b]),
+                        "material_match": bool(v["TYPE"][b] == mat), "texture": round(float(S[b]), 3), "colour": round(float(c), 3),
                         "pattern_name": v["patterns"][int(v["PATTERN"][b].argmax())],
                         "texture_name": v["textures"][int(v["TEXTURE"][b].argmax())],
                         "thumb": th, "passport": ps})
-    # products: the same four steps; the material kind comes from the supplier catalogue
-    KINDS = {"Ceramic": {"ceramic", "porcelain"}, "Zellige": {"ceramic"}, "Marble": {"stone", "porcelain"}, "Stone": {"stone"},
-             "Plaster": {"plaster"}, "Microcement": {"cement", "plaster"}, "Concrete": {"cement"}, "Terrazzo": {"stone", "cement"},
-             "Terracotta": {"terracotta", "brick"}, "Wood": {"wood"}, "Wall panel": {"wood", "plaster"}, "Fabric": {"textile"},
-             "Misc": {"cork"}, "Ground": {"stone", "terracotta"}, "Leather": {"textile"}, "Metal": set(), "Plastic": set()}
-    INFO, PL, want = getattr(self, "products10_info", {}), getattr(self, "products10_lab", {}), KINDS.get(mat, set())
-    prods = []
-    for pid, e in self.products10:
-        f = INFO.get(pid)
-        if f is None: prods.append((pid, float(e @ q), 0)); continue
-        sp = float(cos(f["pattern"][None], pat)[0]); sc = float(colsim(PL.get(pid, qlab))); st = float(cos(f["texture"][None], tex)[0])
-        sf = float(cos(f["feel"][None], feel)[0])
-        sc_all = (W_PC * (0.5 * sp + 0.5 * sc) + W_TEX * st + W_FEEL * sf) / (W_PC + W_TEX + W_FEEL)
-        prods.append((pid, sc_all, 1 if f["kind"] in want else 0))
-    prods.sort(key=lambda t: (-t[2], -t[1]))                            # same kind first, then the score
-    prods = [(pid, sc) for pid, sc, _ in prods]
+    prods = sorted(((pid, float(e @ q)) for pid, e in self.products10), key=lambda t: -t[1])
+    PL = getattr(self, "products10_lab", None)
+    if plain and PL:   # plain sample: products of the same colour first
+        prods = sorted(prods, key=lambda t: -(0.6 * t[1] + 0.4 * max(0.0, 1 - float(np.linalg.norm(PL.get(t[0], qlab) - qlab)) / 50.0)))
+    pat, tex, feel = avg["pattern"].copy(), avg["texture"].copy(), avg["feel"].copy()
+    if plain:   # a plain, even surface: say so, whatever the heads guessed from a few shadows
+        if "Plain" in v["patterns"]: pat[v["patterns"].index("Plain")] = max(pat.max() + 0.05, 0.6)
+        if "Smooth matte" in v["textures"]: tex[v["textures"].index("Smooth matte")] = max(tex.max() + 0.05, 0.5)
+        for f in ("bold", "rustic", "industrial"):
+            if f in v["feels"]: feel[v["feels"].index(f)] *= 0.2
+        for f in ("minimal", "soft"):
+            if f in v["feels"]: feel[v["feels"].index(f)] += 0.15
     read = {"pattern": top(pat, v["patterns"], 3), "texture": top(tex, v["textures"], 2),
             "feel": top(feel, v["feels"], 3), "lab": [round(float(x), 1) for x in qlab], "plain": plain}
     return {"type": mat, "flagged": bool(flagged), "label": "Check: may include an object" if flagged else mat,
