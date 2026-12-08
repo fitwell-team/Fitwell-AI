@@ -356,7 +356,7 @@ function lab3(r, g, b) { const f = c => { c /= 255; return c > .04045 ? Math.pow
 /* continuous surface: grow from the outlined part to every connected pixel of the same surface, step by step,
    and only where the photo changes gently. Light falling off across a wall is gradual and is followed; a fold
    (wall corner, pillar, step) or a break (skirting, cabinet edge, window frame) is a sudden change and stops it. */
-function growGrid(G, lab, ok, jump = 0) { const { W, H } = G; const a = G.a.slice(); let n = 0, sa = 0, sb = 0, sl = 0;
+function growGrid(G, lab, ok, jump = 0, soft = false) { const { W, H } = G; const a = G.a.slice(); let n = 0, sa = 0, sb = 0, sl = 0;
   for (let i = 0; i < W * H; i++) if (a[i]) { sl += lab[i * 3]; sa += lab[i * 3 + 1]; sb += lab[i * 3 + 2]; n++; } if (n < 9) return G;
   const L0 = sl / n, A0 = sa / n, B0 = sb / n, C0 = Math.hypot(A0, B0), H0 = Math.atan2(B0, A0);
   const like = i => { const L = lab[i * 3], A = lab[i * 3 + 1], B = lab[i * 3 + 2], C = Math.hypot(A, B);
@@ -365,7 +365,9 @@ function growGrid(G, lab, ok, jump = 0) { const { W, H } = G; const a = G.a.slic
   const Lc = i => lab[i * 3], E = new Float32Array(W * H);
   for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x;
     const gx = Lc(i - W + 1) + 2 * Lc(i + 1) + Lc(i + W + 1) - Lc(i - W - 1) - 2 * Lc(i - 1) - Lc(i + W - 1), gy = Lc(i + W - 1) + 2 * Lc(i + W) + Lc(i + W + 1) - Lc(i - W - 1) - 2 * Lc(i - W) - Lc(i - W + 1); E[i] = Math.hypot(gx, gy) / 8; }
-  const step = (i, j) => Math.abs(lab[i * 3] - lab[j * 3]) < 4 && Math.hypot(lab[i * 3 + 1] - lab[j * 3 + 1], lab[i * 3 + 2] - lab[j * 3 + 2]) < 4 && E[j] < 6;
+  // soft: a second pass on a wall, inside its own area, that also follows soft shadows and the edge of a sunlit patch
+  const sL = soft ? 6 : 4, sC = soft ? 5 : 4, sE = soft ? 9 : 6;
+  const step = (i, j) => Math.abs(lab[i * 3] - lab[j * 3]) < sL && Math.hypot(lab[i * 3 + 1] - lab[j * 3 + 1], lab[i * 3 + 2] - lab[j * 3 + 2]) < sC && E[j] < sE;
   const q = []; for (let i = 0; i < W * H; i++) if (a[i]) q.push(i);
   for (let h = 0; h < q.length; h++) { const i = q[h], x = i % W, y = (i / W) | 0;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const k = Y * W + X;
@@ -398,7 +400,9 @@ async function refineMask(rawUri, s) { const G = typeof rawUri === 'string' ? aw
   const lab = photoLab(G.W, G.H), q = planeQuad(s).q, top = Math.min(q[0][1], q[1][1]) - .08, bot = Math.max(q[2][1], q[3][1]) + .08;
   const cx = q.reduce((t, p) => t + p[0], 0) / 4, cy = q.reduce((t, p) => t + p[1], 0) / 4, qq = q.map(([x, y]) => [cx + (x - cx) * 1.04, cy + (y - cy) * 1.04]);
   const ok = s.kind === 'floor' ? (x, y) => y / G.H > top : s.kind === 'ceiling' ? (x, y) => y / G.H < bot : (x, y) => inPoly((x + .5) / G.W, (y + .5) / G.H, qq);
-  R = growGrid(R, lab, ok, s.kind === 'floor' || s.kind === 'ceiling' ? Math.max(3, Math.round(G.W * .035)) : 0); R = refineGrid(R, s); s.outline = traceGrid(R); return gridUri(R); }
+  R = growGrid(R, lab, ok, s.kind === 'floor' || s.kind === 'ceiling' ? Math.max(3, Math.round(G.W * .035)) : 0);
+  if (s.kind !== 'floor' && s.kind !== 'ceiling') { const qi = q.map(([x, y]) => [cx + (x - cx) * .95, cy + (y - cy) * .95]); R = growGrid(R, lab, (x, y) => inPoly((x + .5) / G.W, (y + .5) / G.H, qi), 0, true); }
+  R = refineGrid(R, s); s.outline = traceGrid(R); return gridUri(R); }
 // a wall with no AI outline: start from a small patch in its middle and grow over the continuous surface
 /* a wall straight from the photo, no AI needed: try smooth spots across the wall, grow each over its continuous
    surface (stops at folds and breaks) and keep the biggest one. A pillar face or an alcove side is a separate surface. */
