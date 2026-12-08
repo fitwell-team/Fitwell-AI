@@ -141,6 +141,7 @@ class Fitwell:
             if crops:
                 out = self.v10_embed(crops)
                 self.products10 = [(p["id"], e) for p, e in zip(P, out["emb"])]
+                self.products10_lab = {p["id"]: np.asarray(SIM.lab_mean(c), np.float32) for p, c in zip(P, crops)}
         print(f"Fitwell v10 loaded: {len(self.v10['E'])} materials, {len(self.products10)} products, backbone {ck['backbone']}")
 
     @torch.no_grad()
@@ -484,8 +485,22 @@ def _v10_group(self, idx, crops, boxes, O, pm, mode, top_k=5):
     q = (O["emb"][idx] * w[:, None]).sum(0); q /= np.linalg.norm(q)
     avg = {k: (O[k][idx] * w[:, None]).sum(0) for k in ("type", "pattern", "texture", "feel")}
     p = avg["type"]; mat = v["types"][int(p.argmax())]; agree = float(p.max())
-    S = v["E"] @ q; best = np.argsort(-S)[:top_k]
+    S = v["E"] @ q
     qlab = np.mean([SIM.lab_mean(crops[i]) for i in idx], 0)
+    # how plain the sample is: spread of lightness inside it (a painted wall ~2-4, marble or terrazzo 10+)
+    qsd = float(np.mean([SIM._srgb_to_lab(np.asarray(crops[i].convert("RGB").resize((64, 64)), dtype=np.float32))[..., 0].std() for i in idx]))
+    plain = qsd < 5.0
+    # rank: 1. the same material type first, 2. texture likeness and colour together (colour counts more for a plain
+    # surface: a white painted wall should find white plasters, not blue and rust ones), 3. a plain sample prefers plain materials
+    cand = np.argsort(-S)[:150]
+    same = cand[v["TYPE"][cand] == mat]
+    if len(same) >= top_k: cand = same
+    colc = np.clip(1 - np.linalg.norm(v["LAB"][cand] - qlab, axis=1) / 50.0, 0, 1)
+    sn = (S[cand] - S[cand].min()) / max(1e-6, float(S[cand].max() - S[cand].min()))
+    wc = 0.6 if plain else 0.35
+    score = (1 - wc) * sn + wc * colc
+    if plain and "Plain" in v["patterns"]: score = score + 0.25 * v["PATTERN"][cand][:, v["patterns"].index("Plain")]
+    best = cand[np.argsort(-score)][:top_k]
     col = np.clip(1 - np.linalg.norm(v["LAB"][best] - qlab, axis=1) / 50.0, 0, 1)
     qrgb = np.clip(lab2rgb(qlab[None, None, :])[0, 0] * 255, 0, 255).astype(int)
     conf = float(np.mean([pm[i] for i in idx]))
@@ -500,8 +515,19 @@ def _v10_group(self, idx, crops, boxes, O, pm, mode, top_k=5):
                         "texture_name": v["textures"][int(v["TEXTURE"][b].argmax())],
                         "thumb": th, "passport": ps})
     prods = sorted(((pid, float(e @ q)) for pid, e in self.products10), key=lambda t: -t[1])
-    read = {"pattern": top(avg["pattern"], v["patterns"], 3), "texture": top(avg["texture"], v["textures"], 2),
-            "feel": top(avg["feel"], v["feels"], 3), "lab": [round(float(x), 1) for x in qlab]}
+    PL = getattr(self, "products10_lab", None)
+    if plain and PL:   # plain sample: products of the same colour first
+        prods = sorted(prods, key=lambda t: -(0.6 * t[1] + 0.4 * max(0.0, 1 - float(np.linalg.norm(PL.get(t[0], qlab) - qlab)) / 50.0)))
+    pat, tex, feel = avg["pattern"].copy(), avg["texture"].copy(), avg["feel"].copy()
+    if plain:   # a plain, even surface: say so, whatever the heads guessed from a few shadows
+        if "Plain" in v["patterns"]: pat[v["patterns"].index("Plain")] = max(pat.max() + 0.05, 0.6)
+        if "Smooth matte" in v["textures"]: tex[v["textures"].index("Smooth matte")] = max(tex.max() + 0.05, 0.5)
+        for f in ("bold", "rustic", "industrial"):
+            if f in v["feels"]: feel[v["feels"].index(f)] *= 0.2
+        for f in ("minimal", "soft"):
+            if f in v["feels"]: feel[v["feels"].index(f)] += 0.15
+    read = {"pattern": top(pat, v["patterns"], 3), "texture": top(tex, v["textures"], 2),
+            "feel": top(feel, v["feels"], 3), "lab": [round(float(x), 1) for x in qlab], "plain": plain}
     return {"type": mat, "flagged": bool(flagged), "label": "Check: may include an object" if flagged else mat,
             "material_confidence": round(conf, 2), "type_agreement": round(agree, 2),
             "type_probs": {t["name"]: t["p"] for t in top(p, v["types"], 3)}, "read": read,
