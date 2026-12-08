@@ -460,7 +460,10 @@ async function autoFit(quiet) { const src0 = S.src;
       S.surfaces.forEach(s => { s.quad = null; s.mask = null; s.raw = null; s.outline = null; }); }
     const sf = S.surfaces.find(s => s.kind === 'floor'), sc = S.surfaces.find(s => s.kind === 'ceiling');
     sf.raw = await refineMask(df.mask, sf); sf.mask = await alphaMask(sf.raw); if ((df.materials || [])[0]) sf.now = df.materials[0].type;
-    if (C && ce) { sc.raw = await refineMask(dc.mask, sc); sc.mask = await alphaMask(sc.raw); }
+    // ceiling: the AI outline when there is one; otherwise straight from the photo, like the walls (never the plain box)
+    if (C) { sc.raw = await refineMask(dc.mask, sc); sc.mask = await alphaMask(sc.raw); }
+    let cOn = 0; if (sc.raw) { const G = await gridOf(sc.raw); for (let i = 0; i < G.W * G.H; i++) cOn += G.a[i]; cOn /= G.W * G.H; }
+    if (cOn < .02) { const u = await seedWall(sc); if (u && S.src === src0) { const G = await gridOf(u); sc.raw = u; sc.outline = traceGrid(G); sc.mask = await alphaMask(u); } }
     await wallsFromPhoto();
     layout(); select(S.sel); if (quiet) { toast('Fitwell AI outlined the floor and ceiling of this photo.'); return; } setMode('fit');
     toast('Fitted by Fitwell AI. Check the green corners on the back wall and drag them if needed, then press “Fit the room” to finish.');
