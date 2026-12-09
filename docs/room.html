@@ -190,6 +190,7 @@ const SAMPLES = [
   { id: 'id1', label: 'Living room · Idealista listing', src: 'samples/idealista_1.jpg', dims: [5.6, 4.6, 2.9], box: { b: [[.29, .315], [.775, .31], [.775, .632], [.29, .612]], vp: [.52, .47] }, masks: { back: 'samples/idealista_1_wall.png', left: 'samples/idealista_1_wall.png', right: 'samples/idealista_1_wall.png', floor: 'samples/idealista_1_floor.png' } },
   { id: 'id2', label: 'Bedroom · Idealista listing', src: 'samples/idealista_2.jpg', dims: [4.0, 3.3, 2.7], box: { b: [[.54, .30], [1.08, .16], [1.08, .83], [.54, .635]], vp: [1.1, .455] }, masks: { back: 'samples/idealista_2_wall.png', left: 'samples/idealista_2_wall.png' } },
   { id: 'id3', label: 'Small room · Idealista listing', src: 'samples/idealista_3.jpg', dims: [3.6, 2.4, 2.8], box: { b: [[.40, .19], [.70, .155], [.69, .655], [.405, .60]], vp: [.62, .38] }, masks: { right: 'samples/idealista_3_wall.png' } },
+  { id: 'empty', hide: true, label: 'Your room', src: 'demo/empty-room.jpg', dims: [4.2, 3.6, 2.7], box: { b: [[0, .05], [.645, .245], [.645, .668], [0, .872]], vp: [.061, .451] }, keepWalls: true, masks: { back: 'demo/empty-room_back.png', right: 'demo/empty-room_right.png' } },
   { id: 'living', label: 'Furnished living room', src: 'room3d/outputs/living_room/photo.jpg', dims: [5.2, 4.0, 2.7], box: { b: [[-.02, .105], [.725, .10], [.725, .672], [-.02, .672]], vp: [.38, .42] }, masks: { floor: 'samples/living_mask_floor.png', back: 'samples/living_mask_wall.png', left: 'samples/living_mask_wall.png', right: 'samples/living_mask_wall.png', ceiling: 'samples/living_mask_ceiling.png' }, ai: 'Furniture stays in front: Fitwell AI outlined the floor, walls and ceiling.' },
 ];
 const KINDS = [['floor', 'Floor'], ['back', 'Back wall'], ['left', 'Left wall'], ['right', 'Right wall'], ['ceiling', 'Ceiling']];
@@ -519,7 +520,7 @@ function fillWallHoles(G, blockers) { const { W, H, a } = G, N = W * H, img = $(
     const sd = Math.sqrt(Math.max(0, l2 / n - (l / n) ** 2)), dc = Math.hypot(r - wr, g - wg, b - wb);
     if (comp.length < 12 || (dc < .09 && sd < 30 && boxy < .85) || (n < N * .025 && boxy < .6 && dc < .22 && l / n > wl * 1.12)) for (const i of comp) a[i] = 1; } }
 async function wallsFromPhoto() { const src0 = S.src; const FC = await Promise.all(S.surfaces.filter(x => ['floor', 'ceiling'].includes(x.kind) && x.raw).map(x => gridOf(x.raw)));
-  for (const w of S.surfaces.filter(x => !['floor', 'ceiling'].includes(x.kind))) { const u = await seedWall(w); if (!u || S.src !== src0) return; const G = await gridOf(u);
+  for (const w of S.surfaces.filter(x => !['floor', 'ceiling'].includes(x.kind))) { /* a checked outline (door, window, radiator cut out) stays */ if (S.sample && S.sample.keepWalls && w.mask) continue; const u = await seedWall(w); if (!u || S.src !== src0) return; const G = await gridOf(u);
     for (const F of FC) if (F.W === G.W && F.H === G.H) for (let i = 0; i < G.W * G.H; i++) if (F.a[i]) G.a[i] = 0;
     const done = []; for (const o of S.surfaces) if (o !== w && !['floor', 'ceiling'].includes(o.kind) && o.raw) { const O = await gridOf(o.raw); if (O.W === G.W && O.H === G.H) done.push(O); }
     fillWallHoles(G, FC.filter(F => F.W === G.W && F.H === G.H).concat(done));
@@ -670,12 +671,12 @@ function toast(t) { let el = $('toast'); if (!el) { el = document.createElement(
   el.textContent = t; el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 4200); }
 $('upBtn').onclick = () => $('upFile').click();
 $('upFile').onchange = () => { const f = $('upFile').files[0]; if (!f) return; const fr = new FileReader(); fr.onload = () => loadPhoto(fr.result, null); fr.readAsDataURL(f); };
-$('samples').innerHTML = SAMPLES.map(s => `<img src="${s.src}" data-id="${s.id}" title="${s.label}">`).join('');
+$('samples').innerHTML = SAMPLES.filter(s => !s.hide).map(s => `<img src="${s.src}" data-id="${s.id}" title="${s.label}">`).join('');
 document.querySelectorAll('#samples img').forEach(i => i.onclick = () => loadPhoto(i.src, SAMPLES.find(s => s.id === i.dataset.id)));
 (async () => { try { materials = await (await fetch('materials/materials.json')).json(); } catch (e) { materials = []; }
   const qs = new URLSearchParams(location.search), ph = qs.get('photo');
   // ?photo=demo/xyz.jpg opens a photo from this site as if it had been uploaded (used for demos)
-  if (ph && /^[\w\/.-]+$/.test(ph)) { await loadPhoto(ph, null); return; }
+  if (ph && /^[\w\/.-]+$/.test(ph)) { await loadPhoto(ph, SAMPLES.find(x => x.src === ph) || null); return; }   // a demo photo can carry its measured room corners
   const q = qs.get('sample'); const s = SAMPLES.find(x => x.id === q) || SAMPLES[0]; await loadPhoto(s.src, s); })();
 window.__room = { S, setFinish, select, layout, loadPhoto, useWebImage, costs };
 </script>
