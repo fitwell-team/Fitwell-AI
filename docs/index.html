@@ -266,6 +266,7 @@ a.whoc:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(23,69,59,.12
 <script src="fwlib.js"></script>
 <script src="fw-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap">
 </head>
 <body>
 <div class="shell">
@@ -1411,6 +1412,7 @@ let sIdx=0;$('#samp2').onclick=async()=>{const keys=['board','green','bedroom','
 /* ---------- scan a room view (isolated in a shadow root) ---------- */
 (()=>{
 const CSS=`.lgh img{display:none!important}.lgh::after{content:'FITWELL';font-family:Jost,system-ui,sans-serif;font-weight:300;letter-spacing:.32em;font-size:clamp(44px,5.2vw,76px);color:#3b2a22;line-height:1}
+.lgh img{display:none!important}.lgh::after{content:'FITWELL';font-family:Jost,system-ui,sans-serif;font-weight:300;letter-spacing:.32em;font-size:clamp(44px,5.2vw,76px);color:#3b2a22;line-height:1}
 
 :host{display:block;height:100%;--ink:#3b2a22;--inkH:#4a3429;--acc:#7a4c37;--leaf:#c99a6b;--accL:rgba(201,154,107,.22);--teal:#7a4c37;--linen:#f3ece4;--txt:#3b2a22;--mute:#7a6558;--line:#e6d9ca;--glass:rgba(255,255,255,.84);--ease:cubic-bezier(.2,.8,.2,1);font-family:'DM Sans',Inter,Arial,sans-serif;color:var(--txt)}
 *{box-sizing:border-box}
@@ -1754,6 +1756,57 @@ input[type=range]{accent-color:var(--fwclay)}
 input[type=text],input[type=number],textarea,select{background:#fbf7f2!important;border-color:#e2d4c4!important}
 a{color:var(--fwdeep)}
 @media (max-width:1500px){.appside{--fwname:none}.appside .bbtn>span{display:none!important}.appside .bbtn b{margin-left:0!important}.appside .bbtn::before{content:'Board'}}
+</style>
+<style id="fw4">/* Fitwell 4 look: warm clay palette, serif headings, light top bar. Layout and logic unchanged. */
+:root{--fwbg:#eadfd2;--fwink:#3b2a22;--fwclay:#8a5a43;--fwdeep:#4a3429;--fwyel:#f4d06f;--F:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120' preserveAspectRatio='none'%3E%3Cpath d='M14 6H92V32H40V50H76V74H40V114H14Z'/%3E%3C/svg%3E")}
+html,body{background:var(--fwbg)!important;font-family:Jost,system-ui,sans-serif;font-weight:300;color:var(--fwink)}
+b,strong{font-weight:500}
+h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif!important;font-weight:500!important;letter-spacing:0!important;color:var(--fwink)}
+h1{font-size:clamp(40px,4.4vw,60px)}h2{font-size:clamp(28px,2.6vw,38px)}h3{font-size:22px}
+.k{font-weight:400!important;letter-spacing:.3em!important;color:var(--fwink)!important;opacity:.7}
+/* grain */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.10;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* shell: sidebar becomes a light top bar */
+.shell{grid-template-columns:1fr!important;grid-template-rows:auto minmax(0,1fr);background:var(--fwbg)}
+.appside{flex-direction:row!important;align-items:center!important;gap:8px;padding:12px 18px!important;overflow-x:auto;overflow-y:hidden;color:var(--fwink)!important;scrollbar-width:none}
+.appside::-webkit-scrollbar{display:none}
+.appside .logo{border:0!important;padding:0 8px 0 0!important;flex:none;gap:10px!important;color:var(--fwink)!important}
+.appside .logo img{display:none!important}
+.appside .logo::before{content:"";width:26px;height:31px;-webkit-mask:var(--F) center/100% 100% no-repeat;mask:var(--F) center/100% 100% no-repeat;background:url(fw4-col.jpg) center/cover}
+.appside .logo::after{content:"Fitwell";display:var(--fwname,inline);font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:600;letter-spacing:.04em}
+.psec,.plist{display:none!important}
+.appside nav{flex-direction:row!important;margin:0!important;gap:2px!important;flex:none;background:#ffffff70;backdrop-filter:blur(10px);border-radius:99px;padding:4px}
+.appside nav a,.appside nav .navbtn{padding:7px 11px!important;border-radius:99px!important;color:var(--fwink)!important;font-size:13.5px!important;white-space:nowrap;justify-content:flex-start!important;width:auto!important}
+.appside nav a svg,.appside nav .navbtn svg{display:none}
+.appside nav a span,.appside nav .navbtn span{display:inline!important}
+.appside nav a:hover,.appside nav .navbtn:hover{background:#ffffffa0!important}
+.appside nav a.on{background:var(--fwink)!important;color:#fff!important;font-weight:400!important}
+.appside nav a.on::before{display:none}
+.appside .bbtn{margin:0 0 0 auto!important;width:auto!important;flex:none;background:var(--fwink)!important;color:#fff!important;border-radius:99px!important;padding:9px 16px!important;flex-direction:row!important}
+.appside .bbtn span{display:inline!important}
+.appside .bbtn svg{display:none}
+.appside .bbtn b{background:var(--fwclay)!important;color:#fff!important;margin-left:8px!important}
+.me{width:auto!important;flex:none;margin:0!important;padding:0!important;border:0!important;justify-content:flex-start!important}
+.me div{display:none!important}
+.me .av{background:#7a9a6e!important;color:#fff!important}
+.appmain{margin:0 12px 12px!important;border-radius:22px;background:#f3ece4!important}
+.appmain .side{max-height:calc(100vh - 110px)}
+
+/* surfaces */
+.card,.ocard,.stat,.post,.pc,.lp,.libi,.whoc,.igpbox,.th,.hd,#mbox,.ask,.tabs,table{background:#fbf7f2!important;border-color:#e6d9ca!important}
+.card,.ocard,.stat,.post,.pc,.lp,.libi{box-shadow:0 1px 0 #00000008}
+.btn{background:var(--fwink)!important;color:#fff!important;font-weight:400}
+.btn.cu{background:var(--fwclay)!important}
+.btn.gh{background:transparent!important;color:var(--fwink)!important;border-color:var(--fwink)!important}
+.chip{border-color:#3b2a2255!important;background:#fbf7f2!important;color:var(--fwink)!important}
+.chip.on,.chip[aria-pressed=true]{background:var(--fwink)!important;color:#fff!important;border-color:var(--fwink)!important}
+.tag{background:#efe3d4!important;color:var(--fwdeep)!important}
+input[type=range]{accent-color:var(--fwclay)}
+input[type=text],input[type=number],textarea,select{background:#fbf7f2!important;border-color:#e2d4c4!important}
+a{color:var(--fwdeep)}
+@media (max-width:1500px){.appside{--fwname:none}.appside .bbtn>span{display:none!important}.appside .bbtn b{margin-left:0!important}.appside .bbtn::before{content:'Board'}}
+.appside .bbtn{position:sticky;right:50px;z-index:2;box-shadow:-14px 0 14px var(--fwbg)}.me{position:sticky;right:0;z-index:2;background:var(--fwbg)!important;padding-left:8px!important;border-radius:99px}
 </style>
 </body>
 </html>
