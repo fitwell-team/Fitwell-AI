@@ -254,7 +254,7 @@ function layout() {
   const [W, H] = stageSize(); const st = $('stage'); st.style.width = W + 'px'; st.style.height = H + 'px';
   st.querySelectorAll('.layer,.hd').forEach(e => e.remove());
   const guide = $('guide'); guide.setAttribute('viewBox', `0 0 ${W} ${H}`); guide.innerHTML = '';
-  if (!S.before) for (const s of S.surfaces) {
+  if (!S.before && !S.fitting) for (const s of S.surfaces) {
     if (!s.on || !s.finish) continue; const pq = planeQuad(s), q = pq.q.map(([x, y]) => [x * W, y * H]); const [u0, v] = texDims(s), u = u0 * pq.sx, f = s.finish;
     const L = document.createElement('div'); L.className = 'layer';
     if (s.mask) { L.style.webkitMaskImage = L.style.maskImage = `url(${s.mask})`; }
@@ -266,7 +266,7 @@ function layout() {
     L.append(P, C); st.insertBefore(L, guide);
   }
   // outline of the selected surface
-  const sel = cur(); if (sel && sel.on) { const q = (sel.mask && sel.outline && S.mode !== 'tune' ? sel.outline : quadOf(sel)).map(([x, y]) => [x * W, y * H]);
+  const sel = cur(); if (sel && sel.on && !S.fitting) { const q = (sel.mask && sel.outline && S.mode !== 'tune' ? sel.outline : quadOf(sel)).map(([x, y]) => [x * W, y * H]);
     guide.innerHTML = `<polygon points="${q.map(p => p.join(',')).join(' ')}" fill="${S.mode ? 'rgba(127,176,105,.12)' : 'none'}" stroke="#7FB069" stroke-width="2" stroke-dasharray="6 5"/>`; }
   if (S.mode === 'fit') { S.box.b.forEach((p, i) => handle(p, W, H, pt => { S.box.b[i] = pt; S.surfaces.forEach(x => { x.quad = null; }); })); handle(S.box.vp, W, H, pt => { S.box.vp = pt; S.surfaces.forEach(x => x.quad = null); }, 'vp');
     const b = S.box.b.map(([x, y]) => [x * W, y * H]), v = [S.box.vp[0] * W, S.box.vp[1] * H];
@@ -286,7 +286,7 @@ function select(kind) { S.sel = kind; const s = cur(); $('selName').textContent 
   $('selMeta').textContent = `${s.m2} m²${s.finish ? ' · ' + s.finish.name : ' · not changed yet'}${s.now ? ' · now: ' + s.now : ''}`;
   renderMats(); renderLib(); renderSurfaces(); syncTile(); layout(); }
 function famFor(t) { return FW.cost.famOf(t.category + ' ' + t.name) || t.category; }
-function setFinish(f) { const s = cur(); s.finish = f; s.on = true; select(s.kind); costs(); }
+function setFinish(f) { const s = cur(); s.finish = f; s.on = true; select(s.kind); costs(); if (S.fitting) toast('Saved. It appears on the ' + s.name.toLowerCase() + ' as soon as Fitwell AI has found it.'); }
 const PAINTS = [['Chalk', '#F2EFE8'], ['Linen', '#EAE1D0'], ['Stone', '#D6CFC4'], ['Mist', '#C9CDC8'], ['Taupe', '#A79F92'], ['Sage', '#B6C4A8'], ['Olive', '#7F8F5E'], ['Forest', '#3F5A3C'], ['Sky', '#BFD3D6'], ['Powder', '#AFC4D9'], ['Navy', '#2E3A57'], ['Blush', '#E5CBC4'], ['Clay', '#C07A5A'], ['Ochre', '#C9A256'], ['Charcoal', '#3E4142'], ['Ink', '#1E1F1F'], ['Sand', '#B89474'], ['White', '#FAFAF7']];
 function renderMats() {
   const s = cur(), surf = s.kind === 'floor' ? 'floor' : s.kind === 'ceiling' ? 'ceiling' : 'wall';
@@ -512,14 +512,15 @@ function edgeProfile(M, fromBottom) { const out = []; for (let x = 0; x < M.W; x
 function flatPart(prof, fromBottom) { const v = prof.filter(p => p !== null); if (v.length < prof.length * .4) return null;
   const best = fromBottom ? Math.min(...v) : Math.max(...v), tol = .035; const xs = prof.map((p, i) => p !== null && Math.abs(p - best) <= tol ? i : -1).filter(i => i >= 0);
   if (xs.length < prof.length * .12) return null; const n = prof.length; return { x0: xs[Math.floor(xs.length * .03)] / n, x1: xs[Math.floor(xs.length * .97)] / n, y: best }; }
-async function autoFit(quiet) { const src0 = S.src;
+async function autoFit(quiet) { const src0 = S.src; S.fitting = src0; layout();
   busy('Fitwell AI is finding the floor, walls and ceiling…');
   try { const blob = await photoBlob();
     const fl3 = []; for (const [x, y] of [[.5, .93], [.25, .9], [.75, .9], [.5, .8], [.35, .84], [.65, .84], [.12, .96], [.88, .96]]) { try { fl3.push(await FW.model.analyze(blob, 'point', x, y)); } catch (e) { } }
     const df = await unionMasks(fl3), dc3 = []; for (const [x, y] of [[.5, .05], [.3, .07], [.7, .07]]) { try { dc3.push(await FW.model.analyze(blob, 'point', x, y)); } catch (e) { } } const dc = await unionMasks(dc3);
     const F = df.mask ? await maskGrid(df.mask) : null, C = dc.mask ? await maskGrid(dc.mask) : null;
     const fl = F ? flatPart(edgeProfile(F, true), true) : null, ce = C ? flatPart(edgeProfile(C, false), false) : null;
-    busy(''); if (S.src !== src0) return;   // another photo was opened meanwhile
+    busy(''); if (S.fitting === src0) S.fitting = null; if (S.src !== src0) return;   // another photo was opened meanwhile
+    layout();
     if (!fl) { if (quiet) return; setMode('fit'); toast('Fitwell AI could not find a clear floor. Drag the green corners onto the back wall, and the orange dot to where the room lines meet.'); return; }
     const x0 = ce ? Math.max(fl.x0, ce.x0) : fl.x0, x1 = ce ? Math.min(fl.x1, ce.x1) : fl.x1, top = ce ? ce.y : Math.max(.05, fl.y - (fl.y - .1) * .8);
     // a sample keeps its checked room box and wall outlines: only floor and ceiling are re-outlined
@@ -535,7 +536,7 @@ async function autoFit(quiet) { const src0 = S.src;
     await wallsFromPhoto();
     layout(); select(S.sel); if (quiet) { toast('Fitwell AI outlined the floor and ceiling of this photo.'); return; } setMode('fit');
     toast('Fitted by Fitwell AI. Check the green corners on the back wall and drag them if needed, then press “Fit the room” to finish.');
-  } catch (e) { busy(''); if (quiet) return; setMode('fit'); toast('The model is waking up. Drag the green corners onto the back wall for now, or try ✨ Fit automatically again in a minute.'); }
+  } catch (e) { busy(''); if (S.fitting === src0) { S.fitting = null; layout(); } if (quiet) return; setMode('fit'); toast('The model is waking up. Drag the green corners onto the back wall for now, or try ✨ Fit automatically again in a minute.'); }
 }
 $('autoBtn').onclick = () => autoFit(false);
 
