@@ -107,6 +107,625 @@ main{background:rgba(251,247,242,.35)!important;backdrop-filter:blur(6px);-webki
 .hd{border-color:var(--ink)!important}
 input[type=range]{accent-color:#8a5a43}
 </style>
+<style>.fw4side .fw4sh{display:block;font-family:Jost,system-ui,sans-serif;font-weight:500;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#3b2a22;padding:10px 10px 2px}.fw4side .fw4sh:first-child{padding-top:4px}.fw4side a{text-transform:none!important;letter-spacing:0!important;font-size:15px!important;padding:6px 10px 6px 22px!important}.fw4side{min-width:360px!important}</style><style>.fw4side a{text-transform:uppercase!important;letter-spacing:.16em!important;font-weight:500!important;font-size:14px!important;color:#3b2a22!important;padding:10px 14px!important}.fw4side{min-width:240px!important}</style></head>
+<body>
+<aside>
+  <div class="brand"><a class="fw4home" href="./" aria-label="Fitwell menu"><img src="fw4-wordmark-ink.png" alt="Fitwell"><span class="lines"><i></i><i></i><i></i></span></a><div class="fw4side" ><b class="fw4sh">1 · Scan my room</b><a href="./room.html">Upload your room, change materials</a><b class="fw4sh">2 · Moodboard</b><a href="./#search">Upload a moodboard</a><a href="./#search">Similar material clusters</a><b class="fw4sh">3 · Design studio</b><a href="./planner/">2D plan → 3D, change materials</a><a href="./editor.html">Upload your 3D model, change materials</a><a href="./room3d/viewer/?room=living_room">3D room from a photo</a><b class="fw4sh">4 · Community</b><a href="./#themes">Follow, like and share boards</a><b class="fw4sh">5 · Suppliers</b><a href="./#suppliers">Supplier information</a><a href="./#offers">Offers</a><b class="fw4sh">6 · Your library</b><a href="./#library">Liked and shortlisted materials</a></div><small>My room · see it, price it, renovate it</small></div>
+  <h3>1 · YOUR ROOM PHOTO</h3>
+  <div style="margin:0 6px;display:grid;gap:6px"><button class="sbtn pri" id="upBtn">Upload a photo of your room</button><input type="file" id="upFile" accept="image/*" hidden></div>
+  <div class="samples" id="samples"></div>
+  <p class="note">A listing photo (Idealista, Fotocasa) or your own phone photo of an empty or furnished room.</p>
+  <h3>2 · ROOM SIZE (YOU ENTER)</h3>
+  <div class="dims"><label>Length m<input type="number" id="dL" step="0.1" min="1"></label><label>Width m<input type="number" id="dW" step="0.1" min="1"></label><label>Height m<input type="number" id="dH" step="0.1" min="2"></label></div>
+  <p class="note">Fitwell fills the m² of each surface from these. Change any m² below if a wall has big windows or doors.</p>
+  <h3>3 · SURFACES · m²</h3>
+  <div class="surf" id="surfList"></div>
+  <h3>4 · ROUGH COST</h3>
+  <div class="total" id="total"></div>
+  <p class="note">Rough estimate · work in progress. Material + fitting + waste from typical Barcelona prices. Not a quote: ask suppliers for offers.</p>
+  <p class="note"><a href="./">← Fitwell home</a> · <a href="./?#search">Find products</a> · <a href="#" id="accLink" onclick="FW.account.panel();return false">Sign in</a></p>
+</aside>
+<main>
+  <div class="top">
+    <span class="pill" id="title">My room</span>
+    <span style="flex:1"></span>
+    <button class="wbtn" id="autoBtn" title="Fitwell AI finds the floor, walls and ceiling in your photo">✨ Fit automatically</button>
+    <button class="wbtn" id="aiBtn" title="Click a floor, wall or ceiling and Fitwell AI outlines it so furniture stays in front">AI outline a surface</button>
+    <button class="wbtn" id="fitBtn" title="Drag the back-wall corners and the vanishing point so the room lines up">Fit the room</button>
+    <button class="wbtn" id="tuneBtn" title="Move the corners of the selected surface only">Fine-tune surface</button>
+    <button class="wbtn" id="baBtn">Before</button>
+  </div>
+  <div class="work">
+    <div class="stagewrap" id="wrap"><div id="stage"><img id="photo" alt="Your room"><svg class="guide" id="guide"></svg></div><div class="busy" id="busy"></div></div>
+    <div class="panel">
+      <div class="k" id="selName">Floor</div>
+      <div class="muted" style="font-size:12px;margin-bottom:8px" id="selMeta"></div>
+      <div class="slider" id="tileRow" title="How big one picture of the material is in the room: smaller = smaller boards and tiles">Scale <input type="range" id="tile" min="0.1" max="2.5" step="0.05"><b id="tileV">—</b></div>
+      <div class="slider">Room light <input type="range" id="light" min="0" max="1" step="0.05" value="0.8"></div>
+      <div class="tabs"><button data-tab="mat" class="on">Materials</button><button data-tab="web">From Pinterest / Google</button><button data-tab="lib">My library</button></div>
+      <div id="tab-mat"><div class="paints" id="paints"></div><div class="grid" id="mats"></div></div>
+      <div id="tab-web" style="display:none">
+        <div class="drop" id="drop"><b>Saw a material you love online?</b><br>On Pinterest or Google Images, right-click the picture → <b>Copy image</b>, then press <b>Ctrl+V</b> here. Or drop the picture here.</div>
+        <div class="row"><input id="webUrl" placeholder="…or paste the image link" style="background:#fff;color:var(--ink);border-color:#DDE2D8"><button class="btn gh" id="webGo" style="flex:0 0 auto">Use</button></div>
+        <div class="row"><input id="webQ" placeholder="Search e.g. terrazzo floor" style="background:#fff;color:var(--ink);border-color:#DDE2D8"><button class="btn gh" id="pinGo" style="flex:0 0 auto">Pinterest</button><button class="btn gh" id="gGo" style="flex:0 0 auto">Google</button></div>
+        <div class="found" id="found"></div>
+      </div>
+      <div id="tab-lib" style="display:none"><div class="grid" id="libGrid"></div></div>
+    </div>
+  </div>
+</main>
+<script src="fwlib.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const SAMPLES = [
+  { id: 'id1', label: 'Living room · Idealista listing', src: 'samples/idealista_1.jpg', dims: [5.6, 4.6, 2.9], box: { b: [[.29, .315], [.775, .31], [.775, .632], [.29, .612]], vp: [.52, .47] }, masks: { back: 'samples/idealista_1_wall.png', left: 'samples/idealista_1_wall.png', right: 'samples/idealista_1_wall.png', floor: 'samples/idealista_1_floor.png' } },
+  { id: 'id2', label: 'Bedroom · Idealista listing', src: 'samples/idealista_2.jpg', dims: [4.0, 3.3, 2.7], box: { b: [[.54, .30], [1.08, .16], [1.08, .83], [.54, .635]], vp: [1.1, .455] }, masks: { back: 'samples/idealista_2_wall.png', left: 'samples/idealista_2_wall.png' } },
+  { id: 'id3', label: 'Small room · Idealista listing', src: 'samples/idealista_3.jpg', dims: [3.6, 2.4, 2.8], box: { b: [[.40, .19], [.70, .155], [.69, .655], [.405, .60]], vp: [.62, .38] }, masks: { right: 'samples/idealista_3_wall.png' } },
+  { id: 'living', label: 'Furnished living room', src: 'room3d/outputs/living_room/photo.jpg', dims: [5.2, 4.0, 2.7], box: { b: [[-.02, .105], [.725, .10], [.725, .672], [-.02, .672]], vp: [.38, .42] }, masks: { floor: 'samples/living_mask_floor.png', back: 'samples/living_mask_wall.png', left: 'samples/living_mask_wall.png', right: 'samples/living_mask_wall.png', ceiling: 'samples/living_mask_ceiling.png' }, ai: 'Furniture stays in front: Fitwell AI outlined the floor, walls and ceiling.' },
+];
+const KINDS = [['floor', 'Floor'], ['back', 'Back wall'], ['left', 'Left wall'], ['right', 'Right wall'], ['ceiling', 'Ceiling']];
+const S = { sample: null, src: '', blob: null, box: null, dims: [4, 3.5, 2.6], surfaces: [], sel: 'floor', mode: '', before: false, budget: 6000, light: .8, web: null };
+let materials = [];
+const busy = t => { $('busy').style.display = t ? 'block' : 'none'; $('busy').textContent = t || ''; };
+
+/* ---------- geometry ---------- */
+function solve(A, b) { const n = b.length; for (let i = 0; i < n; i++) { let m = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r; [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]];
+  for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; } }
+  const x = Array(n).fill(0); for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; } return x; }
+function homography(dst) { const src = [[0, 0], [1000, 0], [1000, 1000], [0, 1000]], A = [], b = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
+  const h = solve(A, b); return `matrix3d(${h[0]},${h[3]},0,${h[6]},${h[1]},${h[4]},0,${h[7]},0,0,1,0,${h[2]},${h[5]},0,1)`; }
+// a box room: the back wall rectangle and the vanishing point give every surface
+function boxQuads(box) { const [TL, TR, BR, BL] = box.b, v = box.vp, K = 4;
+  const out = p => [v[0] + (p[0] - v[0]) * K, v[1] + (p[1] - v[1]) * K];
+  const fTL = out(TL), fTR = out(TR), fBR = out(BR), fBL = out(BL);
+  return { back: [TL, TR, BR, BL], floor: [BL, BR, fBR, fBL], ceiling: [fTL, fTR, TR, TL], left: [fTL, TL, BL, fBL], right: [TR, fTR, fBR, BR] }; }
+function hMat(dst) { const src = [[0, 0], [1, 0], [1, 1], [0, 1]], A = [], b = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); } return solve(A, b); }
+const hApply = (h, x, y) => { const w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
+// floor and ceiling run past the side walls into alcoves; draw them wider (same plane) and let the outline mask cut them to shape
+const EXT = 1;
+function planeQuad(s) { const q = quadOf(s); if (!(s.mask && (s.kind === 'floor' || s.kind === 'ceiling'))) return { q, sx: 1 };
+  const h = hMat(q), a = -EXT, b = 1 + EXT; return { q: [hApply(h, a, 0), hApply(h, b, 0), hApply(h, b, 1), hApply(h, a, 1)], sx: b - a }; }
+/* the light in the room, without the old material: a blurred grey copy of the photo, scaled per surface so its average is white */
+let LIGHT = null;
+function buildLight() { const img = $('photo'); if (!img.naturalWidth) return; const W = 320, H = Math.round(W * img.naturalHeight / img.naturalWidth);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.filter = `grayscale(1) blur(${Math.round(W * .035)}px)`;
+  g.drawImage(img, -20, -20, W + 40, H + 40); LIGHT = { W, H, d: g.getImageData(0, 0, W, H).data, cache: {} }; }
+function inPoly(x, y, q) { let o = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; }
+function shadeFor(s, q) { if (!LIGHT) buildLight(); if (!LIGHT) return null; const key = s.kind + JSON.stringify(q.map(p => p.map(v => v.toFixed(3)))); if (LIGHT.cache[key]) return LIGHT.cache[key];
+  const { W, H, d } = LIGHT; let sum = 0, n = 0; for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) if (inPoly(x / W, y / H, q)) { sum += d[(y * W + x) * 4]; n++; }
+  const mean = n ? sum / n : 128, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), o = g.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) { const r = d[i * 4] / mean, v = Math.round(255 * Math.min(1, .25 + .72 * Math.min(1.25, r))); o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = v; o.data[i * 4 + 3] = 255; }
+  g.putImageData(o, 0, 0); return LIGHT.cache[key] = c.toDataURL('image/jpeg', .85); }
+function quadOf(s) { return s.quad || boxQuads(S.box)[s.kind]; }
+function dimsOf(s) { const [L, W, H] = S.dims; return s.kind === 'floor' || s.kind === 'ceiling' ? [W, L] : s.kind === 'back' ? [W, H] : [L, H]; }
+/* the real size the texture is spread over. The back wall the model finds is often narrower than the room
+   (an alcove, a bay), so its width is measured from the photo: same distance as its height, which you entered.
+   The depth comes from the wall's size in the photo and a usual phone lens (about 65° across). */
+function texDims(s) { const img = $('photo'); if (!S.box || !img.naturalWidth) return dimsOf(s);
+  const [TL, TR, BR, BL] = S.box.b, iw = img.naturalWidth, ih = img.naturalHeight, Hm = S.dims[2];
+  const hPx = ((BL[1] - TL[1]) + (BR[1] - TR[1])) / 2 * ih, wPx = ((TR[0] - TL[0]) + (BR[0] - BL[0])) / 2 * iw; if (hPx < 8 || wPx < 8) return dimsOf(s);
+  const backW = wPx / hPx * Hm, Z0 = 0.78 * iw * Hm / hPx, D = Math.min(Z0 * 0.75, S.dims[0] * 1.5);
+  return s.kind === 'floor' || s.kind === 'ceiling' ? [backW, D] : s.kind === 'back' ? [backW, Hm] : [D, Hm]; }
+function autoM2(s) { const [u, v] = dimsOf(s); return +(u * v).toFixed(1); }
+
+/* ---------- photo ---------- */
+async function loadPhoto(src, sample) {
+  S.sample = sample || null; S.src = src; S.blob = null; S.before = false; $('baBtn').classList.remove('on');
+  const d = sample ? sample.dims : [4, 3.5, 2.6]; S.dims = d.slice(); ['dL', 'dW', 'dH'].forEach((k, i) => $(k).value = d[i]);
+  S.box = JSON.parse(JSON.stringify(sample ? sample.box : { b: [[.25, .22], [.75, .22], [.75, .68], [.25, .68]], vp: [.5, .45] }));
+  S.surfaces = KINDS.map(([kind, name]) => ({ kind, name, on: true, m2: null, finish: null, mask: sample && sample.masks ? sample.masks[kind] : null, quad: null, now: '' }));
+  S.surfaces.forEach(s => s.m2 = autoM2(s));
+  $('photo').src = src; await $('photo').decode().catch(() => {}); LIGHT = null; buildLight();
+  document.querySelectorAll('#samples img').forEach(i => i.classList.toggle('on', sample && i.dataset.id === sample.id));
+  $('title').textContent = sample ? sample.label : 'Your room';
+  layout(); select('floor'); costs();
+  if (sample && sample.ai) toast(sample.ai);
+  await wallsFromPhoto(); autoFit(!!sample);
+  const libId = new URLSearchParams(location.search).get('lib'); if (libId && !S._libShown) { S._libShown = true; tab('lib'); const t = FW.lib.all().saved[libId];
+    if (t) toast(`Your picture is in “My library”: pick the floor, a wall or the ceiling, then tap it.`); }   // every photo, samples too: the AI outline replaces the saved sample outline when it is ready
+}
+async function photoBlob() { if (!S.blob) S.blob = await FW.shrink(S.src, 1024); return S.blob; }
+
+/* ---------- drawing ---------- */
+function stageSize() { const w = $('wrap'), img = $('photo'); const iw = img.naturalWidth || 4, ih = img.naturalHeight || 3;
+  const k = Math.min((w.clientWidth - 20) / iw, (w.clientHeight - 20) / ih); return [Math.round(iw * k), Math.round(ih * k)]; }
+function layout() {
+  const [W, H] = stageSize(); const st = $('stage'); st.style.width = W + 'px'; st.style.height = H + 'px';
+  st.querySelectorAll('.layer,.hd').forEach(e => e.remove());
+  const guide = $('guide'); guide.setAttribute('viewBox', `0 0 ${W} ${H}`); guide.innerHTML = '';
+  if (!S.before) for (const s of S.surfaces) {
+    if (!s.on || !s.finish) continue; const pq = planeQuad(s), q = pq.q.map(([x, y]) => [x * W, y * H]); const [u0, v] = texDims(s), u = u0 * pq.sx, f = s.finish;
+    const L = document.createElement('div'); L.className = 'layer';
+    if (s.mask) { L.style.webkitMaskImage = L.style.maskImage = `url(${s.mask})`; }
+    const P = document.createElement('div'); P.className = 'plane'; P.style.transform = homography(q);
+    if (f.kind === 'paint') P.style.background = f.color;
+    else { const t = f.tile || .6; P.style.backgroundImage = `url("${f.src}")`; P.style.backgroundSize = `${1000 * t / u}px ${1000 * t / v}px`; if (f.rot) P.style.backgroundImage = `url("${f.src}")`; }
+    const C = document.createElement('div'); C.className = 'shade'; const sh = shadeFor(s, quadOf(s)); C.style.backgroundImage = `url("${sh || S.src}")`; C.style.opacity = S.light; if (sh) C.style.filter = 'none';
+    C.style.clipPath = `polygon(${q.map(([x, y]) => `${x}px ${y}px`).join(',')})`;
+    L.append(P, C); st.insertBefore(L, guide);
+  }
+  // outline of the selected surface
+  const sel = cur(); if (sel && sel.on) { const q = (sel.mask && sel.outline && S.mode !== 'tune' ? sel.outline : quadOf(sel)).map(([x, y]) => [x * W, y * H]);
+    guide.innerHTML = `<polygon points="${q.map(p => p.join(',')).join(' ')}" fill="${S.mode ? 'rgba(127,176,105,.12)' : 'none'}" stroke="#7FB069" stroke-width="2" stroke-dasharray="6 5"/>`; }
+  if (S.mode === 'fit') { S.box.b.forEach((p, i) => handle(p, W, H, pt => { S.box.b[i] = pt; S.surfaces.forEach(x => { x.quad = null; }); })); handle(S.box.vp, W, H, pt => { S.box.vp = pt; S.surfaces.forEach(x => x.quad = null); }, 'vp');
+    const b = S.box.b.map(([x, y]) => [x * W, y * H]), v = [S.box.vp[0] * W, S.box.vp[1] * H];
+    guide.innerHTML += `<polygon points="${b.map(p => p.join(',')).join(' ')}" fill="none" stroke="#17453B" stroke-width="2"/>` + b.map(p => `<line x1="${v[0]}" y1="${v[1]}" x2="${v[0] + (p[0] - v[0]) * 4}" y2="${v[1] + (p[1] - v[1]) * 4}" stroke="#C2603F" stroke-width="1.5" stroke-dasharray="4 4"/>`).join(''); }
+  if (S.mode === 'tune' && sel) { const q = quadOf(sel); q.forEach((p, i) => handle(p, W, H, pt => { const qq = quadOf(sel).map(x => x.slice()); qq[i] = pt; sel.quad = qq; })); }
+}
+function handle(p, W, H, set, cls) { const h = document.createElement('div'); h.className = 'hd' + (cls ? ' ' + cls : ''); h.style.left = p[0] * W + 'px'; h.style.top = p[1] * H + 'px';
+  h.onpointerdown = e => { e.preventDefault(); h.setPointerCapture(e.pointerId); const r = $('stage').getBoundingClientRect();
+    h.onpointermove = ev => { set([(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height]); layout(); };
+    h.onpointerup = () => { h.onpointermove = null; }; };
+  $('stage').appendChild(h); }
+addEventListener('resize', layout);
+
+/* ---------- surfaces, materials and cost ---------- */
+const cur = () => S.surfaces.find(s => s.kind === S.sel);
+function select(kind) { S.sel = kind; const s = cur(); $('selName').textContent = s.name;
+  $('selMeta').textContent = `${s.m2} m²${s.finish ? ' · ' + s.finish.name : ' · not changed yet'}${s.now ? ' · now: ' + s.now : ''}`;
+  renderMats(); renderLib(); renderSurfaces(); syncTile(); layout(); }
+function famFor(t) { return FW.cost.famOf(t.category + ' ' + t.name) || t.category; }
+function setFinish(f) { const s = cur(); s.finish = f; s.on = true; select(s.kind); costs(); }
+const PAINTS = [['Chalk', '#F2EFE8'], ['Linen', '#EAE1D0'], ['Stone', '#D6CFC4'], ['Mist', '#C9CDC8'], ['Taupe', '#A79F92'], ['Sage', '#B6C4A8'], ['Olive', '#7F8F5E'], ['Forest', '#3F5A3C'], ['Sky', '#BFD3D6'], ['Powder', '#AFC4D9'], ['Navy', '#2E3A57'], ['Blush', '#E5CBC4'], ['Clay', '#C07A5A'], ['Ochre', '#C9A256'], ['Charcoal', '#3E4142'], ['Ink', '#1E1F1F'], ['Sand', '#B89474'], ['White', '#FAFAF7']];
+function renderMats() {
+  const s = cur(), surf = s.kind === 'floor' ? 'floor' : s.kind === 'ceiling' ? 'ceiling' : 'wall';
+  $('paints').innerHTML = ''; for (const [n, c] of PAINTS) { const d = document.createElement('div'); d.className = 'paint'; d.style.background = c; d.title = n + ' paint';
+    d.onclick = () => setFinish({ kind: 'paint', color: c, name: n + ' paint', fam: 'paint' }); $('paints').appendChild(d); }
+  const order = surf === 'floor' ? ['wood', 'tile', 'terrazzo', 'marble', 'terracotta', 'concrete', 'brick'] : surf === 'ceiling' ? ['plaster', 'panel', 'wood', 'concrete'] : ['panel', 'plaster', 'tile', 'marble', 'terrazzo', 'brick', 'concrete', 'wood', 'terracotta'];
+  const G = { panel: 'Wall panels', plaster: 'Plaster', tile: 'Tiles', marble: 'Marble & stone', terrazzo: 'Terrazzo', brick: 'Brick', concrete: 'Concrete & microcement', wood: 'Wood', terracotta: 'Terracotta' };
+  const fits = t => !t.surfaces || t.surfaces.includes(surf) || (surf === 'ceiling' && (t.surfaces.includes('ceiling') || ['panel', 'wood'].includes(t.category)));
+  const grid = $('mats'); grid.innerHTML = '';
+  for (const c of order) { const list = materials.filter(t => t.category === c && fits(t) && !FW.lib.isRejected('tex:' + t.file)); if (!list.length) continue;
+    const pm = FW.cost.perM2(famFor(list[0]));
+    const h = document.createElement('div'); h.className = 'mgroup'; h.innerHTML = `${G[c] || c}<span>€${pm.lo}–${pm.hi}/m² fitted</span>`; grid.appendChild(h);
+    for (const t of list) { const d = document.createElement('div'); d.className = 'tile' + (s.finish && s.finish.src === 'materials/' + t.file ? ' on' : ''); d.title = t.name;
+      d.style.backgroundImage = `url("materials/${t.thumb || t.file}")`; d.innerHTML = `<span>${t.name}</span>`;
+      d.onclick = () => setFinish({ kind: 'tex', src: 'materials/' + t.file, name: t.name, fam: famFor(t), tile: t.tile_m || .8 });
+      d.appendChild(FW.lib.buttons({ id: 'tex:' + t.file, name: t.name, thumb: 'materials/' + (t.thumb || t.file), src: 'materials/' + t.file, fam: famFor(t), tile: t.tile_m }, () => renderMats())); grid.appendChild(d); } }
+}
+function renderLib() { const d = FW.lib.all(), g = $('libGrid'); const items = Object.values(d.saved);
+  g.innerHTML = items.length ? '' : '<p class="muted" style="grid-column:1/-1;font-size:13px">Tap ♥ on any material, here or in other Fitwell tools, to keep it. Tap ✕ to hide ones you don\'t like.</p>';
+  for (const t of items) { const e = document.createElement('div'); e.className = 'tile'; e.style.backgroundImage = `url("${t.thumb || t.src}")`; e.innerHTML = `<span>${t.name}</span>`;
+    e.onclick = () => t.src && setFinish({ kind: t.color ? 'paint' : 'tex', color: t.color, src: t.src, name: t.kind === 'image' ? (t.type || 'Material') + ' from my library' : t.name, fam: t.fam || 'tile', tile: t.tile || .6, from: t.kind === 'image' ? 'library' : t.from });
+    if (t.kind === 'image') e.title = [t.type, t.read && t.read.pattern, t.est && `€${t.est.cost.lo}–${t.est.cost.hi}/m² typical`].filter(Boolean).join(' · ');
+    e.appendChild(FW.lib.buttons(t, renderLib)); g.appendChild(e); }
+  const rj = Object.values(d.rejected).length; if (rj) { const p = document.createElement('p'); p.className = 'muted'; p.style.cssText = 'grid-column:1/-1;font-size:12px'; p.textContent = `${rj} material${rj > 1 ? 's' : ''} hidden because you tapped ✕.`; g.appendChild(p); } }
+window.addEventListener('fwlib', () => renderLib());
+function renderSurfaces() { const el = $('surfList'); el.innerHTML = '';
+  for (const s of S.surfaces) { const r = document.createElement('div'); r.className = 'srow' + (s.kind === S.sel ? ' on' : '');
+    const sw = s.finish ? (s.finish.kind === 'paint' ? `background:${s.finish.color}` : `background-image:url("${s.finish.src}")`) : 'background:#55604f';
+    const c = s.finish && s.on ? FW.cost.estimate(s.finish.fam, s.m2) : null;
+    r.innerHTML = `<span class="sw" style="${sw}"></span><div class="${s.on ? '' : 'off'}"><b>${s.name}</b><small>${s.finish ? s.finish.name + (c ? ' · ' + FW.cost.eur(c.lo) + '–' + FW.cost.eur(c.hi) : '') : 'keep as is'}</small></div><input type="number" step="0.1" min="0" value="${s.m2}" title="m² of this surface">`;
+    r.onclick = e => { if (e.target.tagName !== 'INPUT') select(s.kind); };
+    r.querySelector('input').onchange = e => { s.m2 = +e.target.value || 0; s.manual = true; costs(); renderSurfaces(); };
+    el.appendChild(r); } }
+function costs() {
+  let lo = 0, hi = 0, n = 0; for (const s of S.surfaces) if (s.on && s.finish) { const c = FW.cost.estimate(s.finish.fam, s.m2); lo += c.lo; hi += c.hi; n++; }
+  const b = S.budget, pct = v => Math.min(100, v / Math.max(b, hi, 1) * 100);
+  const verdict = !n ? '' : hi <= b ? ['#DDEBD3', '#2E5E1E', '✓ Fits your budget'] : lo <= b ? ['#F6EAD2', '#7A5A10', '≈ Could fit: choose cheaper finishes for some surfaces'] : ['#F6DCD0', '#9E4A30', '✕ Over your budget'];
+  $('total').innerHTML = `<div class="k">Total renovation · ${n} surface${n === 1 ? '' : 's'}</div>
+   <div class="big">${n ? FW.cost.eur(lo) + ' – ' + FW.cost.eur(hi) : 'Pick materials'}</div>
+   <div class="meter"><i style="left:0;width:${pct(lo)}%;background:#5C8A3E"></i><i style="left:${pct(lo)}%;width:${Math.max(0, pct(hi) - pct(lo))}%;background:#C9A227;opacity:.8"></i><i style="left:calc(${pct(b)}% - 1px);width:3px;background:#17453B"></i></div>
+   <div style="display:flex;gap:8px;align-items:center;font-size:12px">My budget € <input type="number" id="budget" value="${b}" step="500" style="width:110px;background:#fff;color:var(--ink);border-color:#C9D3C1"></div>
+   ${verdict ? `<div class="fit" style="background:${verdict[0]};color:${verdict[1]}">${verdict[2]}</div>` : ''}
+   <div class="row"><button class="btn" id="askQuotes">Ask suppliers for quotes</button>${myReqs().length ? `<button class="btn gh" id="myQuotes">My quotes (${myReqs().reduce((n, r) => n + (r.offers || []).length, 0)})</button>` : ''}</div>`;
+  $('budget').onchange = e => { S.budget = +e.target.value || 0; costs(); };
+  $('askQuotes').onclick = askQuotes; if ($('myQuotes')) $('myQuotes').onclick = () => showQuotes(); renderSurfaces(); }
+function syncTile() { const f = (cur() || {}).finish; const on = f && f.kind !== 'paint'; $('tileRow').style.opacity = on ? 1 : .4; $('tile').disabled = !on;
+  $('tile').value = on ? f.tile : .6; $('tileV').textContent = on ? (+f.tile).toFixed(2) + ' m' : '—'; }
+$('tile').oninput = () => { const s = cur(); if (s.finish && s.finish.kind !== 'paint') { s.finish.tile = +$('tile').value; $('tileV').textContent = s.finish.tile.toFixed(2) + ' m'; layout(); } };
+$('light').oninput = () => { S.light = +$('light').value; layout(); };
+['dL', 'dW', 'dH'].forEach((k, i) => $(k).onchange = () => { S.dims[i] = +$(k).value || S.dims[i]; S.surfaces.forEach(s => { if (!s.manual) s.m2 = autoM2(s); }); costs(); layout(); select(S.sel); });
+
+/* ---------- modes ---------- */
+function setMode(m) { S.mode = S.mode === m ? '' : m; $('fitBtn').classList.toggle('on', S.mode === 'fit'); $('tuneBtn').classList.toggle('on', S.mode === 'tune'); $('aiBtn').classList.toggle('on', S.mode === 'ai');
+  $('stage').style.cursor = S.mode === 'ai' ? 'crosshair' : 'default'; if (S.mode === 'ai') toast(`Click on the ${cur().name.toLowerCase()} in the photo`); layout(); }
+$('fitBtn').onclick = () => setMode('fit'); $('tuneBtn').onclick = () => setMode('tune'); $('aiBtn').onclick = () => setMode('ai');
+$('baBtn').onclick = () => { S.before = !S.before; $('baBtn').classList.toggle('on', S.before); $('baBtn').textContent = S.before ? 'After' : 'Before'; layout(); };
+$('stage').addEventListener('click', async e => {
+  if (e.target.classList.contains('hd')) return; const r = $('stage').getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  if (S.mode !== 'ai') { const hit = pick(x, y); if (hit) select(hit); return; }
+  const s = cur(); busy(`Fitwell AI is outlining the ${s.name.toLowerCase()}…`);
+  try { const d = await FW.model.analyze(await photoBlob(), 'point', x, y);
+    const g = (d.materials || [])[0]; let raw = d.mask || null;
+    if (raw && s.raw) raw = (await unionMasks([{ mask: s.raw }, d])).mask;      // add this piece to what is already outlined
+    if (raw) raw = await refineMask(raw, s);
+    const m = raw ? await alphaMask(raw) : null; const cov = m ? await coverage(m, quadOf(s)) : 0;
+    busy('');
+    if (!m || cov < (s.raw ? .1 : .25)) { setMode(''); select(s.kind); toast(`Fitwell AI picked out a small object${g ? ' (' + g.type.toLowerCase() + ')' : ''} there, not the whole ${s.name.toLowerCase()}. Click on a plain part of it.`); return; }
+    s.raw = raw; s.mask = m; if (g && !s.now) s.now = g.type; select(s.kind); if (S.mode !== 'ai') setMode('ai'); else layout();
+    toast(`Outlined ${Math.round(cov * 100)}% of the ${s.name.toLowerCase()}. Click any part still missing to add it, or press “AI outline a surface” again to stop.`); }
+  catch (err) { busy(''); toast('The model is waking up. Try again in a minute. You can still drag the corners.'); }
+});
+// which surface was clicked (topmost by quad), so a normal click selects it
+function pick(x, y) { const inside = (q, p) => { let c = false; for (let i = 0, j = 3; i < 4; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
+  for (const k of ['back', 'floor', 'ceiling', 'left', 'right']) { const s = S.surfaces.find(z => z.kind === k); if (inside(quadOf(s), [x, y])) return k; } return null; }
+// share of the surface (its quad) that the AI mask covers
+async function coverage(uri, q) { const img = new Image(); img.src = uri; await img.decode(); const W = 120, H = Math.round(120 * img.height / img.width);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data;
+  const inside = (x, y) => { let k = false; for (let i = 0, j = 3; i < 4; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) k = !k; } return k; };
+  let n = 0, on = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inside((x + .5) / W, (y + .5) / H)) { n++; if (d[(y * W + x) * 4 + 3] > 127) on++; } return n ? on / n : 0; }
+// the model's mask is grey; CSS needs transparency
+async function alphaMask(uri) { const img = new Image(); img.src = uri; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d'); g.filter = 'blur(1px)'; g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height);
+  for (let i = 0; i < d.data.length; i += 4) { const v = d.data[i]; d.data[i] = d.data[i + 1] = d.data[i + 2] = 0; d.data[i + 3] = v; }
+  g.putImageData(d, 0, 0); return c.toDataURL('image/png'); }
+
+
+/* ---------- cleaning an AI outline ----------
+   The model outlines one connected piece per click: reflections, plank seams and rugs leave holes, and a click near
+   a wall can spill onto it. refineMask: (1) keeps only the part inside the surface's own plane (floor stays below the
+   back-wall line, a wall stays on its wall), (2) fills holes and gaps inside the surface, column by column and row by
+   row, (3) closes thin cracks. Objects standing at the edge of the surface stay out. */
+async function gridOf(uri) { const img = new Image(); img.src = uri; await img.decode(); const W = img.width, H = img.height;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, W, H).data, a = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) a[i] = d[i * 4] > 127 ? 1 : 0; return { W, H, a }; }
+function gridUri(G) { const c = document.createElement('canvas'); c.width = G.W; c.height = G.H; const g = c.getContext('2d'), o = g.createImageData(G.W, G.H);
+  for (let i = 0; i < G.W * G.H; i++) { const v = G.a[i] ? 255 : 0; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = v; o.data[i * 4 + 3] = 255; } g.putImageData(o, 0, 0); return c.toDataURL('image/png'); }
+function morph(G, r, grow) { const { W, H, a } = G, b = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = grow ? 0 : 1;
+    for (let dy = -r; dy <= r && (grow ? !v : v); dy++) for (let dx = -r; dx <= r; dx++) { const X = x + dx, Y = y + dy; const on = X >= 0 && Y >= 0 && X < W && Y < H ? a[Y * W + X] : (grow ? 0 : 1); if (grow && on) { v = 1; break; } if (!grow && !on) { v = 0; break; } }
+    b[y * W + x] = v; } return { W, H, a: b }; }
+function refineGrid(G, s) { const { W, H } = G; let a = G.a.slice();
+  // 1. only inside the surface's own plane (a little margin)
+  const q = planeQuad(s).q, cx = q.reduce((t, p) => t + p[0], 0) / 4, cy = q.reduce((t, p) => t + p[1], 0) / 4; let qq = q.map(([x, y]) => [cx + (x - cx) * 1.04, cy + (y - cy) * 1.04]);
+  // floor: its far edge may sit higher than the back-wall line in bays and corners; ceiling the same, downwards
+  if (s.kind === 'floor') qq = [[qq[0][0], qq[0][1] - .08], [qq[1][0], qq[1][1] - .08], qq[2], qq[3]];
+  if (s.kind === 'ceiling') qq = [qq[0], qq[1], [qq[2][0], qq[2][1] + .08], [qq[3][0], qq[3][1] + .08]];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (a[y * W + x] && !inPoly((x + .5) / W, (y + .5) / H, qq)) a[y * W + x] = 0;
+  // 2. fill gaps between outlined parts: per column (floor/ceiling: across depth; walls: up and down) and per row
+  // gaps up to 30% of the photo are filled (reflections, seams, a rug); bigger ones are likely furniture and stay out
+  const span = (get, set, n, m) => { const gap = Math.round(m * .3); for (let i = 0; i < n; i++) { let last = -1; for (let j = 0; j < m; j++) if (get(i, j)) { if (last >= 0 && j - last > 1 && j - last <= gap) for (let k = last; k < j; k++) set(i, k); last = j; } } };
+  if (s.kind === 'floor' || s.kind === 'ceiling') { const b = a.slice(); span((x, y) => a[y * W + x], (x, y) => { b[y * W + x] = 1; }, W, H);
+    const c = a.slice(); span((y, x) => a[y * W + x], (y, x) => { c[y * W + x] = 1; }, H, W);
+    for (let i = 0; i < W * H; i++) a[i] = a[i] || (b[i] && c[i]) ? 1 : 0; }
+  // holes fully inside the surface (a reflection, a socket, a stain) are filled
+  const out = new Uint8Array(W * H), st = [];
+  // the photo edge the surface runs into (bottom for a floor, top for a ceiling) is not "outside": a dark plank or a shadow cut by it is a hole to fill
+  for (let x = 0; x < W; x++) { if (s.kind !== 'ceiling') st.push(x); if (s.kind !== 'floor') st.push((H - 1) * W + x); } for (let y = 0; y < H; y++) st.push(y * W, y * W + W - 1);
+  while (st.length) { const i = st.pop(); if (out[i] || a[i]) continue; out[i] = 1; const x = i % W, y = (i / W) | 0; if (x > 0) st.push(i - 1); if (x < W - 1) st.push(i + 1); if (y > 0) st.push(i - W); if (y < H - 1) st.push(i + W); }
+  // only small holes (a socket, a reflection): a window or a door inside a wall is a big hole and stays out
+  const seen = new Uint8Array(W * H), lim = W * H * .004;
+  for (let i0 = 0; i0 < W * H; i0++) { if (out[i0] || a[i0] || seen[i0]) continue; const part = [i0], st2 = [i0]; seen[i0] = 1;
+    while (st2.length) { const i = st2.pop(), x = i % W, y = (i / W) | 0; for (const k of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]) if (k >= 0 && !out[k] && !a[k] && !seen[k]) { seen[k] = 1; part.push(k); st2.push(k); } }
+    if (part.length <= lim) for (const i of part) a[i] = 1; }
+  // 3. close hairline cracks
+  return morph(morph({ W, H, a }, 1, true), 1, false); }
+function lab3(r, g, b) { const f = c => { c /= 255; return c > .04045 ? Math.pow((c + .055) / 1.055, 2.4) : c / 12.92; }; const R = f(r), G = f(g), B = f(b);
+  const X = (R * .4124 + G * .3576 + B * .1805) / .9505, Y = R * .2126 + G * .7152 + B * .0722, Z = (R * .0193 + G * .1192 + B * .9505) / 1.089;
+  const h = t => t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; return [116 * h(Y) - 16, 500 * (h(X) - h(Y)), 200 * (h(Y) - h(Z))]; }
+/* corners and the shadowed strip along the walls are the same material, only darker: the model often leaves them out.
+   Grow the outline step by step (up to ~5% of the photo) into neighbours with the surface's colour (lighter or darker is fine). */
+/* continuous surface: grow from the outlined part to every connected pixel of the same surface, step by step,
+   and only where the photo changes gently. Light falling off across a wall is gradual and is followed; a fold
+   (wall corner, pillar, step) or a break (skirting, cabinet edge, window frame) is a sudden change and stops it. */
+function growGrid(G, lab, ok, jump = 0, soft = false) { const { W, H } = G; const a = G.a.slice(); let n = 0, sa = 0, sb = 0, sl = 0;
+  for (let i = 0; i < W * H; i++) if (a[i]) { sl += lab[i * 3]; sa += lab[i * 3 + 1]; sb += lab[i * 3 + 2]; n++; } if (n < 9) return G;
+  const L0 = sl / n, A0 = sa / n, B0 = sb / n, C0 = Math.hypot(A0, B0), H0 = Math.atan2(B0, A0);
+  const like = i => { const L = lab[i * 3], A = lab[i * 3 + 1], B = lab[i * 3 + 2], C = Math.hypot(A, B);
+    if (L < L0 - 45 || L > L0 + 30) return false; if (C0 < 12) return Math.hypot(A - A0, B - B0) < 8;
+    let dh = Math.abs(Math.atan2(B, A) - H0); if (dh > Math.PI) dh = 2 * Math.PI - dh; return dh < .4 && C > C0 * .3 && C < C0 * 1.9; };
+  const Lc = i => lab[i * 3], E = new Float32Array(W * H);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x;
+    const gx = Lc(i - W + 1) + 2 * Lc(i + 1) + Lc(i + W + 1) - Lc(i - W - 1) - 2 * Lc(i - 1) - Lc(i + W - 1), gy = Lc(i + W - 1) + 2 * Lc(i + W) + Lc(i + W + 1) - Lc(i - W - 1) - 2 * Lc(i - W) - Lc(i - W + 1); E[i] = Math.hypot(gx, gy) / 8; }
+  // soft: a second pass on a wall, inside its own area, that also follows soft shadows and the edge of a sunlit patch
+  const sL = soft ? 6 : 4, sC = soft ? 5 : 4, sE = soft ? 9 : 6;
+  const step = (i, j) => Math.abs(lab[i * 3] - lab[j * 3]) < sL && Math.hypot(lab[i * 3 + 1] - lab[j * 3 + 1], lab[i * 3 + 2] - lab[j * 3 + 2]) < sC && E[j] < sE;
+  const q = []; for (let i = 0; i < W * H; i++) if (a[i]) q.push(i);
+  for (let h = 0; h < q.length; h++) { const i = q[h], x = i % W, y = (i / W) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const k = Y * W + X;
+      if (!a[k] && ok(X, Y) && like(k) && step(i, k)) { a[k] = 1; q.push(k); continue; }
+      // a thin object in front (railing bar, chair or table leg): the same floor shows again a few pixels further on
+      if (jump && dy === 0 && !a[k] && !step(i, k)) for (let t = 2; t <= jump; t++) { const X2 = x + dx * t; if (X2 < 0 || X2 >= W) break; const k2 = Y * W + X2; if (a[k2]) break;
+        if (ok(X2, Y) && like(k2) && E[k2] < 6 && Math.abs(lab[i * 3] - lab[k2 * 3]) < 9 && Math.hypot(lab[i * 3 + 1] - lab[k2 * 3 + 1], lab[i * 3 + 2] - lab[k2 * 3 + 2]) < 7) { a[k2] = 1; q.push(k2); break; } } } }
+  return { W, H, a }; }
+function photoLab(W, H) { const img = $('photo'); const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.filter = 'blur(1px)'; g.drawImage(img, 0, 0, W, H);
+  const d = g.getImageData(0, 0, W, H).data, lab = new Float32Array(W * H * 3); for (let i = 0; i < W * H; i++) { const v = lab3(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); lab[i * 3] = v[0]; lab[i * 3 + 1] = v[1]; lab[i * 3 + 2] = v[2]; } return lab; }
+/* the outline drawn on the photo: the edge of the real outlined surface (largest piece), not the box guess */
+function traceGrid(G) { const { W, H, a } = G, on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && a[y * W + x];
+  // largest piece
+  const lab = new Int32Array(W * H); let best = 0, bestN = 0, id = 0;
+  for (let i = 0; i < W * H; i++) if (a[i] && !lab[i]) { id++; let n = 0; const st = [i]; lab[i] = id;
+    while (st.length) { const j = st.pop(); n++; const x = j % W, y = (j / W) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy, k = Y * W + X; if (on(X, Y) && !lab[k]) { lab[k] = id; st.push(k); } } }
+    if (n > bestN) { bestN = n; best = id; } }
+  if (!best) return null; const inB = (x, y) => x >= 0 && y >= 0 && x < W && y < H && lab[y * W + x] === best;
+  let s0 = -1; for (let i = 0; i < W * H; i++) if (lab[i] === best) { s0 = i; break; }
+  // Moore-neighbour walk around the piece
+  const D = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]]; let x = s0 % W, y = (s0 / W) | 0, d = 6; const pts = [[x, y]];
+  for (let it = 0; it < W * H * 2; it++) { let found = false; for (let k = 0; k < 8; k++) { const dd = (d + 6 + k) % 8, X = x + D[dd][0], Y = y + D[dd][1]; if (inB(X, Y)) { x = X; y = Y; d = dd; found = true; break; } }
+    if (!found || (x === pts[0][0] && y === pts[0][1])) break; pts.push([x, y]); }
+  const step = Math.max(1, Math.round(pts.length / 400)); return pts.filter((p, i) => i % step === 0).map(([px, py]) => [(px + .5) / W, (py + .5) / H]); }
+// everything except the given outlines (a wall without its own outline stops at the floor and ceiling edges)
+async function notMask(uris) { uris = uris.filter(Boolean); if (!uris.length) return null; const Gs = await Promise.all(uris.map(gridOf)); const { W, H } = Gs[0];
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), o = g.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) { const on = Gs.some(G => G.a[i]) ? 0 : 255; o.data[i * 4 + 3] = on; } g.putImageData(o, 0, 0); return c.toDataURL('image/png'); }
+async function refineMask(rawUri, s) { const G = typeof rawUri === 'string' ? await gridOf(rawUri) : rawUri; let R = refineGrid(G, s);
+  const lab = photoLab(G.W, G.H), q = planeQuad(s).q, top = Math.min(q[0][1], q[1][1]) - .08, bot = Math.max(q[2][1], q[3][1]) + .08;
+  const cx = q.reduce((t, p) => t + p[0], 0) / 4, cy = q.reduce((t, p) => t + p[1], 0) / 4, qq = q.map(([x, y]) => [cx + (x - cx) * 1.04, cy + (y - cy) * 1.04]);
+  const ok = s.kind === 'floor' ? (x, y) => y / G.H > top : s.kind === 'ceiling' ? (x, y) => y / G.H < bot : (x, y) => inPoly((x + .5) / G.W, (y + .5) / G.H, qq);
+  R = growGrid(R, lab, ok, s.kind === 'floor' || s.kind === 'ceiling' ? Math.max(3, Math.round(G.W * .035)) : 0);
+  if (s.kind !== 'floor' && s.kind !== 'ceiling') { const qi = q.map(([x, y]) => [cx + (x - cx) * .95, cy + (y - cy) * .95]); R = growGrid(R, lab, (x, y) => inPoly((x + .5) / G.W, (y + .5) / G.H, qi), 0, true); }
+  R = refineGrid(R, s); s.outline = traceGrid(R); return gridUri(R); }
+// a wall with no AI outline: start from a small patch in its middle and grow over the continuous surface
+/* a wall straight from the photo, no AI needed: try smooth spots across the wall, grow each over its continuous
+   surface (stops at folds and breaks) and keep the biggest one. A pillar face or an alcove side is a separate surface. */
+async function seedWall(s, W = 256) { const img = $('photo'), H = Math.round(W * img.naturalHeight / img.naturalWidth);
+  const lab = photoLab(W, H), q = quadOf(s), h = hMat(q), cands = [];
+  for (let u = .15; u <= .86; u += .1) for (let v = .15; v <= .86; v += .14) { const [x, y] = hApply(h, u, v), X = Math.round(x * W), Y = Math.round(y * H);
+    if (X < 4 || Y < 4 || X > W - 5 || Y > H - 5) continue; let m = 0, m2 = 0, n = 0;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const L = lab[((Y + dy) * W + X + dx) * 3]; m += L; m2 += L * L; n++; }
+    cands.push({ X, Y, v: m2 / n - (m / n) ** 2 }); }
+  // the region that holds the middle of the wall wins (the wall itself, not a side part); otherwise the biggest
+  const [mx, my] = hApply(h, .5, .5), mid = Math.round(my * H) * W + Math.round(mx * W);
+  cands.sort((a, b) => a.v - b.v); let best = null, bestN = -1;
+  for (const c of cands.slice(0, 6)) { const a = new Uint8Array(W * H); for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) a[(c.Y + dy) * W + c.X + dx] = 1;
+    const G = await gridOf(await refineMask({ W, H, a }, s)); let n = 0; for (let i = 0; i < W * H; i++) n += G.a[i]; if (G.a[mid]) n += W * H; if (n > bestN) { bestN = n; best = G; } }
+  return best ? gridUri(best) : null; }
+// every wall, right when a photo opens: selected from the photo itself, minus any outlined floor and ceiling
+async function wallsFromPhoto() { const src0 = S.src; const FC = await Promise.all(S.surfaces.filter(x => ['floor', 'ceiling'].includes(x.kind) && x.raw).map(x => gridOf(x.raw)));
+  for (const w of S.surfaces.filter(x => !['floor', 'ceiling'].includes(x.kind))) { const u = await seedWall(w); if (!u || S.src !== src0) return; const G = await gridOf(u);
+    for (const F of FC) if (F.W === G.W && F.H === G.H) for (let i = 0; i < G.W * G.H; i++) if (F.a[i]) G.a[i] = 0;
+    w.raw = gridUri(G); w.outline = traceGrid(G); w.mask = await alphaMask(w.raw); }
+  layout(); }
+// mean colour of the photo under a mask (to drop clicks that landed on another material)
+async function maskColour(uri) { const G = await gridOf(uri), img = $('photo'); const c = document.createElement('canvas'); c.width = G.W; c.height = G.H;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0, G.W, G.H); const d = g.getImageData(0, 0, G.W, G.H).data; let r = 0, gg = 0, bb = 0, n = 0;
+  for (let i = 0; i < G.W * G.H; i++) if (G.a[i]) { r += d[i * 4]; gg += d[i * 4 + 1]; bb += d[i * 4 + 2]; n++; } return n ? [r / n, gg / n, bb / n, n] : null; }
+
+// merge the outlines of several clicks that all land on the same material as the first (one floor, several pieces)
+async function unionMasks(list) { list = list.filter(d => d && d.mask); if (!list.length) return {};
+  // keep the clicks whose outline has the floor's colour (the median of all clicks): one off the rug or onto a wall is dropped
+  const cols = await Promise.all(list.map(d => maskColour(d.mask))); const ok = cols.map(c => !!c);
+  const med = [0, 1, 2].map(k => { const v = cols.filter(Boolean).map(c => c[k]).sort((a, b) => a - b); return v[v.length >> 1]; });
+  const keep = list.filter((d, i) => ok[i] && Math.hypot(cols[i][0] - med[0], cols[i][1] - med[1], cols[i][2] - med[2]) < 70); if (!keep.length) return list[0]; const imgs = await Promise.all(keep.map(d => { const i = new Image(); i.src = d.mask; return i.decode().then(() => i); }));
+  const c = document.createElement('canvas'); c.width = imgs[0].width; c.height = imgs[0].height; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'lighten'; imgs.forEach(i => g.drawImage(i, 0, 0, c.width, c.height)); return { ...list[0], mask: c.toDataURL('image/png') }; }
+/* ---------- fit automatically: the model outlines floor and ceiling; their edges give the back wall ---------- */
+async function maskGrid(uri) { const img = new Image(); img.src = uri; await img.decode(); const W = img.width, H = img.height;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, W, H).data;
+  return { W, H, on: (x, y) => d[(y * W + x) * 4] > 127 }; }
+// for each column, the edge of the mask nearest the middle of the photo (top edge of the floor, bottom edge of the ceiling)
+function edgeProfile(M, fromBottom) { const out = []; for (let x = 0; x < M.W; x++) { let e = -1;
+    if (fromBottom) { for (let y = 0; y < M.H; y++) if (M.on(x, y)) { e = y; break; } } else { for (let y = M.H - 1; y >= 0; y--) if (M.on(x, y)) { e = y; break; } }
+    out.push(e < 0 ? null : e / M.H); } return out; }
+function flatPart(prof, fromBottom) { const v = prof.filter(p => p !== null); if (v.length < prof.length * .4) return null;
+  const best = fromBottom ? Math.min(...v) : Math.max(...v), tol = .035; const xs = prof.map((p, i) => p !== null && Math.abs(p - best) <= tol ? i : -1).filter(i => i >= 0);
+  if (xs.length < prof.length * .12) return null; const n = prof.length; return { x0: xs[Math.floor(xs.length * .03)] / n, x1: xs[Math.floor(xs.length * .97)] / n, y: best }; }
+async function autoFit(quiet) { const src0 = S.src;
+  busy('Fitwell AI is finding the floor, walls and ceiling…');
+  try { const blob = await photoBlob();
+    const fl3 = []; for (const [x, y] of [[.5, .93], [.25, .9], [.75, .9], [.5, .8], [.35, .84], [.65, .84], [.12, .96], [.88, .96]]) { try { fl3.push(await FW.model.analyze(blob, 'point', x, y)); } catch (e) { } }
+    const df = await unionMasks(fl3), dc3 = []; for (const [x, y] of [[.5, .05], [.3, .07], [.7, .07]]) { try { dc3.push(await FW.model.analyze(blob, 'point', x, y)); } catch (e) { } } const dc = await unionMasks(dc3);
+    const F = df.mask ? await maskGrid(df.mask) : null, C = dc.mask ? await maskGrid(dc.mask) : null;
+    const fl = F ? flatPart(edgeProfile(F, true), true) : null, ce = C ? flatPart(edgeProfile(C, false), false) : null;
+    busy(''); if (S.src !== src0) return;   // another photo was opened meanwhile
+    if (!fl) { if (quiet) return; setMode('fit'); toast('Fitwell AI could not find a clear floor. Drag the green corners onto the back wall, and the orange dot to where the room lines meet.'); return; }
+    const x0 = ce ? Math.max(fl.x0, ce.x0) : fl.x0, x1 = ce ? Math.min(fl.x1, ce.x1) : fl.x1, top = ce ? ce.y : Math.max(.05, fl.y - (fl.y - .1) * .8);
+    // a sample keeps its checked room box and wall outlines: only floor and ceiling are re-outlined
+    const keepWalls = quiet && S.sample;
+    if (!keepWalls) { S.box = { b: [[x0, top], [x1, top], [x1, fl.y], [x0, fl.y]], vp: [(x0 + x1) / 2, top + (fl.y - top) * .5] };
+      S.surfaces.forEach(s => { s.quad = null; s.mask = null; s.raw = null; s.outline = null; }); }
+    const sf = S.surfaces.find(s => s.kind === 'floor'), sc = S.surfaces.find(s => s.kind === 'ceiling');
+    sf.raw = await refineMask(df.mask, sf); sf.mask = await alphaMask(sf.raw); if ((df.materials || [])[0]) sf.now = df.materials[0].type;
+    // ceiling: the AI outline when there is one; otherwise straight from the photo, like the walls (never the plain box)
+    if (C) { sc.raw = await refineMask(dc.mask, sc); sc.mask = await alphaMask(sc.raw); }
+    let cOn = 0; if (sc.raw) { const G = await gridOf(sc.raw); for (let i = 0; i < G.W * G.H; i++) cOn += G.a[i]; cOn /= G.W * G.H; }
+    if (cOn < .02) { const u = await seedWall(sc); if (u && S.src === src0) { const G = await gridOf(u); sc.raw = u; sc.outline = traceGrid(G); sc.mask = await alphaMask(u); } }
+    await wallsFromPhoto();
+    layout(); select(S.sel); if (quiet) { toast('Fitwell AI outlined the floor and ceiling of this photo.'); return; } setMode('fit');
+    toast('Fitted by Fitwell AI. Check the green corners on the back wall and drag them if needed, then press “Fit the room” to finish.');
+  } catch (e) { busy(''); if (quiet) return; setMode('fit'); toast('The model is waking up. Drag the green corners onto the back wall for now, or try ✨ Fit automatically again in a minute.'); }
+}
+$('autoBtn').onclick = () => autoFit(false);
+
+/* ---------- a material from Pinterest or Google ---------- */
+async function useWebImage(blobOrUrl, label) {
+  const found = $('found'); found.style.display = 'block';
+  let src, blob = null;
+  if (typeof blobOrUrl === 'string') { src = blobOrUrl; try { const r = await fetch(src); if (r.ok) blob = await r.blob(); } catch (e) { blob = null; } }
+  else { blob = blobOrUrl; src = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(blob); }); }
+  if (blob) src = await new Promise(async ok => { const b2 = await FW.shrink(URL.createObjectURL(blob), 700); const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b2); });
+  found.innerHTML = `<img src="${src}"><div class="muted" style="margin-top:8px">Fitwell AI is reading the material…</div>`;
+  let type = null, conf = 0;
+  if (blob) { try { const d = await FW.model.analyze(await FW.shrink(src, 700), 'single'); const g = (d.materials || [])[0]; if (g) { type = g.type; conf = g.material_confidence || 0; } var v9 = d.model === 'v9'; } catch (e) { } }
+  let lib = null, modelType = null; try { const top = await FW.texmatch.closest(src, './materials/', 43); const dc = v9 ? { by: 'model' } : FW.texmatch.decide(type || label, top); lib = top.slice(0, 3);
+    if (dc.by === 'library' && type) { modelType = type; type = FW.cost.table[dc.fam] ? FW.cost.table[dc.fam].label : type; } else if (!type && dc.fam) type = FW.cost.table[dc.fam] ? FW.cost.table[dc.fam].label : null; } catch (e) { }
+  const fam = FW.cost.famOf(type || label || '') || 'tile', pm = FW.cost.perM2(fam), s = cur(), est = FW.cost.estimate(fam, s.m2);
+  const ok = est.hi <= S.budget ? ['#DDEBD3', '#2E5E1E', '✓'] : est.lo <= S.budget ? ['#F6EAD2', '#7A5A10', '≈'] : ['#F6DCD0', '#9E4A30', '✕'];
+  S.web = { kind: 'tex', src, name: (type ? type : 'Material') + ' from the web', fam, tile: .6, from: 'web' };
+  found.innerHTML = `<img src="${src}"><div style="margin-top:8px"><b>${type ? 'Fitwell AI: ' + type : 'Could not read it with the model'}</b>${type && conf && !modelType ? ` <span class="muted">${Math.round(conf * 100)}% sure</span>` : ''}</div>
+   ${modelType ? `<div class="muted" style="font-size:12px">The model said ${modelType}; the Fitwell library says it looks closer to ${type.toLowerCase()}.</div>` : ''}
+   ${lib ? `<div class="muted" style="font-size:12px;margin-top:4px">Closest in the Fitwell library: ${lib.map(t => `<a href="#" data-libuse="${t.file}" style="color:inherit">${t.name}</a>`).join(' · ')}</div>` : ''}
+   <div class="muted" style="font-size:13px">${FW.cost.table[fam].label}: about <b>€${pm.lo}–${pm.hi} per m²</b> fitted</div>
+   <div class="fit" style="background:${ok[0]};color:${ok[1]}">${ok[2]} On your ${s.name.toLowerCase()} (${s.m2} m²): <b>${FW.cost.eur(est.lo)}–${FW.cost.eur(est.hi)}</b>${ok[2] === '✓' ? ' · fits your budget' : ok[2] === '≈' ? ' · may fit your budget' : ' · over your budget'}</div>
+   ${!blob ? '<div class="muted" style="font-size:12px;margin-top:6px">This site did not let us read the link. Right-click the picture → Copy image, then Ctrl+V here.</div>' : ''}
+   <div class="row"><button class="btn" id="webApply">Try it on the ${s.name.toLowerCase()}</button><button class="btn gh" id="webSave">♥ Save</button></div>
+   <a class="muted" style="font-size:12px;display:block;margin-top:8px" href="./?#search" target="_blank">Find real ${type ? type.toLowerCase() : 'products'} from suppliers near you →</a>`;
+  $('webApply').onclick = () => { setFinish({ ...S.web }); };
+  found.querySelectorAll('[data-libuse]').forEach(a => a.onclick = e => { e.preventDefault(); const t = lib.find(x => x.file === a.dataset.libuse); setFinish({ kind: 'tex', src: t.file, name: t.name, fam: FW.cost.famOf(t.category + ' ' + t.name), tile: t.tile_m || .6 }); });
+  $('webSave').onclick = async () => { toast('Saved to My library: use it in every Fitwell tool'); try { await FW.lib.addImage(src, { from: /pinimg|pinterest/.test(src) ? 'pinterest' : 'web' }); } catch (e) { toast('Could not save it: ' + (e.message || e)); } renderLib(); };
+}
+document.addEventListener('paste', e => { const it = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith('image/'));
+  if (it) { e.preventDefault(); tab('web'); useWebImage(it.getAsFile()); return; }
+  const t = (e.clipboardData || window.clipboardData).getData('text'); if (/^https?:\/\/\S+\.(jpe?g|png|webp|gif)/i.test(t) && document.activeElement.id !== 'webUrl') { tab('web'); useWebImage(t); } });
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('on'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('on'); }));
+drop.addEventListener('drop', e => { const f = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')); if (f) return useWebImage(f);
+  const u = e.dataTransfer.getData('text/uri-list') || e.dataTransfer.getData('text/plain'); if (u) useWebImage(u.trim()); });
+drop.onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = () => i.files[0] && useWebImage(i.files[0]); i.click(); };
+$('webGo').onclick = () => { const u = $('webUrl').value.trim(); if (u) useWebImage(u); };
+$('pinGo').onclick = () => open('https://www.pinterest.com/search/pins/?q=' + encodeURIComponent($('webQ').value || 'interior ' + cur().name.toLowerCase() + ' material'), '_blank');
+$('gGo').onclick = () => open('https://www.google.com/search?tbm=isch&q=' + encodeURIComponent($('webQ').value || 'interior ' + cur().name.toLowerCase() + ' material'), '_blank');
+const accLabel = () => { const u = FW.account.user(), l = document.getElementById('accLink'); if (l) l.textContent = u ? 'Account: ' + (u.email || 'signed in') : 'Sign in'; }; window.addEventListener('fwaccount', accLabel); accLabel();
+function tab(t) { document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); ['mat', 'web', 'lib'].forEach(k => $('tab-' + k).style.display = k === t ? '' : 'none'); }
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
+
+/* ---------- ask suppliers, and compare their quotes ---------- */
+function myReqs() { try { return JSON.parse(localStorage.getItem('fw_home_reqs') || '[]'); } catch (e) { return []; } }
+const reqRange = r => r.items.reduce((a, t) => { const c = FW.cost.estimate(t.fam, t.m2); return [a[0] + c.lo, a[1] + c.hi]; }, [0, 0]);
+function askQuotes() { const items = S.surfaces.filter(s => s.on && s.finish);
+  if (!items.length) { toast('Pick a material for at least one surface first'); return; }
+  const list = myReqs(); const id = 'H' + Date.now().toString(36).slice(-5).toUpperCase();
+  const r = { id, at: Date.now(), room: $('title').textContent, budget: S.budget, items: items.map(s => ({ surface: s.name, m2: s.m2, name: s.finish.name, fam: s.finish.fam, thumb: s.finish.kind === 'paint' ? null : s.finish.src.slice(0, 300000), color: s.finish.color || null })), offers: [] };
+  // two demo replies so the comparison can be shown right away; real ones come from the supplier portal
+  const [lo, hi] = reqRange(r), mid = (lo + hi) / 2, sp = hi - lo;
+  r.offers = [{ vendor: 'tr', name: 'Taller Rajola · Gràcia', price: Math.round((mid - sp * .18) / 10) * 10, lead: 14, km: 2.1, demo: true, at: Date.now() },
+    { vendor: 'ec', name: 'EcoMat Catalunya', price: Math.round((mid + sp * .12) / 10) * 10, lead: 7, km: 11.4, demo: true, at: Date.now() }];
+  list.unshift(r); try { localStorage.setItem('fw_home_reqs', JSON.stringify(list.slice(0, 20))); } catch (e) { }
+  toast(`Request ${id} sent to suppliers near you. Quotes arrive under “My quotes”.`); costs(); showQuotes(id); }
+function showQuotes(id) {
+  const L = myReqs(); if (!L.length) return; let r = L.find(x => x.id === id) || L[0];
+  let m = $('qModal'); if (!m) { m = document.createElement('div'); m.id = 'qModal'; m.style.cssText = 'position:fixed;inset:0;background:rgba(10,25,20,.55);z-index:90;display:grid;place-items:center;padding:20px'; m.onclick = e => { if (e.target === m) m.remove(); }; document.body.appendChild(m); }
+  const draw = () => {
+    const [lo, hi] = reqRange(r), O = (r.offers || []).slice().sort((a, b) => a.price - b.price), max = Math.max(r.budget, hi, ...O.map(o => o.price)) * 1.08, X = v => (v / max * 100).toFixed(1) + '%';
+    const cheap = O[0], fast = O.slice().sort((a, b) => a.lead - b.lead)[0];
+    const score = o => (o.price <= r.budget ? 0 : (o.price - r.budget) / r.budget * 3) + o.price / max + o.lead / 30 + (o.km || 5) / 40;
+    const best = O.slice().sort((a, b) => score(a) - score(b))[0];
+    m.innerHTML = `<div style="background:#fff;color:#1E2A1F;border-radius:18px;max-width:760px;width:100%;max-height:88vh;overflow:auto;padding:22px 24px;font-size:14px">
+     <div style="display:flex;justify-content:space-between;gap:10px;align-items:start"><div><div class="k" style="color:#6B7466">My quotes</div><h2 style="margin:2px 0 4px;font-size:22px">${r.room}</h2>
+      <div style="color:#6B7466;font-size:13px">Request ${r.id} · ${r.items.map(t => t.surface + ' ' + t.m2 + ' m²').join(' · ')}</div></div><button class="btn gh" id="qClose">✕</button></div>
+     ${L.length > 1 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${L.map(x => `<button class="btn gh" data-q="${x.id}" style="padding:5px 10px;font-size:12px;${x.id === r.id ? 'background:#17453B;color:#fff' : ''}">${x.id} · ${(x.offers || []).length} quotes</button>`).join('')}</div>` : ''}
+     <div style="position:relative;height:${44 + O.length * 40}px;margin:18px 0 6px">
+      <div style="position:absolute;left:${X(lo)};width:calc(${X(hi)} - ${X(lo)});top:0;height:100%;background:#EEF3E8;border-radius:8px"></div>
+      <div style="position:absolute;left:${X(r.budget)};top:0;height:100%;border-left:2px dashed #17453B"></div>
+      <div style="position:absolute;left:${X(r.budget)};top:0;transform:translateX(calc(-100% - 6px));white-space:nowrap;font-size:11px;color:#17453B">my budget ${FW.cost.eur(r.budget)}</div>
+      <div style="position:absolute;left:${X(lo)};bottom:0;font-size:11px;color:#6B7466;transform:translateX(4px)">Fitwell estimate ${FW.cost.eur(lo)}–${FW.cost.eur(hi)}</div>
+      ${O.map((o, i) => `<div style="position:absolute;top:${20 + i * 40}px;left:0;width:${X(o.price)};height:24px;border-radius:6px;background:${o.price <= r.budget ? '#5C8A3E' : '#C97B4A'}"></div><div style="position:absolute;top:${22 + i * 40}px;left:calc(${X(o.price)} + 8px);font-size:12px;white-space:nowrap"><b>${FW.cost.eur(o.price)}</b> · ${o.name}</div>`).join('')}
+     </div>
+     ${O.length ? `<table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:13px"><tr style="text-align:left;color:#6B7466"><th style="padding:6px 4px">Supplier</th><th>Total</th><th>vs budget</th><th>Days</th><th>Distance</th><th></th></tr>
+      ${O.map(o => `<tr style="border-top:1px solid #E6EAE2"><td style="padding:8px 4px"><b>${o.name}</b>${o.demo ? ' <span style="font-size:10px;color:#8A9384">demo reply</span>' : ''}</td><td><b>${FW.cost.eur(o.price)}</b></td>
+       <td style="color:${o.price <= r.budget ? '#2E5E1E' : '#9E4A30'}">${o.price <= r.budget ? '✓ ' + FW.cost.eur(r.budget - o.price) + ' under' : '✕ ' + FW.cost.eur(o.price - r.budget) + ' over'}</td><td>${o.lead}</td><td>${o.km ? o.km + ' km' : '—'}</td>
+       <td style="font-size:11px">${[o === best ? '<span style="background:#17453B;color:#fff;border-radius:99px;padding:2px 8px">best value</span>' : '', o === cheap ? '<span style="background:#DDEBD3;border-radius:99px;padding:2px 8px">cheapest</span>' : '', o === fast ? '<span style="background:#F6EAD2;border-radius:99px;padding:2px 8px">fastest</span>' : ''].join(' ')}</td></tr>`).join('')}</table>
+      <div style="background:#E6EFDC;border-radius:12px;padding:10px 14px;margin-top:14px">💡 <b>Fitwell AI:</b> ${best.name} looks like the best value: ${best.price <= r.budget ? 'inside your budget' : 'a little over budget'}, ${best.lead} days${best.km ? ', ' + best.km + ' km away' : ''}. ${best.price < lo ? 'It is below the usual range for these finishes: check that fitting is included.' : best.price > hi ? 'It is above the usual range: ask what is included.' : 'It is within the usual range for these finishes.'}</div>`
+      : `<p style="color:#6B7466">No quotes yet. Suppliers answer in the Fitwell supplier portal.</p>`}
+     <div style="color:#8A9384;font-size:11px;margin-top:12px">Prototype: demo replies are made-up suppliers. Quotes sent from the supplier portal appear here too. Costs are rough estimates.</div></div>`;
+    $('qClose').onclick = () => m.remove(); m.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { r = L.find(x => x.id === b.dataset.q); draw(); });
+  }; draw(); }
+
+/* ---------- start ---------- */
+function toast(t) { let el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17453B;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:99;max-width:80vw;text-align:center'; document.body.appendChild(el); }
+  el.textContent = t; el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 4200); }
+$('upBtn').onclick = () => $('upFile').click();
+$('upFile').onchange = () => { const f = $('upFile').files[0]; if (!f) return; const fr = new FileReader(); fr.onload = () => loadPhoto(fr.result, null); fr.readAsDataURL(f); };
+$('samples').innerHTML = SAMPLES.map(s => `<img src="${s.src}" data-id="${s.id}" title="${s.label}">`).join('');
+document.querySelectorAll('#samples img').forEach(i => i.onclick = () => loadPhoto(i.src, SAMPLES.find(s => s.id === i.dataset.id)));
+(async () => { try { materials = await (await fetch('materials/materials.json')).json(); } catch (e) { materials = []; }
+  const q = new URLSearchParams(location.search).get('sample'); const s = SAMPLES.find(x => x.id === q) || SAMPLES[0]; await loadPhoto(s.src, s); })();
+window.__room = { S, setFinish, select, layout, loadPhoto, useWebImage, costs };
+</script>
+</body>
+</html><div class="fw4side"><a href="./room.html">Scan my room</a><a href="./#search">Moodboard</a><a href="./planner/">Design studio</a><a href="./#themes">Community</a><a href="./#suppliers">Suppliers</a><a href="./#library">Your library</a></div>TYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitwell · My room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#16200F;--side:#1F2B1B;--side2:#2B3627;--acc:#5C8A3E;--acc2:#7FB069;--bg:#F4F6F0;--line:#E3E7DE;--mute:#9AA394;--forest:#17453B;--copper:#C2603F}
+  *{box-sizing:border-box}html,body{margin:0;height:100%}
+  body{font:14px/1.45 "DM Sans",Inter,system-ui,sans-serif;color:var(--ink);background:var(--side);display:grid;grid-template-columns:320px 1fr;gap:10px;padding:10px}
+  aside{color:#E8EDE4;overflow:auto;padding:6px 4px}
+  .brand{font-weight:700;letter-spacing:.32em;font-size:18px;margin:6px 10px 2px}.brand small{display:block;letter-spacing:0;font-weight:400;color:var(--mute);font-size:12px;margin-top:2px}
+  h3{font-size:11px;letter-spacing:.12em;color:var(--mute);margin:18px 10px 8px;font-weight:600}
+  .sbtn{background:var(--side2);border:1px solid #3A4836;color:#E8EDE4;border-radius:10px;padding:9px 10px;cursor:pointer;font:inherit;font-size:13px;width:100%}
+  .sbtn.pri{background:var(--acc);border-color:var(--acc);font-weight:600}
+  .samples{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 6px 0}.samples img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent}.samples img.on{border-color:var(--acc2)}
+  .dims{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 6px}.dims label{font-size:11px;color:#C9D1C3}
+  input[type=number],input[type=text],input:not([type]){width:100%;padding:7px 8px;border-radius:9px;border:1px solid #3A4836;background:var(--side2);color:#fff;font:inherit;font-size:13px}
+  .surf{margin:0 6px;display:grid;gap:4px}
+  .srow{display:grid;grid-template-columns:18px 1fr 64px;gap:8px;align-items:center;padding:7px 8px;border-radius:10px;cursor:pointer}
+  .srow:hover{background:var(--side2)}.srow.on{background:var(--side2);box-shadow:inset 3px 0 var(--acc2)}
+  .srow .sw{width:18px;height:18px;border-radius:5px;background:#666 center/cover}.srow b{font-weight:500;display:block}.srow small{color:var(--mute);font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .srow input{padding:4px 6px;font-size:12px;text-align:right}.srow .off{opacity:.45}
+  .total{margin:10px 6px;background:#E8EDE4;color:var(--ink);border-radius:14px;padding:14px}
+  .total .big{font-size:26px;font-weight:700;color:var(--forest);line-height:1.1}
+  .meter{height:10px;border-radius:6px;background:#D6DCCF;margin:10px 0 4px;position:relative;overflow:hidden}.meter i{position:absolute;top:0;bottom:0;border-radius:6px}
+  .note{font-size:11px;color:#B7C1B0;margin:6px 10px;line-height:1.4}
+  main{position:relative;border-radius:18px;overflow:hidden;background:var(--bg);display:grid;grid-template-rows:auto 1fr}
+  .top{display:flex;gap:8px;align-items:center;padding:12px 14px;flex-wrap:wrap}
+  .pill{background:#fff;border-radius:12px;padding:8px 14px;font-weight:700}
+  .wbtn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 13px;font:inherit;cursor:pointer;font-size:13px}.wbtn.on{background:var(--forest);color:#fff;border-color:var(--forest)}
+  .work{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;padding:0 14px 14px;min-height:0}
+  .stagewrap{position:relative;display:grid;place-items:center;min-height:0;background:#E9ECE4;border-radius:14px;overflow:hidden}
+  #stage{position:relative;user-select:none;touch-action:none}
+  #photo{display:block;width:100%;height:100%}
+  .layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;isolation:isolate;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+  .plane{position:absolute;left:0;top:0;width:1000px;height:1000px;transform-origin:0 0;background-repeat:repeat}
+  .shade{position:absolute;inset:0;background-size:100% 100%;filter:grayscale(1) brightness(1.55) contrast(1.05);mix-blend-mode:multiply}
+  .hd{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:3px solid var(--forest);cursor:grab;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+  .hd.vp{background:var(--copper);border-color:#fff}
+  svg.guide{position:absolute;inset:0;pointer-events:none;z-index:4}
+  .busy{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--forest);color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;z-index:8;display:none}
+  .panel{background:#fff;border-radius:14px;padding:12px;overflow:auto;min-height:0}
+  .tabs{display:flex;gap:4px;margin-bottom:10px}.tabs button{flex:1;border:0;background:#EEF1EA;border-radius:9px;padding:8px 4px;font:inherit;font-size:12.5px;cursor:pointer}.tabs button.on{background:var(--forest);color:#fff}
+  .paints{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-bottom:8px}.paint{aspect-ratio:1;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px #DDE2D8}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .mgroup{grid-column:1/-1;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5C6B57;margin:8px 0 -2px;display:flex;justify-content:space-between}
+  .mgroup span{font-weight:500;letter-spacing:0;text-transform:none}
+  .tile{aspect-ratio:1;border-radius:10px;background:#ECEFE8 center/cover;cursor:pointer;border:2px solid transparent;position:relative}
+  .tile:hover{border-color:var(--acc2)}.tile.on{border-color:var(--forest)}
+  .tile span{position:absolute;left:0;right:0;bottom:0;font-size:9.5px;line-height:1.2;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7));padding:12px 5px 4px;border-radius:0 0 8px 8px}
+  .drop{border:2px dashed #C9D3C1;border-radius:14px;padding:18px 12px;text-align:center;color:#4A5745;font-size:13px;cursor:pointer}.drop.on{border-color:var(--acc);background:#F1F6EC}
+  .found{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;display:none}
+  .found img{width:100%;max-height:180px;object-fit:cover;border-radius:10px}
+  .fit{border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+  .row{display:flex;gap:6px;margin-top:8px}.row>*{flex:1}
+  .btn{border:0;border-radius:10px;padding:9px 10px;font:inherit;font-size:13px;cursor:pointer;background:var(--forest);color:#fff}.btn.gh{background:#fff;color:var(--forest);border:1px solid #C9D3C1}
+  .muted{color:#6B7866}.k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#5C6B57;font-weight:700}
+  .slider{display:flex;gap:8px;align-items:center;font-size:12px;margin-top:8px}.slider input{flex:1}
+  a{color:var(--acc2)}
+  @media(max-width:1200px){body{grid-template-columns:1fr}.work{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap">
+<style id="fw4">/* Fitwell 4 look for My room: pale lobby behind everything, frosted glass panels, warm ink, Cormorant / Jost */
+:root{--ink:#3b2a22;--side:#eadfd2;--side2:rgba(255,255,255,.35);--acc:#3b2a22;--acc2:#8a5a43;--bg:rgba(251,247,242,.55);--line:#e6d9ca;--mute:#7d6a5f;--forest:#3b2a22;--copper:#8a5a43}
+body{font-family:Jost,system-ui,sans-serif!important;font-weight:300;color:var(--ink);background:linear-gradient(rgba(234,223,210,.72),rgba(234,223,210,.72)),url(fw4-intro.jpg) center/cover fixed!important;padding:12px!important;gap:12px!important}
+b,strong,.pill{font-weight:500!important}
+aside{color:var(--ink)!important;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.55);border-radius:22px;padding:14px 10px!important}
+.brand{font-size:0!important;margin:4px 10px 6px!important;position:relative}
+.brand>a.fw4home{display:inline-flex;align-items:center;position:relative;height:40px}
+.brand img{height:24px;width:auto;display:block;transition:opacity .3s,transform .35s}
+.brand .lines{position:absolute;left:0;top:50%;width:36px;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.brand .lines i{height:2px;background:var(--ink);border-radius:2px;transform-origin:left;transform:scaleX(0);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.brand .lines i:nth-child(2){transition-delay:.06s}.brand .lines i:nth-child(3){transition-delay:.12s}
+.brand:hover img{opacity:0;transform:translateX(-8px)}.brand:hover .lines i{transform:scaleX(1)}
+.brand small{font-size:13px!important;color:var(--mute)!important;letter-spacing:0!important;margin-top:4px!important;font-weight:300}
+.fw4side{position:absolute;left:-4px;top:44px;z-index:60;display:flex;flex-direction:column;gap:1px;padding:10px 8px;min-width:220px;background:rgba(247,242,236,.92);backdrop-filter:blur(10px);border:1px solid #e6d9ca;border-radius:16px;box-shadow:0 24px 50px -22px #3b2a2288;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .25s}
+.brand:hover .fw4side,.brand:focus-within .fw4side{opacity:1;transform:none;pointer-events:auto}
+.fw4side a{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#7d6a5f;text-decoration:none;padding:7px 10px;border-radius:10px;font-weight:400}
+.fw4side a:hover{color:var(--ink);background:#efe3d4}
+h3{color:var(--mute)!important;font-weight:400!important;letter-spacing:.28em!important;font-size:11px!important}
+.sbtn{background:rgba(255,255,255,.4)!important;border:1px solid rgba(59,42,34,.18)!important;color:var(--ink)!important;border-radius:14px!important;font-weight:400}
+.sbtn.pri{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important;font-weight:400!important;padding:12px!important}
+.samples img.on{border-color:var(--acc2)!important}
+.dims label{color:var(--mute)!important}
+input[type=number],input[type=text],input:not([type]){background:rgba(255,255,255,.45)!important;border:1px solid rgba(59,42,34,.18)!important;color:var(--ink)!important;border-radius:12px!important}
+.srow:hover,.srow.on{background:rgba(255,255,255,.4)!important}.srow.on{box-shadow:inset 3px 0 var(--acc2)!important}
+.srow small{color:var(--mute)!important}
+.total{background:rgba(251,247,242,.85)!important;border:1px solid #e6d9ca}
+.total .big{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500!important;color:var(--ink)!important;font-size:34px!important}
+.note{color:var(--mute)!important}.note a{color:var(--ink)}
+main{background:rgba(251,247,242,.35)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.55);border-radius:22px!important}
+.pill{background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.7);border-radius:16px!important;font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:600!important;padding:8px 16px!important}
+.wbtn{background:rgba(255,255,255,.45)!important;border:1px solid rgba(59,42,34,.15)!important;border-radius:14px!important;color:var(--ink);font-family:Jost,system-ui,sans-serif!important;font-weight:400;font-size:14px!important;padding:9px 15px!important}
+.wbtn:hover{background:rgba(255,255,255,.75)!important}
+.wbtn.on{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+.stagewrap{background:rgba(255,255,255,.25)!important;border-radius:18px!important}
+.busy{background:var(--ink)!important;font-family:Jost,system-ui,sans-serif}
+.panel{background:rgba(251,247,242,.82)!important;border-radius:18px!important}
+.tabs button{background:rgba(239,227,212,.7)!important;color:var(--ink);font-family:Jost,system-ui,sans-serif!important}
+.tabs button.on{background:var(--ink)!important;color:#fff!important}
+.k{color:var(--mute)!important;letter-spacing:.28em!important;font-weight:400!important}
+.mgroup{color:#7a5b48!important;letter-spacing:.24em!important;font-weight:400!important}
+.paint{box-shadow:0 0 0 1px #e4d6c6!important}
+.hd{border-color:var(--ink)!important}
+input[type=range]{accent-color:#8a5a43}
+</style>
 <style>.fw4side .fw4sh{display:block;font-family:Jost,system-ui,sans-serif;font-weight:500;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#3b2a22;padding:10px 10px 2px}.fw4side .fw4sh:first-child{padding-top:4px}.fw4side a{text-transform:none!important;letter-spacing:0!important;font-size:15px!important;padding:6px 10px 6px 22px!important}.fw4side{min-width:360px!important}</style></head>
 <body>
 <aside>
