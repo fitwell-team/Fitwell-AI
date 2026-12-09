@@ -163,7 +163,7 @@ aside{overflow-x:hidden!important;overflow-y:auto}
     <button class="wbtn" id="baBtn" title="Show the photo before your changes">Before</button>
   </div>
   <div class="work">
-    <div class="stagewrap" id="wrap"><div id="stage"><img id="photo" alt="Your room"><svg class="guide" id="guide"></svg></div><div class="busy" id="busy"></div></div>
+    <div class="stagewrap" id="wrap"><div id="stage"><img id="photo" alt="Your room" crossorigin="anonymous"><svg class="guide" id="guide"></svg></div><div class="busy" id="busy"></div></div>
     <div class="panel">
       <div class="k" id="selName">Floor</div>
       <div class="muted" style="font-size:12px;margin-bottom:8px" id="selMeta"></div>
@@ -184,6 +184,8 @@ aside{overflow-x:hidden!important;overflow-y:auto}
 <script src="fwlib.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+// photos may come from another address (a preview host, a CDN): ask for them so the page may still read their pixels
+const newImg = () => { const i = new Image(); i.crossOrigin = 'anonymous'; return i; };
 const SAMPLES = [
   { id: 'id1', label: 'Living room · Idealista listing', src: 'samples/idealista_1.jpg', dims: [5.6, 4.6, 2.9], box: { b: [[.29, .315], [.775, .31], [.775, .632], [.29, .612]], vp: [.52, .47] }, masks: { back: 'samples/idealista_1_wall.png', left: 'samples/idealista_1_wall.png', right: 'samples/idealista_1_wall.png', floor: 'samples/idealista_1_floor.png' } },
   { id: 'id2', label: 'Bedroom · Idealista listing', src: 'samples/idealista_2.jpg', dims: [4.0, 3.3, 2.7], box: { b: [[.54, .30], [1.08, .16], [1.08, .83], [.54, .635]], vp: [1.1, .455] }, masks: { back: 'samples/idealista_2_wall.png', left: 'samples/idealista_2_wall.png' } },
@@ -218,7 +220,7 @@ function planeQuad(s) { const q = quadOf(s); if (!(s.mask && (s.kind === 'floor'
 let LIGHT = null;
 function buildLight() { const img = $('photo'); if (!img.naturalWidth) return; const W = 320, H = Math.round(W * img.naturalHeight / img.naturalWidth);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.filter = `grayscale(1) blur(${Math.round(W * .035)}px)`;
-  g.drawImage(img, -20, -20, W + 40, H + 40); LIGHT = { W, H, d: g.getImageData(0, 0, W, H).data, cache: {} }; }
+  g.drawImage(img, -20, -20, W + 40, H + 40); try { LIGHT = { W, H, d: g.getImageData(0, 0, W, H).data, cache: {} }; } catch (e) { LIGHT = null; } }
 function inPoly(x, y, q) { let o = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; }
 function shadeFor(s, q) { if (!LIGHT) buildLight(); if (!LIGHT) return null; const key = s.kind + JSON.stringify(q.map(p => p.map(v => v.toFixed(3)))); if (LIGHT.cache[key]) return LIGHT.cache[key];
   const { W, H, d } = LIGHT; let sum = 0, n = 0; for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) if (inPoly(x / W, y / H, q)) { sum += d[(y * W + x) * 4]; n++; }
@@ -370,12 +372,12 @@ $('stage').addEventListener('click', async e => {
 function pick(x, y) { const inside = (q, p) => { let c = false; for (let i = 0, j = 3; i < 4; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
   for (const k of ['back', 'floor', 'ceiling', 'left', 'right']) { const s = S.surfaces.find(z => z.kind === k); if (inside(quadOf(s), [x, y])) return k; } return null; }
 // share of the surface (its quad) that the AI mask covers
-async function coverage(uri, q) { const img = new Image(); img.src = uri; await img.decode(); const W = 120, H = Math.round(120 * img.height / img.width);
+async function coverage(uri, q) { const img = newImg(); img.src = uri; await img.decode(); const W = 120, H = Math.round(120 * img.height / img.width);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data;
   const inside = (x, y) => { let k = false; for (let i = 0, j = 3; i < 4; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) k = !k; } return k; };
   let n = 0, on = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inside((x + .5) / W, (y + .5) / H)) { n++; if (d[(y * W + x) * 4 + 3] > 127) on++; } return n ? on / n : 0; }
 // the model's mask is grey; CSS needs transparency
-async function alphaMask(uri) { const img = new Image(); img.src = uri; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+async function alphaMask(uri) { const img = newImg(); img.src = uri; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
   const g = c.getContext('2d'); g.filter = 'blur(1px)'; g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height);
   for (let i = 0; i < d.data.length; i += 4) { const v = d.data[i]; d.data[i] = d.data[i + 1] = d.data[i + 2] = 0; d.data[i + 3] = v; }
   g.putImageData(d, 0, 0); return c.toDataURL('image/png'); }
@@ -386,7 +388,7 @@ async function alphaMask(uri) { const img = new Image(); img.src = uri; await im
    a wall can spill onto it. refineMask: (1) keeps only the part inside the surface's own plane (floor stays below the
    back-wall line, a wall stays on its wall), (2) fills holes and gaps inside the surface, column by column and row by
    row, (3) closes thin cracks. Objects standing at the edge of the surface stay out. */
-async function gridOf(uri) { const img = new Image(); img.src = uri; await img.decode(); const W = img.width, H = img.height;
+async function gridOf(uri) { const img = newImg(); img.src = uri; await img.decode(); const W = img.width, H = img.height;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, W, H).data, a = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) a[i] = d[i * 4] > 127 ? 1 : 0; return { W, H, a }; }
 function gridUri(G) { const c = document.createElement('canvas'); c.width = G.W; c.height = G.H; const g = c.getContext('2d'), o = g.createImageData(G.W, G.H);
@@ -506,11 +508,11 @@ async function unionMasks(list) { list = list.filter(d => d && d.mask); if (!lis
   // keep the clicks whose outline has the floor's colour (the median of all clicks): one off the rug or onto a wall is dropped
   const cols = await Promise.all(list.map(d => maskColour(d.mask))); const ok = cols.map(c => !!c);
   const med = [0, 1, 2].map(k => { const v = cols.filter(Boolean).map(c => c[k]).sort((a, b) => a - b); return v[v.length >> 1]; });
-  const keep = list.filter((d, i) => ok[i] && Math.hypot(cols[i][0] - med[0], cols[i][1] - med[1], cols[i][2] - med[2]) < 70); if (!keep.length) return list[0]; const imgs = await Promise.all(keep.map(d => { const i = new Image(); i.src = d.mask; return i.decode().then(() => i); }));
+  const keep = list.filter((d, i) => ok[i] && Math.hypot(cols[i][0] - med[0], cols[i][1] - med[1], cols[i][2] - med[2]) < 70); if (!keep.length) return list[0]; const imgs = await Promise.all(keep.map(d => { const i = newImg(); i.src = d.mask; return i.decode().then(() => i); }));
   const c = document.createElement('canvas'); c.width = imgs[0].width; c.height = imgs[0].height; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   g.globalCompositeOperation = 'lighten'; imgs.forEach(i => g.drawImage(i, 0, 0, c.width, c.height)); return { ...list[0], mask: c.toDataURL('image/png') }; }
 /* ---------- fit automatically: the model outlines floor and ceiling; their edges give the back wall ---------- */
-async function maskGrid(uri) { const img = new Image(); img.src = uri; await img.decode(); const W = img.width, H = img.height;
+async function maskGrid(uri) { const img = newImg(); img.src = uri; await img.decode(); const W = img.width, H = img.height;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, W, H).data;
   return { W, H, on: (x, y) => d[(y * W + x) * 4] > 127 }; }
 // for each column, the edge of the mask nearest the middle of the photo (top edge of the floor, bottom edge of the ceiling)
