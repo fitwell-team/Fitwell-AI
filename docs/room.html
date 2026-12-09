@@ -62,10 +62,55 @@
   a{color:var(--acc2)}
   @media(max-width:1200px){body{grid-template-columns:1fr}.work{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap">
+<style id="fw4">/* Fitwell 4 look for My room: pale lobby behind everything, frosted glass panels, warm ink, Cormorant / Jost */
+:root{--ink:#3b2a22;--side:#eadfd2;--side2:rgba(255,255,255,.35);--acc:#3b2a22;--acc2:#8a5a43;--bg:rgba(251,247,242,.55);--line:#e6d9ca;--mute:#7d6a5f;--forest:#3b2a22;--copper:#8a5a43}
+body{font-family:Jost,system-ui,sans-serif!important;font-weight:300;color:var(--ink);background:linear-gradient(rgba(234,223,210,.72),rgba(234,223,210,.72)),url(fw4-intro.jpg) center/cover fixed!important;padding:12px!important;gap:12px!important}
+b,strong,.pill{font-weight:500!important}
+aside{color:var(--ink)!important;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.55);border-radius:22px;padding:14px 10px!important}
+.brand{font-size:0!important;margin:4px 10px 6px!important;position:relative}
+.brand>a.fw4home{display:inline-flex;align-items:center;position:relative;height:40px}
+.brand img{height:24px;width:auto;display:block;transition:opacity .3s,transform .35s}
+.brand .lines{position:absolute;left:0;top:50%;width:36px;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.brand .lines i{height:2px;background:var(--ink);border-radius:2px;transform-origin:left;transform:scaleX(0);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.brand .lines i:nth-child(2){transition-delay:.06s}.brand .lines i:nth-child(3){transition-delay:.12s}
+.brand:hover img{opacity:0;transform:translateX(-8px)}.brand:hover .lines i{transform:scaleX(1)}
+.brand small{font-size:13px!important;color:var(--mute)!important;letter-spacing:0!important;margin-top:4px!important;font-weight:300}
+.fw4side{position:absolute;left:-4px;top:44px;z-index:60;display:flex;flex-direction:column;gap:1px;padding:10px 8px;min-width:220px;background:rgba(247,242,236,.92);backdrop-filter:blur(10px);border:1px solid #e6d9ca;border-radius:16px;box-shadow:0 24px 50px -22px #3b2a2288;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .25s}
+.brand:hover .fw4side,.brand:focus-within .fw4side{opacity:1;transform:none;pointer-events:auto}
+.fw4side a{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#7d6a5f;text-decoration:none;padding:7px 10px;border-radius:10px;font-weight:400}
+.fw4side a:hover{color:var(--ink);background:#efe3d4}
+h3{color:var(--mute)!important;font-weight:400!important;letter-spacing:.28em!important;font-size:11px!important}
+.sbtn{background:rgba(255,255,255,.4)!important;border:1px solid rgba(59,42,34,.18)!important;color:var(--ink)!important;border-radius:14px!important;font-weight:400}
+.sbtn.pri{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important;font-weight:400!important;padding:12px!important}
+.samples img.on{border-color:var(--acc2)!important}
+.dims label{color:var(--mute)!important}
+input[type=number],input[type=text],input:not([type]){background:rgba(255,255,255,.45)!important;border:1px solid rgba(59,42,34,.18)!important;color:var(--ink)!important;border-radius:12px!important}
+.srow:hover,.srow.on{background:rgba(255,255,255,.4)!important}.srow.on{box-shadow:inset 3px 0 var(--acc2)!important}
+.srow small{color:var(--mute)!important}
+.total{background:rgba(251,247,242,.85)!important;border:1px solid #e6d9ca}
+.total .big{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500!important;color:var(--ink)!important;font-size:34px!important}
+.note{color:var(--mute)!important}.note a{color:var(--ink)}
+main{background:rgba(251,247,242,.35)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.55);border-radius:22px!important}
+.pill{background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.7);border-radius:16px!important;font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:600!important;padding:8px 16px!important}
+.wbtn{background:rgba(255,255,255,.45)!important;border:1px solid rgba(59,42,34,.15)!important;border-radius:14px!important;color:var(--ink);font-family:Jost,system-ui,sans-serif!important;font-weight:400;font-size:14px!important;padding:9px 15px!important}
+.wbtn:hover{background:rgba(255,255,255,.75)!important}
+.wbtn.on{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+.stagewrap{background:rgba(255,255,255,.25)!important;border-radius:18px!important}
+.busy{background:var(--ink)!important;font-family:Jost,system-ui,sans-serif}
+.panel{background:rgba(251,247,242,.82)!important;border-radius:18px!important}
+.tabs button{background:rgba(239,227,212,.7)!important;color:var(--ink);font-family:Jost,system-ui,sans-serif!important}
+.tabs button.on{background:var(--ink)!important;color:#fff!important}
+.k{color:var(--mute)!important;letter-spacing:.28em!important;font-weight:400!important}
+.mgroup{color:#7a5b48!important;letter-spacing:.24em!important;font-weight:400!important}
+.paint{box-shadow:0 0 0 1px #e4d6c6!important}
+.hd{border-color:var(--ink)!important}
+input[type=range]{accent-color:#8a5a43}
+</style>
 </head>
 <body>
 <aside>
-  <div class="brand">FITWELL<small>My room · see it, price it, renovate it</small></div>
+  <div class="brand"><a class="fw4home" href="./" aria-label="Fitwell menu"><img src="fw4-wordmark-ink.png" alt="Fitwell"><span class="lines"><i></i><i></i><i></i></span></a><div class="fw4side"><a href="./#home">Scan</a><a href="./room.html">My room</a><a href="./#library">My library</a><a href="./#start">Moodboard</a><a href="./#search">Matches &amp; passports</a><a href="./planner/">2D plan → 3D</a><a href="./editor.html">3D Studio</a><a href="./room3d/viewer/?room=living_room">Photo → 3D</a><a href="./#offers">Offers</a><a href="./#themes">Community</a><a href="./#portal">Suppliers</a></div><small>My room · see it, price it, renovate it</small></div>
   <h3>1 · YOUR ROOM PHOTO</h3>
   <div style="margin:0 6px;display:grid;gap:6px"><button class="sbtn pri" id="upBtn">Upload a photo of your room</button><input type="file" id="upFile" accept="image/*" hidden></div>
   <div class="samples" id="samples"></div>
