@@ -62,10 +62,84 @@
   a{color:var(--acc2)}
   @media(max-width:1200px){body{grid-template-columns:1fr}.work{grid-template-columns:1fr}}
 </style>
-</head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap">
+<style id="fw4">/* Fitwell 4 look for My room: pale lobby behind everything, frosted glass panels, warm ink, Cormorant / Jost */
+:root{--ink:#3b2a22;--side:#eadfd2;--side2:rgba(255,255,255,.35);--acc:#3b2a22;--acc2:#8a5a43;--bg:rgba(251,247,242,.55);--line:#e6d9ca;--mute:#7d6a5f;--forest:#3b2a22;--copper:#8a5a43}
+body{font-family:Jost,system-ui,sans-serif!important;font-weight:300;color:var(--ink);background:linear-gradient(rgba(234,223,210,.72),rgba(234,223,210,.72)),url(fw4-intro.jpg) center/cover fixed!important;padding:12px!important;gap:12px!important}
+b,strong,.pill{font-weight:500!important}
+aside{color:var(--ink)!important;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.55);border-radius:22px;padding:14px 10px!important}
+.brand{font-size:0!important;margin:4px 10px 6px!important;position:relative}
+.brand>a.fw4home{display:inline-flex;align-items:center;position:relative;height:40px}
+.brand img{height:24px;width:auto;display:block;transition:opacity .3s,transform .35s}
+.brand .lines{position:absolute;left:0;top:50%;width:36px;transform:translateY(-50%);display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.brand .lines i{height:2px;background:var(--ink);border-radius:2px;transform-origin:left;transform:scaleX(0);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.brand .lines i:nth-child(2){transition-delay:.06s}.brand .lines i:nth-child(3){transition-delay:.12s}
+.brand:hover img{opacity:0;transform:translateX(-8px)}.brand:hover .lines i{transform:scaleX(1)}
+.brand small{font-size:13px!important;color:var(--mute)!important;letter-spacing:0!important;margin-top:4px!important;font-weight:300}
+.fw4side{position:absolute;left:-4px;top:44px;z-index:60;display:flex;flex-direction:column;gap:1px;padding:10px 8px;min-width:220px;background:rgba(247,242,236,.92);backdrop-filter:blur(10px);border:1px solid #e6d9ca;border-radius:16px;box-shadow:0 24px 50px -22px #3b2a2288;opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .25s}
+.brand:hover .fw4side,.brand:focus-within .fw4side{opacity:1;transform:none;pointer-events:auto}
+.fw4side a{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#7d6a5f;text-decoration:none;padding:7px 10px;border-radius:10px;font-weight:400}
+.fw4side a:hover{color:var(--ink);background:#efe3d4}
+h3{color:var(--mute)!important;font-weight:400!important;letter-spacing:.28em!important;font-size:11px!important}
+.sbtn{background:rgba(255,255,255,.4)!important;border:1px solid rgba(59,42,34,.18)!important;color:var(--ink)!important;border-radius:14px!important;font-weight:400}
+.sbtn.pri{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important;font-weight:400!important;padding:12px!important}
+.samples img.on{border-color:var(--acc2)!important}
+.dims label{color:var(--mute)!important}
+input[type=number],input[type=text],input:not([type]){background:rgba(255,255,255,.45)!important;border:1px solid rgba(59,42,34,.18)!important;color:var(--ink)!important;border-radius:12px!important}
+.srow:hover,.srow.on{background:rgba(255,255,255,.4)!important}.srow.on{box-shadow:inset 3px 0 var(--acc2)!important}
+.srow small{color:var(--mute)!important}
+.total{background:rgba(251,247,242,.85)!important;border:1px solid #e6d9ca}
+.total .big{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500!important;color:var(--ink)!important;font-size:34px!important}
+.note{color:var(--mute)!important}.note a{color:var(--ink)}
+main{background:rgba(251,247,242,.35)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.55);border-radius:22px!important}
+.pill{background:rgba(255,255,255,.55)!important;border:1px solid rgba(255,255,255,.7);border-radius:16px!important;font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:600!important;padding:8px 16px!important}
+.wbtn{background:rgba(255,255,255,.45)!important;border:1px solid rgba(59,42,34,.15)!important;border-radius:14px!important;color:var(--ink);font-family:Jost,system-ui,sans-serif!important;font-weight:400;font-size:14px!important;padding:9px 15px!important}
+.wbtn:hover{background:rgba(255,255,255,.75)!important}
+.wbtn.on{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+.stagewrap{background:rgba(255,255,255,.25)!important;border-radius:18px!important}
+.busy{background:var(--ink)!important;font-family:Jost,system-ui,sans-serif}
+.panel{background:rgba(251,247,242,.82)!important;border-radius:18px!important}
+.tabs button{background:rgba(239,227,212,.7)!important;color:var(--ink);font-family:Jost,system-ui,sans-serif!important}
+.tabs button.on{background:var(--ink)!important;color:#fff!important}
+.k{color:var(--mute)!important;letter-spacing:.28em!important;font-weight:400!important}
+.mgroup{color:#7a5b48!important;letter-spacing:.24em!important;font-weight:400!important}
+.paint{box-shadow:0 0 0 1px #e4d6c6!important}
+.hd{border-color:var(--ink)!important}
+input[type=range]{accent-color:#8a5a43}
+</style>
+<style>.fw4side .fw4sh{display:block;font-family:Jost,system-ui,sans-serif;font-weight:500;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#3b2a22;padding:10px 10px 2px}.fw4side .fw4sh:first-child{padding-top:4px}.fw4side a{text-transform:none!important;letter-spacing:0!important;font-size:15px!important;padding:6px 10px 6px 22px!important}.fw4side{min-width:360px!important}</style><style>.fw4side a{text-transform:uppercase!important;letter-spacing:.16em!important;font-weight:500!important;font-size:14px!important;color:#3b2a22!important;padding:10px 14px!important}.fw4side{min-width:240px!important}</style><style id="fw4clean">/* cleaner room page: the photo is the hero */
+html,body{height:100vh!important;overflow:hidden}
+body{grid-template-columns:280px minmax(0,1fr)!important}
+aside{height:calc(100vh - 24px);overflow:auto}
+main{height:calc(100vh - 24px)}
+.top{padding:14px 16px!important;gap:10px!important;flex-wrap:nowrap!important}
+.top .pill{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%}
+.wbtn{white-space:nowrap}
+.wbtn.prim{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+.adj{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.35);border:1px solid rgba(59,42,34,.12);border-radius:16px;padding:3px}
+.adj>span{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);padding:0 8px 0 10px}
+.adj .wbtn{background:transparent!important;border-color:transparent!important;padding:7px 12px!important}
+.adj .wbtn:hover{background:rgba(255,255,255,.7)!important}
+.adj .wbtn.on{background:var(--ink)!important;color:#fff!important}
+.work{grid-template-columns:minmax(0,1fr) 300px!important;padding:0 16px 16px!important;gap:14px!important}
+.stagewrap{min-height:0}
+.panel{padding:16px!important}
+.tabs button{font-size:12.5px!important;white-space:nowrap}
+.paints{grid-template-columns:repeat(8,1fr)!important}
+.samples{grid-template-columns:repeat(4,1fr)!important}
+aside{overflow-x:hidden!important;overflow-y:auto}
+.brand{z-index:70}
+.fw4side{min-width:0!important;width:calc(100% - 4px);max-width:250px;background:#f7f2ec!important}
+.surf{margin:0 2px!important}
+.srow{grid-template-columns:18px minmax(0,1fr) 58px!important;gap:10px!important;padding:8px 8px!important}
+.srow input{width:100%;min-width:0}
+.dims{gap:6px!important}.dims input{min-width:0}
+.total{margin:10px 2px!important}
+@media(max-width:1100px){html,body{height:auto!important;overflow:auto}body{grid-template-columns:1fr!important}aside,main{height:auto}.work{grid-template-columns:1fr!important}.stagewrap{height:62vh}.top{flex-wrap:wrap!important}}
+</style></head>
 <body>
 <aside>
-  <div class="brand">FITWELL<small>My room · see it, price it, renovate it</small></div>
+  <div class="brand"><a class="fw4home" href="./" aria-label="Fitwell menu"><img src="fw4-wordmark-ink.png" alt="Fitwell"><span class="lines"><i></i><i></i><i></i></span></a><div class="fw4side"><a href="./room.html">Scan my room</a><a href="./#search">Moodboard</a><a href="./planner/">Design studio</a><a href="./#themes">Community</a><a href="./#suppliers">Suppliers</a><a href="./#library">Your library</a></div><small>My room · see it, price it, renovate it</small></div>
   <h3>1 · YOUR ROOM PHOTO</h3>
   <div style="margin:0 6px;display:grid;gap:6px"><button class="sbtn pri" id="upBtn">Upload a photo of your room</button><input type="file" id="upFile" accept="image/*" hidden></div>
   <div class="samples" id="samples"></div>
@@ -84,20 +158,18 @@
   <div class="top">
     <span class="pill" id="title">My room</span>
     <span style="flex:1"></span>
-    <button class="wbtn" id="autoBtn" title="Fitwell AI finds the floor, walls and ceiling in your photo">✨ Fit automatically</button>
-    <button class="wbtn" id="aiBtn" title="Click a floor, wall or ceiling and Fitwell AI outlines it so furniture stays in front">AI outline a surface</button>
-    <button class="wbtn" id="fitBtn" title="Drag the back-wall corners and the vanishing point so the room lines up">Fit the room</button>
-    <button class="wbtn" id="tuneBtn" title="Move the corners of the selected surface only">Fine-tune surface</button>
-    <button class="wbtn" id="baBtn">Before</button>
+    <button class="wbtn prim" id="autoBtn" title="Fitwell AI finds the floor, walls and ceiling in your photo">✨ Fit automatically</button>
+    <div class="adj"><span>Adjust</span><button class="wbtn" id="aiBtn" title="Click a floor, wall or ceiling and Fitwell AI outlines it so furniture stays in front">Outline</button><button class="wbtn" id="fitBtn" title="Drag the back-wall corners and the vanishing point so the room lines up">Room corners</button><button class="wbtn" id="tuneBtn" title="Move the corners of the selected surface only">Surface corners</button></div>
+    <button class="wbtn" id="baBtn" title="Show the photo before your changes">Before</button>
   </div>
   <div class="work">
-    <div class="stagewrap" id="wrap"><div id="stage"><img id="photo" alt="Your room"><svg class="guide" id="guide"></svg></div><div class="busy" id="busy"></div></div>
+    <div class="stagewrap" id="wrap"><div id="stage"><img id="photo" alt="Your room" crossorigin="anonymous"><svg class="guide" id="guide"></svg></div><div class="busy" id="busy"></div></div>
     <div class="panel">
       <div class="k" id="selName">Floor</div>
       <div class="muted" style="font-size:12px;margin-bottom:8px" id="selMeta"></div>
       <div class="slider" id="tileRow" title="How big one picture of the material is in the room: smaller = smaller boards and tiles">Scale <input type="range" id="tile" min="0.1" max="2.5" step="0.05"><b id="tileV">—</b></div>
       <div class="slider">Room light <input type="range" id="light" min="0" max="1" step="0.05" value="0.8"></div>
-      <div class="tabs"><button data-tab="mat" class="on">Materials</button><button data-tab="web">From Pinterest / Google</button><button data-tab="lib">My library</button></div>
+      <div class="tabs"><button data-tab="mat" class="on">Materials</button><button data-tab="web">From the web</button><button data-tab="lib">My library</button></div>
       <div id="tab-mat"><div class="paints" id="paints"></div><div class="grid" id="mats"></div></div>
       <div id="tab-web" style="display:none">
         <div class="drop" id="drop"><b>Saw a material you love online?</b><br>On Pinterest or Google Images, right-click the picture → <b>Copy image</b>, then press <b>Ctrl+V</b> here. Or drop the picture here.</div>
@@ -112,6 +184,8 @@
 <script src="fwlib.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+// photos may come from another address (a preview host, a CDN): ask for them so the page may still read their pixels
+const newImg = () => { const i = new Image(); i.crossOrigin = 'anonymous'; return i; };
 const SAMPLES = [
   { id: 'id1', label: 'Living room · Idealista listing', src: 'samples/idealista_1.jpg', dims: [5.6, 4.6, 2.9], box: { b: [[.29, .315], [.775, .31], [.775, .632], [.29, .612]], vp: [.52, .47] }, masks: { back: 'samples/idealista_1_wall.png', left: 'samples/idealista_1_wall.png', right: 'samples/idealista_1_wall.png', floor: 'samples/idealista_1_floor.png' } },
   { id: 'id2', label: 'Bedroom · Idealista listing', src: 'samples/idealista_2.jpg', dims: [4.0, 3.3, 2.7], box: { b: [[.54, .30], [1.08, .16], [1.08, .83], [.54, .635]], vp: [1.1, .455] }, masks: { back: 'samples/idealista_2_wall.png', left: 'samples/idealista_2_wall.png' } },
@@ -121,7 +195,7 @@ const SAMPLES = [
 const KINDS = [['floor', 'Floor'], ['back', 'Back wall'], ['left', 'Left wall'], ['right', 'Right wall'], ['ceiling', 'Ceiling']];
 const S = { sample: null, src: '', blob: null, box: null, dims: [4, 3.5, 2.6], surfaces: [], sel: 'floor', mode: '', before: false, budget: 6000, light: .8, web: null };
 let materials = [];
-const busy = t => { $('busy').style.display = t ? 'block' : 'none'; $('busy').textContent = t || ''; };
+const busy = t => { if (!t && S.fitting) t = 'Fitwell AI is finding the floor, walls and ceiling…'; $('busy').style.display = t ? 'block' : 'none'; $('busy').textContent = t || ''; };
 
 /* ---------- geometry ---------- */
 function solve(A, b) { const n = b.length; for (let i = 0; i < n; i++) { let m = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r; [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]];
@@ -146,7 +220,7 @@ function planeQuad(s) { const q = quadOf(s); if (!(s.mask && (s.kind === 'floor'
 let LIGHT = null;
 function buildLight() { const img = $('photo'); if (!img.naturalWidth) return; const W = 320, H = Math.round(W * img.naturalHeight / img.naturalWidth);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.filter = `grayscale(1) blur(${Math.round(W * .035)}px)`;
-  g.drawImage(img, -20, -20, W + 40, H + 40); LIGHT = { W, H, d: g.getImageData(0, 0, W, H).data, cache: {} }; }
+  g.drawImage(img, -20, -20, W + 40, H + 40); try { LIGHT = { W, H, d: g.getImageData(0, 0, W, H).data, cache: {} }; } catch (e) { LIGHT = null; } }
 function inPoly(x, y, q) { let o = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; }
 function shadeFor(s, q) { if (!LIGHT) buildLight(); if (!LIGHT) return null; const key = s.kind + JSON.stringify(q.map(p => p.map(v => v.toFixed(3)))); if (LIGHT.cache[key]) return LIGHT.cache[key];
   const { W, H, d } = LIGHT; let sum = 0, n = 0; for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) if (inPoly(x / W, y / H, q)) { sum += d[(y * W + x) * 4]; n++; }
@@ -190,7 +264,7 @@ function layout() {
   const [W, H] = stageSize(); const st = $('stage'); st.style.width = W + 'px'; st.style.height = H + 'px';
   st.querySelectorAll('.layer,.hd').forEach(e => e.remove());
   const guide = $('guide'); guide.setAttribute('viewBox', `0 0 ${W} ${H}`); guide.innerHTML = '';
-  if (!S.before) for (const s of S.surfaces) {
+  if (!S.before && !S.fitting) for (const s of S.surfaces) {
     if (!s.on || !s.finish) continue; const pq = planeQuad(s), q = pq.q.map(([x, y]) => [x * W, y * H]); const [u0, v] = texDims(s), u = u0 * pq.sx, f = s.finish;
     const L = document.createElement('div'); L.className = 'layer';
     if (s.mask) { L.style.webkitMaskImage = L.style.maskImage = `url(${s.mask})`; }
@@ -202,7 +276,7 @@ function layout() {
     L.append(P, C); st.insertBefore(L, guide);
   }
   // outline of the selected surface
-  const sel = cur(); if (sel && sel.on) { const q = (sel.mask && sel.outline && S.mode !== 'tune' ? sel.outline : quadOf(sel)).map(([x, y]) => [x * W, y * H]);
+  const sel = cur(); if (sel && sel.on && !S.fitting) { const q = (sel.mask && sel.outline && S.mode !== 'tune' ? sel.outline : quadOf(sel)).map(([x, y]) => [x * W, y * H]);
     guide.innerHTML = `<polygon points="${q.map(p => p.join(',')).join(' ')}" fill="${S.mode ? 'rgba(127,176,105,.12)' : 'none'}" stroke="#7FB069" stroke-width="2" stroke-dasharray="6 5"/>`; }
   if (S.mode === 'fit') { S.box.b.forEach((p, i) => handle(p, W, H, pt => { S.box.b[i] = pt; S.surfaces.forEach(x => { x.quad = null; }); })); handle(S.box.vp, W, H, pt => { S.box.vp = pt; S.surfaces.forEach(x => x.quad = null); }, 'vp');
     const b = S.box.b.map(([x, y]) => [x * W, y * H]), v = [S.box.vp[0] * W, S.box.vp[1] * H];
@@ -222,7 +296,7 @@ function select(kind) { S.sel = kind; const s = cur(); $('selName').textContent 
   $('selMeta').textContent = `${s.m2} m²${s.finish ? ' · ' + s.finish.name : ' · not changed yet'}${s.now ? ' · now: ' + s.now : ''}`;
   renderMats(); renderLib(); renderSurfaces(); syncTile(); layout(); }
 function famFor(t) { return FW.cost.famOf(t.category + ' ' + t.name) || t.category; }
-function setFinish(f) { const s = cur(); s.finish = f; s.on = true; select(s.kind); costs(); }
+function setFinish(f) { const s = cur(); s.finish = f; s.on = true; select(s.kind); costs(); if (S.fitting) toast('Saved. It appears on the ' + s.name.toLowerCase() + ' as soon as Fitwell AI has found it.'); }
 const PAINTS = [['Chalk', '#F2EFE8'], ['Linen', '#EAE1D0'], ['Stone', '#D6CFC4'], ['Mist', '#C9CDC8'], ['Taupe', '#A79F92'], ['Sage', '#B6C4A8'], ['Olive', '#7F8F5E'], ['Forest', '#3F5A3C'], ['Sky', '#BFD3D6'], ['Powder', '#AFC4D9'], ['Navy', '#2E3A57'], ['Blush', '#E5CBC4'], ['Clay', '#C07A5A'], ['Ochre', '#C9A256'], ['Charcoal', '#3E4142'], ['Ink', '#1E1F1F'], ['Sand', '#B89474'], ['White', '#FAFAF7']];
 function renderMats() {
   const s = cur(), surf = s.kind === 'floor' ? 'floor' : s.kind === 'ceiling' ? 'ceiling' : 'wall';
@@ -298,12 +372,12 @@ $('stage').addEventListener('click', async e => {
 function pick(x, y) { const inside = (q, p) => { let c = false; for (let i = 0, j = 3; i < 4; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
   for (const k of ['back', 'floor', 'ceiling', 'left', 'right']) { const s = S.surfaces.find(z => z.kind === k); if (inside(quadOf(s), [x, y])) return k; } return null; }
 // share of the surface (its quad) that the AI mask covers
-async function coverage(uri, q) { const img = new Image(); img.src = uri; await img.decode(); const W = 120, H = Math.round(120 * img.height / img.width);
+async function coverage(uri, q) { const img = newImg(); img.src = uri; await img.decode(); const W = 120, H = Math.round(120 * img.height / img.width);
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data;
   const inside = (x, y) => { let k = false; for (let i = 0, j = 3; i < 4; j = i++) { const [xi, yi] = q[i], [xj, yj] = q[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) k = !k; } return k; };
   let n = 0, on = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inside((x + .5) / W, (y + .5) / H)) { n++; if (d[(y * W + x) * 4 + 3] > 127) on++; } return n ? on / n : 0; }
 // the model's mask is grey; CSS needs transparency
-async function alphaMask(uri) { const img = new Image(); img.src = uri; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+async function alphaMask(uri) { const img = newImg(); img.src = uri; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
   const g = c.getContext('2d'); g.filter = 'blur(1px)'; g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height);
   for (let i = 0; i < d.data.length; i += 4) { const v = d.data[i]; d.data[i] = d.data[i + 1] = d.data[i + 2] = 0; d.data[i + 3] = v; }
   g.putImageData(d, 0, 0); return c.toDataURL('image/png'); }
@@ -314,7 +388,7 @@ async function alphaMask(uri) { const img = new Image(); img.src = uri; await im
    a wall can spill onto it. refineMask: (1) keeps only the part inside the surface's own plane (floor stays below the
    back-wall line, a wall stays on its wall), (2) fills holes and gaps inside the surface, column by column and row by
    row, (3) closes thin cracks. Objects standing at the edge of the surface stay out. */
-async function gridOf(uri) { const img = new Image(); img.src = uri; await img.decode(); const W = img.width, H = img.height;
+async function gridOf(uri) { const img = newImg(); img.src = uri; await img.decode(); const W = img.width, H = img.height;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, W, H).data, a = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) a[i] = d[i * 4] > 127 ? 1 : 0; return { W, H, a }; }
 function gridUri(G) { const c = document.createElement('canvas'); c.width = G.W; c.height = G.H; const g = c.getContext('2d'), o = g.createImageData(G.W, G.H);
@@ -419,9 +493,36 @@ async function seedWall(s, W = 256) { const img = $('photo'), H = Math.round(W *
     const G = await gridOf(await refineMask({ W, H, a }, s)); let n = 0; for (let i = 0; i < W * H; i++) n += G.a[i]; if (G.a[mid]) n += W * H; if (n > bestN) { bestN = n; best = G; } }
   return best ? gridUri(best) : null; }
 // every wall, right when a photo opens: selected from the photo itself, minus any outlined floor and ceiling
+/* a patch of light, a reflection or a stain can be left out of a wall's outline and show the old wall through the new finish.
+   Fill the gaps the wall (with the floor and ceiling) closes in, when they look like the wall: about the same colour,
+   only lighter or darker, and plain; or a small blob of sunlight (brighter than the wall, not box-shaped). Windows, doors and pictures differ in colour or are busy, and stay out. */
+function fillWallHoles(G, blockers) { const { W, H, a } = G, N = W * H, img = $('photo'); if (!img.naturalWidth) return;
+  let px; try { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0, W, H); px = g.getImageData(0, 0, W, H).data; } catch (e) { return; }
+  const block = new Uint8Array(N); for (let i = 0; i < N; i++) block[i] = a[i];
+  // the floor and ceiling of the fitted room close the wall in, even before the AI has outlined them
+  for (const k of ['floor', 'ceiling']) { const sf = S.surfaces.find(z => z.kind === k); if (!sf || !S.box) continue; const q = quadOf(sf);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inPoly((x + .5) / W, (y + .5) / H, q)) block[y * W + x] = 1; } for (const F of blockers) { const D = morph(F, 2, true); for (let i = 0; i < N; i++) if (D.a[i]) block[i] = 1; }
+  // everything open that the border reaches is outside the wall
+  const seen = new Uint8Array(N), st = []; const push = i => { if (!seen[i] && !block[i]) { seen[i] = 1; st.push(i); } };
+  for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); } for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+  while (st.length) { const i = st.pop(), x = i % W, y = (i / W) | 0; if (x > 0) push(i - 1); if (x < W - 1) push(i + 1); if (y > 0) push(i - W); if (y < H - 1) push(i + W); }
+  const chroma = i => { const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2], L = (r + g + b) / 3 + 1; return [r / L, g / L, b / L, L]; };
+  let wr = 0, wg = 0, wb = 0, wl = 0, wn = 0; for (let i = 0; i < N; i++) if (a[i]) { const c = chroma(i); wr += c[0]; wg += c[1]; wb += c[2]; wl += c[3]; wn++; } if (!wn) return; wr /= wn; wg /= wn; wb /= wn; wl /= wn;
+  const lab = new Uint8Array(N);
+  for (let i0 = 0; i0 < N; i0++) { if (seen[i0] || block[i0] || lab[i0]) continue;
+    const comp = [i0]; lab[i0] = 1; for (let k = 0; k < comp.length; k++) { const i = comp[k], x = i % W, y = (i / W) | 0;
+      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]) if (j >= 0 && !lab[j] && !seen[j] && !block[j]) { lab[j] = 1; comp.push(j); } }
+    if (comp.length > N * .15) continue;
+    let x0 = W, x1 = 0, y0 = H, y1 = 0; for (const i of comp) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const boxy = comp.length / ((x1 - x0 + 1) * (y1 - y0 + 1));   // windows, doors and pictures fill their box
+    let r = 0, g = 0, b = 0, l = 0, l2 = 0; for (const i of comp) { const c = chroma(i); r += c[0]; g += c[1]; b += c[2]; l += c[3]; l2 += c[3] * c[3]; } const n = comp.length; r /= n; g /= n; b /= n;
+    const sd = Math.sqrt(Math.max(0, l2 / n - (l / n) ** 2)), dc = Math.hypot(r - wr, g - wg, b - wb);
+    if (comp.length < 12 || (dc < .09 && sd < 30 && boxy < .85) || (n < N * .025 && boxy < .6 && dc < .22 && l / n > wl * 1.12)) for (const i of comp) a[i] = 1; } }
 async function wallsFromPhoto() { const src0 = S.src; const FC = await Promise.all(S.surfaces.filter(x => ['floor', 'ceiling'].includes(x.kind) && x.raw).map(x => gridOf(x.raw)));
   for (const w of S.surfaces.filter(x => !['floor', 'ceiling'].includes(x.kind))) { const u = await seedWall(w); if (!u || S.src !== src0) return; const G = await gridOf(u);
     for (const F of FC) if (F.W === G.W && F.H === G.H) for (let i = 0; i < G.W * G.H; i++) if (F.a[i]) G.a[i] = 0;
+    const done = []; for (const o of S.surfaces) if (o !== w && !['floor', 'ceiling'].includes(o.kind) && o.raw) { const O = await gridOf(o.raw); if (O.W === G.W && O.H === G.H) done.push(O); }
+    fillWallHoles(G, FC.filter(F => F.W === G.W && F.H === G.H).concat(done));
     w.raw = gridUri(G); w.outline = traceGrid(G); w.mask = await alphaMask(w.raw); }
   layout(); }
 // mean colour of the photo under a mask (to drop clicks that landed on another material)
@@ -434,11 +535,11 @@ async function unionMasks(list) { list = list.filter(d => d && d.mask); if (!lis
   // keep the clicks whose outline has the floor's colour (the median of all clicks): one off the rug or onto a wall is dropped
   const cols = await Promise.all(list.map(d => maskColour(d.mask))); const ok = cols.map(c => !!c);
   const med = [0, 1, 2].map(k => { const v = cols.filter(Boolean).map(c => c[k]).sort((a, b) => a - b); return v[v.length >> 1]; });
-  const keep = list.filter((d, i) => ok[i] && Math.hypot(cols[i][0] - med[0], cols[i][1] - med[1], cols[i][2] - med[2]) < 70); if (!keep.length) return list[0]; const imgs = await Promise.all(keep.map(d => { const i = new Image(); i.src = d.mask; return i.decode().then(() => i); }));
+  const keep = list.filter((d, i) => ok[i] && Math.hypot(cols[i][0] - med[0], cols[i][1] - med[1], cols[i][2] - med[2]) < 70); if (!keep.length) return list[0]; const imgs = await Promise.all(keep.map(d => { const i = newImg(); i.src = d.mask; return i.decode().then(() => i); }));
   const c = document.createElement('canvas'); c.width = imgs[0].width; c.height = imgs[0].height; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
   g.globalCompositeOperation = 'lighten'; imgs.forEach(i => g.drawImage(i, 0, 0, c.width, c.height)); return { ...list[0], mask: c.toDataURL('image/png') }; }
 /* ---------- fit automatically: the model outlines floor and ceiling; their edges give the back wall ---------- */
-async function maskGrid(uri) { const img = new Image(); img.src = uri; await img.decode(); const W = img.width, H = img.height;
+async function maskGrid(uri) { const img = newImg(); img.src = uri; await img.decode(); const W = img.width, H = img.height;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, W, H).data;
   return { W, H, on: (x, y) => d[(y * W + x) * 4] > 127 }; }
 // for each column, the edge of the mask nearest the middle of the photo (top edge of the floor, bottom edge of the ceiling)
@@ -449,13 +550,17 @@ function flatPart(prof, fromBottom) { const v = prof.filter(p => p !== null); if
   const best = fromBottom ? Math.min(...v) : Math.max(...v), tol = .035; const xs = prof.map((p, i) => p !== null && Math.abs(p - best) <= tol ? i : -1).filter(i => i >= 0);
   if (xs.length < prof.length * .12) return null; const n = prof.length; return { x0: xs[Math.floor(xs.length * .03)] / n, x1: xs[Math.floor(xs.length * .97)] / n, y: best }; }
 async function autoFit(quiet) { const src0 = S.src;
+  // your own photo: hide the placeholder box until the AI answers, but never wait more than 20 s
+  if (!S.sample) { S.fitting = src0; layout(); setTimeout(() => { if (S.fitting !== src0) return; S.fitting = null; busy(''); layout(); setMode('fit');
+    toast('Fitwell AI is slow right now. Drag the green corners onto the back wall, or keep going: the outline updates when the AI answers.'); }, 20000); }
   busy('Fitwell AI is finding the floor, walls and ceiling…');
   try { const blob = await photoBlob();
     const fl3 = []; for (const [x, y] of [[.5, .93], [.25, .9], [.75, .9], [.5, .8], [.35, .84], [.65, .84], [.12, .96], [.88, .96]]) { try { fl3.push(await FW.model.analyze(blob, 'point', x, y)); } catch (e) { } }
     const df = await unionMasks(fl3), dc3 = []; for (const [x, y] of [[.5, .05], [.3, .07], [.7, .07]]) { try { dc3.push(await FW.model.analyze(blob, 'point', x, y)); } catch (e) { } } const dc = await unionMasks(dc3);
     const F = df.mask ? await maskGrid(df.mask) : null, C = dc.mask ? await maskGrid(dc.mask) : null;
     const fl = F ? flatPart(edgeProfile(F, true), true) : null, ce = C ? flatPart(edgeProfile(C, false), false) : null;
-    busy(''); if (S.src !== src0) return;   // another photo was opened meanwhile
+    if (S.fitting === src0) S.fitting = null; busy(''); if (S.src !== src0) return;   // another photo was opened meanwhile
+    layout();
     if (!fl) { if (quiet) return; setMode('fit'); toast('Fitwell AI could not find a clear floor. Drag the green corners onto the back wall, and the orange dot to where the room lines meet.'); return; }
     const x0 = ce ? Math.max(fl.x0, ce.x0) : fl.x0, x1 = ce ? Math.min(fl.x1, ce.x1) : fl.x1, top = ce ? ce.y : Math.max(.05, fl.y - (fl.y - .1) * .8);
     // a sample keeps its checked room box and wall outlines: only floor and ceiling are re-outlined
@@ -471,7 +576,7 @@ async function autoFit(quiet) { const src0 = S.src;
     await wallsFromPhoto();
     layout(); select(S.sel); if (quiet) { toast('Fitwell AI outlined the floor and ceiling of this photo.'); return; } setMode('fit');
     toast('Fitted by Fitwell AI. Check the green corners on the back wall and drag them if needed, then press “Fit the room” to finish.');
-  } catch (e) { busy(''); if (quiet) return; setMode('fit'); toast('The model is waking up. Drag the green corners onto the back wall for now, or try ✨ Fit automatically again in a minute.'); }
+  } catch (e) { if (S.fitting === src0) { S.fitting = null; layout(); } busy(''); if (quiet) return; setMode('fit'); toast('The model is waking up. Drag the green corners onto the back wall for now, or try ✨ Fit automatically again in a minute.'); }
 }
 $('autoBtn').onclick = () => autoFit(false);
 
