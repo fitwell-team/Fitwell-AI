@@ -1844,11 +1844,11 @@ a{color:var(--fwdeep)}
 @media (max-width:1300px){.fw4crumb{display:none}}
 @media (max-width:1120px){.fw4q{display:none}}
 /* intro + logo-to-menu */
-#fw4intro{position:fixed;inset:0;z-index:300;background:var(--fwink);display:none;clip-path:inset(0 0 0 0);transition:clip-path 1s cubic-bezier(.72,0,.18,1),opacity .6s}
+#fw4intro{position:fixed;inset:0;z-index:300;background:linear-gradient(rgba(243,236,228,.5),rgba(243,236,228,.5)),url(fw4-intro.jpg) center/cover;display:none;transition:opacity .9s ease}
 #fw4intro.on{display:block}
 #fw4intro .wm{position:fixed;left:50%;top:50%;width:min(44vw,520px);aspect-ratio:1000/124;transform:translate(-50%,-50%) scale(.94);opacity:0;height:auto;transition:opacity .7s,transform 1s cubic-bezier(.72,0,.18,1),left 1s cubic-bezier(.72,0,.18,1),top 1s cubic-bezier(.72,0,.18,1),width 1s cubic-bezier(.72,0,.18,1)}
 #fw4intro.in .wm{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#fw4intro.up{clip-path:inset(0 0 calc(100% - 72px) 0)}
+
 #fw4intro.up .wm{left:22px;top:36px;width:150px;transform:translate(0,-50%)}
 #fw4intro.out{opacity:0}
 .fw4burger{display:none;flex:none;width:40px;height:40px;border:0;background:none;cursor:pointer;flex-direction:column;justify-content:center;gap:5px;padding:0 6px}
@@ -1861,8 +1861,9 @@ body.fw4ready .fw4burger i{transform:scaleX(1)}
 .fw4side.open{opacity:1;transform:none;pointer-events:auto}
 .fw4side a{font-family:Jost,system-ui,sans-serif;font-weight:400;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#7d6a5f;text-decoration:none;padding:7px 10px;border-radius:10px}
 .fw4side a:hover{color:var(--fwink);background:#efe3d4}
+body.fw4home .fw4crumb,body.fw4home .fw4nav{display:none!important}
 </style>
-<div id="fw4intro" aria-hidden="true"><img class="wm" src="fw4-wordmark-light.png" alt=""></div>
+<div id="fw4intro" aria-hidden="true"><img class="wm" src="fw4-wordmark-ink.png" alt=""></div>
 <button id="pinfab" type="button" aria-label="Connect Pinterest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z"/></svg></button>
 <div id="pinpop" role="dialog" aria-label="Connect Pinterest"><b class="serif" style="font-size:24px">Connect Pinterest</b><p>Link a board and Fitwell pulls your pins in as inspiration. Demo: real linking uses Pinterest’s sign-in; these are sample pins.</p><input id="pinurl" placeholder="pinterest.com/you/warm-bathroom"><button type="button" class="btn sm" id="pincon">Connect</button><div class="pins" id="pins"></div><p class="pinhint" id="pinhint"></p></div>
 <script>
@@ -1881,6 +1882,8 @@ body.fw4ready .fw4burger i{transform:scaleX(1)}
     document.querySelectorAll('#fw4nav .on').forEach(function(x){x.classList.remove('on')});
     var a=document.querySelector('#fw4nav [data-m="'+h+'"]');if(!a)return;a.classList.add('on');
     var d=a.closest('.fw4dd');if(d)d.firstElementChild.classList.add('on')}
+  function homeCls(){document.body.classList.toggle('fw4home',(location.hash||'#home')==='#home')}
+  addEventListener('hashchange',homeCls);homeCls();
   addEventListener('hashchange',mark);mark();
   // title bar: breadcrumb, search, account, Export/Share forward into the scan panel
   (function(){
@@ -1906,9 +1909,10 @@ body.fw4ready .fw4burger i{transform:scaleX(1)}
       if(matchMedia('(prefers-reduced-motion: reduce)').matches){ready();return}
       document.body.classList.remove('fw4ready');o.className='on';
       setTimeout(function(){o.className='on in'},60);
-      setTimeout(function(){o.className='on in up'},1300);
-      setTimeout(function(){o.className='on in up out';ready()},2250);
-      setTimeout(function(){o.className=''},2900)}
+      setTimeout(function(){o.className='on in up'},1400);
+      setTimeout(function(){o.className='on in up out'},2000);
+      setTimeout(function(){ready()},2300);
+      setTimeout(function(){o.className=''},3000)}
     o.addEventListener('click',function(){o.className='';ready()});
     var seen=false;try{seen=sessionStorage.getItem('fw4intro')}catch(e){}
     if(seen)ready();else{try{sessionStorage.setItem('fw4intro','1')}catch(e){}play()}
