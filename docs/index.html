@@ -743,7 +743,7 @@ async function aiPoint(nx,ny){if(!S.img)return;const seq=++ptSeq,src0=S.upSrc;S.
   if(!g){S.ai={key:'pt',status:'error',msg:'The model could not cut out a material there. Try clicking the middle of a sample.'};renderResults();return}
   if(d.mask)await showMask(d.mask);
   const b=(g.samples&&g.samples[0]&&g.samples[0].box)||null;if(b&&d.width){S.region={x:b[0]/d.width,y:b[1]/d.height,w:(b[2]-b[0])/d.width,h:(b[3]-b[1])/d.height}}
-  S.ai={key:aiKey(),status:'ok',type:g.type,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],products:g.products,read:g.read,model:d.model,point:true};setTimeout(libCheck,0);
+  S.ai={key:aiKey(),status:'ok',type:g.type,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],alts:g.alts,products:g.products,read:g.read,model:d.model,point:true};setTimeout(libCheck,0);
   if(S.aiBoard&&S.aiBoard.status==='ok'){S.ai.group=S.aiBoard.groups.findIndex(x=>x.type===g.type);drawAiBoxes()}
   drawSel();S.patternLocked=false;analyse(true);toast('Fitwell AI: '+g.type)
  }catch(e){if(seq!==ptSeq)return;const t=String(e&&e.message||e);S.ai={key:'pt',status:'error',msg:/took too long/.test(t)?t:'Fitwell AI could not be reached right now ('+t.slice(0,90)+'). These results use colour only.'};renderResults()}}
@@ -779,15 +779,23 @@ function computed(){return P.map(p=>({p,m:score(p),fail:check(p)})).sort((a,b)=>
    MatSynth), which returns the material type and the 5 closest of 3,246 CC0 materials. */
 const FW_SPACE='HetaKalyani/fitwell-model-server';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Material first: a material type and its close cousins count as the same material
+   (zellige is a ceramic tile; marble and stone are natural stone; microcement is a concrete). */
+const FAM={Zellige:'Ceramic',Stone:'Marble',Microcement:'Concrete'};const famOf=t=>FAM[t]||t;
+// The 5 library cards: the model's own order, with the recognised material (and its cousins) first.
+// After a correction, the closest library materials of the corrected type (sent by the server as alts).
+function libShown(a){let L;if(a.corrected&&a.alts&&a.alts[a.type]&&a.alts[a.type].length)L=a.alts[a.type].slice(0,5);
+ else{const m=(a.matches||[]).slice(0,5),f=famOf(a.type);L=m.filter(x=>famOf(x.category)===f).concat(m.filter(x=>famOf(x.category)!==f))}
+ a.libShown=L;return L}
 const AI_FITS={ // material type from the model -> which sample products are that material (2 = same, 1 = close)
  Zellige:p=>p.pattern==='zellige'?2:p.kind==='ceramic'?1:0,
  Microcement:p=>(p.kind==='cement'||p.pattern==='concrete')?2:p.kind==='plaster'?1:0,
  'Wall panel':p=>p.pattern==='panel'?2:p.kind==='wood'?1:0,
  Terrazzo:p=>p.pattern==='terrazzo'?2:(p.kind==='stone'||p.pattern==='concrete')?1:0,
- Marble:p=>p.pattern==='marble'?2:(p.kind==='stone'||p.pattern==='terrazzo')?1:0,
+ Marble:p=>(p.pattern==='marble'||(p.kind==='stone'&&p.pattern!=='terrazzo'))?2:(p.kind==='stone'||p.pattern==='terrazzo')?1:0,
  Stone:p=>(p.kind==='stone'||p.pattern==='marble')?2:(p.pattern==='terrazzo'||p.pattern==='concrete')?1:0,
  Wood:p=>p.kind==='wood'?2:['herringbone-wood','plank','parquet'].includes(p.pattern)?1:p.kind==='cork'?1:0,
- Ceramic:p=>['ceramic','porcelain'].includes(p.kind)&&!['herringbone-wood','plank','parquet'].includes(p.pattern)?2:p.kind==='terracotta'?1:0,
+ Ceramic:p=>['ceramic','porcelain'].includes(p.kind)&&!['herringbone-wood','plank','parquet','concrete','marble'].includes(p.pattern)?2:p.kind==='terracotta'?1:0,
  Concrete:p=>p.kind==='cement'||(p.pattern==='concrete'&&p.kind!=='stone')?2:p.pattern==='concrete'?1:0,
  Plaster:p=>p.kind==='plaster'?2:p.kind==='cement'?1:0,
  Terracotta:p=>(p.kind==='terracotta'||p.kind==='brick')?2:p.pattern==='hex'?1:0,
@@ -796,7 +804,8 @@ const AI_FITS={ // material type from the model -> which sample products are tha
 /* Talk to the Space over Gradio's plain REST API (upload -> call -> read the result stream).
    The @gradio/client library asked huggingface.co for a ZeroGPU token with cookies, which browsers
    block from another website, so every read failed with "Failed to fetch". */
-const FW_HOST='https://hetakalyani-fitwell-model-server.hf.space';
+// ?space=<name> (a copy of the Space on huggingface.co/HetaKalyani) tests a new server without touching the live one
+const FW_HOST=(()=>{try{const n=new URLSearchParams(location.search).get('space');if(n&&/^[a-z0-9-]{3,60}$/.test(n))return 'https://hetakalyani-'+n+'.hf.space'}catch(e){}return 'https://hetakalyani-fitwell-model-server.hf.space'})();
 async function fwConnect(){return{predict:async(_ep,{image,mode,x=.5,y=.5})=>{
  const fd=new FormData();fd.append('files',image,'photo.jpg');
  const up=await fetch(FW_HOST+'/gradio_api/upload',{method:'POST',body:fd});if(!up.ok)throw Error('upload failed ('+up.status+')');
@@ -833,7 +842,7 @@ async function aiRead(){if(S.imgKey!=='upload'||!S.img)return;
   if(!S.ai||S.ai.key!==key)return; // the user picked another area meanwhile
   let d=res.data[0];if(typeof d==='string')d=JSON.parse(d);const g=(d.materials||[])[0];
   if(!g){S.ai={key,status:'error',msg:'The model found no material in this area. Try a larger or sharper area.'}}
-  else S.ai={key,status:'ok',type:g.type,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],products:g.products,read:g.read,model:d.model};setTimeout(libCheck,0);
+  else S.ai={key,status:'ok',type:g.type,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],alts:g.alts,products:g.products,read:g.read,model:d.model};setTimeout(libCheck,0);
  }catch(e){const t=String(e&&e.message||e);
   S.ai={key,status:'error',msg:/quota|ZeroGPU|exceeded/i.test(t)?'The free GPU limit for today is used up on this network, so these results use colour only. It resets 24 hours after the first use.':/took too long/.test(t)?t:'Fitwell AI could not be reached right now ('+t.slice(0,90)+'). These results use colour only.'}}
  renderResults()}
@@ -846,7 +855,7 @@ S.aiBoard={src,status:'loading'};S.ai={key:'board',status:'loading'};drawAiBoxes
   const res=await Promise.race([cl.predict('/analyze',{image:blob,mode:'board'}),new Promise((_,j)=>setTimeout(()=>j(Error('The model took too long. It may be waking up: try again in a minute.')),180000))]);
   if(S.upSrc!==src)return;let d=res.data[0];if(typeof d==='string')d=JSON.parse(d);
   const W=d.width||c.width,H=d.height||c.height;
-  const groups=(d.materials||[]).map(g=>{const b=(g.samples[0]||{}).box||[0,0,W,H];return{type:g.type,flagged:g.flagged,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],products:g.products,read:g.read,model:d.model,
+  const groups=(d.materials||[]).map(g=>{const b=(g.samples[0]||{}).box||[0,0,W,H];return{type:g.type,flagged:g.flagged,conf:g.material_confidence,agree:g.type_agreement,matches:g.matches||[],alts:g.alts,products:g.products,read:g.read,model:d.model,
     boxes:g.samples.map(s=>s.box).filter(Boolean).map(b=>({x:b[0]/W,y:b[1]/H,w:(b[2]-b[0])/W,h:(b[3]-b[1])/H}))}}).filter(g=>g.boxes.length);
   // one entry per material type (two marble tiles = one "Marble" with two boxes); pieces the model
   // thinks may be objects (cup, plant, paper) are hidden when real materials were found
@@ -862,7 +871,7 @@ S.aiBoard={src,status:'loading'};S.ai={key:'board',status:'loading'};drawAiBoxes
 function aiPickGroup(i,outline){const g=S.aiBoard.groups[i];S.aiGroup=i;const b0=g.boxes[0];
  if(outline){aiPoint(b0.x+b0.w/2,b0.y+b0.h/2);return} // a pin or chip click: cut the material out with its outline
  S.region=Object.assign({},b0);
- S.ai={key:aiKey(),status:'ok',type:g.type,conf:g.conf,agree:g.agree,matches:g.matches,products:g.products,read:g.read,model:g.model,group:i};setTimeout(libCheck,0);
+ S.ai={key:aiKey(),status:'ok',type:g.type,conf:g.conf,agree:g.agree,matches:g.matches,alts:g.alts,products:g.products,read:g.read,model:g.model,group:i};setTimeout(libCheck,0);
  drawSel();drawAiBoxes();S.patternLocked=false;analyse(false)}
 function drawAiBoxes(){const el=$('#insp');if(!el)return;el.querySelectorAll('.aibx').forEach(b=>b.remove());const B=S.aiBoard;
  if(S.imgKey!=='upload'||!B||B.status!=='ok'||B.src!==S.upSrc)return;
@@ -877,7 +886,12 @@ function aiPanel(pass){const a=S.ai;if(!a||(S.imgKey!=='upload'&&!a.point))retur
  
  const none='';
  return box(`<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><div><div class="k">Recognised by Fitwell AI</div><h3 style="margin:2px 0 0;font-size:22px">${esc(a.type)}</h3>${aiReadLine(a)}${a.modelType?`<div class="muted" style="font-size:12px">The model said ${esc(a.modelType)}; the Fitwell library says it looks closer to ${esc(a.type.toLowerCase())}.</div>`:''}</div><span class="muted" style="font-size:12px">model confidence ${Math.round((a.conf||0)*100)}% · closest of 3,246 CC0 materials</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span class="muted" style="font-size:12px">${a.corrected?`You corrected it from ${esc(a.modelType2)}.`:'Not right? Tap the real material:'}</span>${FIX_TYPES.filter(t=>t!==a.type).map(t=>`<span class="chip sm" data-fix="${esc(t)}" style="font-size:12px;padding:3px 10px">${esc(t)}</span>`).join('')}</div>${S.aiBoard&&S.aiBoard.status==='ok'&&S.aiBoard.groups.length>1?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="muted" style="font-size:12px;align-self:center">On this photo:</span>${S.aiBoard.groups.map((g,i)=>`<span class="chip ${a.group===i?'on':''}" data-aig="${i}">${esc(g.type)}${g.flagged?' ?':''}</span>`).join('')}</div>`:''}
-  ${pass&&pass.length?`<div class="grid" style="margin-top:12px">${pass.slice(0,6).map(x=>card(x)).join('')}</div>`:''}</div>${a.lib?`<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Closest in the Fitwell texture library:</span>${a.lib.top.map(t=>`<span class="chip" title="${esc(t.category)}" style="display:inline-flex;gap:6px;align-items:center;padding:3px 10px 3px 3px"><img src="${t.thumb}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover">${esc(t.name)}</span>`).join('')}</div>`:''}${none}`)}
+  <div class="grid sm" style="margin-top:12px">${libShown(a).map((m,i)=>{const ps=m.passport||{},same=famOf(m.category)===famOf(a.type),lic=String(ps.license||'');
+   return`<div class="pc" style="border:1px solid var(--line)"><div class="im" style="background-image:url(${m.thumb})"><span class="pill" style="left:8px;background:#17453B;color:#F6F0EB">${/cc0/i.test(lic)?'CC0 LIBRARY':'LIBRARY'}</span><span class="pill" style="right:8px;background:#F6F0EB;color:#17453B">${Math.round(m.score*100)}% match</span></div>
+   <div class="bd"><div class="nm">${esc(ps.name||m.category)}</div><div class="meta">${esc(ps.source||'Fitwell library')} · ${esc(m.category)}${m.pattern_name?' · '+esc(m.pattern_name.toLowerCase()):''}${m.texture_name?' · '+esc(m.texture_name.toLowerCase()):''}</div>
+   <div class="why">material ${same?'✓ same':'✕ other'}${m.texture!=null?` · texture ${Math.round(m.texture*100)}% · colour ${Math.round(m.colour*100)}%`:''}</div>
+   <div class="fx"><button class="btn gh sm" data-aim="${i}">Passport</button></div></div></div>`}).join('')}</div>
+  ${pass&&pass.length?`<div class="k" style="margin:18px 0 0">Closest products from Barcelona suppliers</div><div class="grid" style="margin-top:10px">${pass.slice(0,6).map(x=>card(x)).join('')}</div>`:''}</div>${a.lib?`<div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Closest in the Fitwell texture library:</span>${a.lib.top.map(t=>`<span class="chip" title="${esc(t.category)}" style="display:inline-flex;gap:6px;align-items:center;padding:3px 10px 3px 3px"><img src="${t.thumb}" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover">${esc(t.name)}</span>`).join('')}</div>`:''}${none}`)}
 const FIX_TYPES=['Wood','Stone','Marble','Concrete','Microcement','Plaster','Ceramic','Zellige','Terrazzo','Terracotta','Wall panel'];
 // The person corrects the material: results follow the correction, and the correction is kept as a training example for the next model
 function fixAi(t){const a=S.ai;if(!a)return;if(!a.corrected)a.modelType2=a.type;a.corrected=true;a.type=t;
@@ -885,7 +899,7 @@ function fixAi(t){const a=S.ai;if(!a)return;if(!a.corrected)a.modelType2=a.type;
  try{const L=JSON.parse(localStorage.getItem('fw_corrections')||'[]');L.push({at:Date.now(),model:a.modelType2,user:t,image:S.imgKey,region:S.region||null,point:a.point||false});localStorage.setItem('fw_corrections',JSON.stringify(L.slice(-200)))}catch(e){}
  toast(`Thanks: ${t}. Results updated, and Fitwell keeps this as a training example.`);renderResults()}
 function bindAi(R){R.querySelectorAll('[data-fix]').forEach(c=>c.onclick=()=>fixAi(c.dataset.fix));R.querySelectorAll('[data-aig]').forEach(c=>c.onclick=()=>aiPickGroup(+c.dataset.aig,true));R.querySelectorAll('[data-airetry]').forEach(b=>b.onclick=()=>{if(S.aiBoard&&S.aiBoard.status==='error')S.aiBoard=null;if(S.ai)S.ai.key='';aiRead()});
- R.querySelectorAll('[data-aim]').forEach(b=>b.onclick=()=>{const m=S.ai.matches[+b.dataset.aim],ps=m.passport||{};
+ R.querySelectorAll('[data-aim]').forEach(b=>b.onclick=()=>{const m=(S.ai.libShown||S.ai.matches)[+b.dataset.aim],ps=m.passport||{};
   const lic=String(ps.license||'');const lp=/cc0/i.test(lic)?'CC0: free to use for anything, no credit needed.':/cc.?by/i.test(lic)?lic+': free to use with credit to the author.':lic;
   modal(`<div class="k">Material passport · from the Fitwell library</div><h2 style="font-size:28px;margin:4px 0 12px">${esc(ps.name||m.category)}</h2><div style="display:grid;grid-template-columns:200px 1fr;gap:18px"><img src="${m.thumb}" alt="" style="width:100%;border-radius:12px"><div style="display:grid;grid-template-columns:120px 1fr;gap:6px 10px;font-size:14px"><span class="muted">Material</span><b>${esc(m.category)}</b><span class="muted">Similarity</span><b>${Math.round(m.score*100)}%</b><span class="muted">What it is</span><span>${esc(ps.description||'Not given')}</span><span class="muted">Sample from</span><span>${esc(ps.source||'MatSynth')}</span><span class="muted">Licence</span><span>${esc(lp||'Not given')}</span></div></div><p class="muted" style="font-size:12px;margin-top:14px">A digital texture of this material, used to identify it. Use the products below, filtered to ${esc(S.ai.type.toLowerCase())}, to find something you can buy.</p>`)})}
 /* ---------- results ---------- */
@@ -924,7 +938,7 @@ function renderResults(){if(!$('#v-search').classList.contains('on'))return;cons
   const LS=A.products&&A.products.length?Object.fromEntries(A.products.map(o=>[o.id,o.score])):null;
   const learned=x=>{const v=LS[x.p.id];return v==null?null:Math.max(1,Math.min(97,Math.round((v-.2)/.8*100)))};
   const mats=LS?all.map(x=>{const L=learned(x);const s=matchParts(x.p);const m0=L??Math.round(s.total*.6);return Object.assign({},x,{m:A.corrected?Math.round(.6*m0+.4*s.material):m0,parts:Object.assign({},s,{learned:L})})}).filter(x=>x.m>=35)
-     .sort((a,b)=>b.m-a.m||(a.fail.length?1:0)-(b.fail.length?1:0)).slice(0,18)
+     .sort((a,b)=>((aiFit(b.p)||0)-(aiFit(a.p)||0))||b.m-a.m||(a.fail.length?1:0)-(b.fail.length?1:0)).slice(0,18)
    :all.filter(x=>aiFit(x.p)>=1).map(x=>{const s=matchParts(x.p);return Object.assign({},x,{m:s.total,parts:s})})
    .sort((a,b)=>b.m-a.m||(a.fail.length?1:0)-(b.fail.length?1:0));
   const same=mats.filter(x=>aiFit(x.p)===2).length,ok=mats.filter(x=>!x.fail.length).length;
