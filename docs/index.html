@@ -1727,7 +1727,9 @@ customElements.define('fw-scan',FwScan);
 })();
 
 /* ---------- boot ---------- */
-(async()=>{S.text=DEMO_TEXT;await useImage(IMGS.moodboard,'moodboard');S.lead=4;S.budget=60;renderSide();renderBoard();route()})();
+(async()=>{S.text=DEMO_TEXT;await useImage(IMGS.moodboard,'moodboard');S.lead=4;S.budget=60;renderSide();renderBoard();route();
+ /* ?photo=demo/xyz.jpg opens a photo from this site as if it had been uploaded (used for demos) */
+ const ph=new URLSearchParams(location.search).get('photo');if(ph&&/^[\w\/.-]+$/.test(ph))try{const b=await (await fetch(ph)).blob();S.text='';fileToImage(new File([b],ph.split('/').pop(),{type:b.type||'image/jpeg'}))}catch(e){}})();
 </script>
 <style>
 #cameraModal{position:fixed;inset:0;z-index:50;background:#0b1208e8;display:none;align-items:center;justify-content:center;padding:20px}
