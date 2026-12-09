@@ -1955,8 +1955,7 @@ html,body{background:linear-gradient(rgba(234,223,210,.72),rgba(234,223,210,.72)
       setTimeout(function(){ready()},2300);
       setTimeout(function(){o.className=''},3000)}
     o.addEventListener('click',function(){o.className='';ready()});
-    var seen=false;try{seen=sessionStorage.getItem('fw4intro')}catch(e){}
-    if(seen)ready();else{try{sessionStorage.setItem('fw4intro','1')}catch(e){}play()}
+    play() /* the intro plays on every load */
     var lg=document.querySelector('.appside .logo');if(lg)lg.addEventListener('click',function(){play()});
     function openM(v){sd.classList.toggle('open',v);bg.setAttribute('aria-expanded',v)}
     bg.addEventListener('click',function(e){e.stopPropagation();if(matchMedia('(hover:hover)').matches){openM(false);location.hash='#home'}else openM(!sd.classList.contains('open'))});
