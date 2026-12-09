@@ -1828,7 +1828,7 @@ a{color:var(--fwdeep)}
     fetch(b.dataset.pin).then(function(r){return r.blob()}).then(function(bl){
       var inp=document.getElementById('sideFile');if(!inp||typeof DataTransfer==='undefined')return;
       var dt=new DataTransfer();dt.items.add(new File([bl],'pinterest-pin.jpg',{type:'image/jpeg'}));
-      inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}))})});
+      inp.files=dt.files;setTimeout(function(){inp.dispatchEvent(new Event('change',{bubbles:true}))},1200)})});
 })();
 </script>
 </body>
