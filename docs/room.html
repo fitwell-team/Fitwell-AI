@@ -673,7 +673,10 @@ $('upFile').onchange = () => { const f = $('upFile').files[0]; if (!f) return; c
 $('samples').innerHTML = SAMPLES.map(s => `<img src="${s.src}" data-id="${s.id}" title="${s.label}">`).join('');
 document.querySelectorAll('#samples img').forEach(i => i.onclick = () => loadPhoto(i.src, SAMPLES.find(s => s.id === i.dataset.id)));
 (async () => { try { materials = await (await fetch('materials/materials.json')).json(); } catch (e) { materials = []; }
-  const q = new URLSearchParams(location.search).get('sample'); const s = SAMPLES.find(x => x.id === q) || SAMPLES[0]; await loadPhoto(s.src, s); })();
+  const qs = new URLSearchParams(location.search), ph = qs.get('photo');
+  // ?photo=demo/xyz.jpg opens a photo from this site as if it had been uploaded (used for demos)
+  if (ph && /^[\w\/.-]+$/.test(ph)) { await loadPhoto(ph, null); return; }
+  const q = qs.get('sample'); const s = SAMPLES.find(x => x.id === q) || SAMPLES[0]; await loadPhoto(s.src, s); })();
 window.__room = { S, setFinish, select, layout, loadPhoto, useWebImage, costs };
 </script>
 </body>
