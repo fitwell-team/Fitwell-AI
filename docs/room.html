@@ -493,9 +493,36 @@ async function seedWall(s, W = 256) { const img = $('photo'), H = Math.round(W *
     const G = await gridOf(await refineMask({ W, H, a }, s)); let n = 0; for (let i = 0; i < W * H; i++) n += G.a[i]; if (G.a[mid]) n += W * H; if (n > bestN) { bestN = n; best = G; } }
   return best ? gridUri(best) : null; }
 // every wall, right when a photo opens: selected from the photo itself, minus any outlined floor and ceiling
+/* a patch of light, a reflection or a stain can be left out of a wall's outline and show the old wall through the new finish.
+   Fill the gaps the wall (with the floor and ceiling) closes in, when they look like the wall: about the same colour,
+   only lighter or darker, and plain; or a small blob of sunlight (brighter than the wall, not box-shaped). Windows, doors and pictures differ in colour or are busy, and stay out. */
+function fillWallHoles(G, blockers) { const { W, H, a } = G, N = W * H, img = $('photo'); if (!img.naturalWidth) return;
+  let px; try { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(img, 0, 0, W, H); px = g.getImageData(0, 0, W, H).data; } catch (e) { return; }
+  const block = new Uint8Array(N); for (let i = 0; i < N; i++) block[i] = a[i];
+  // the floor and ceiling of the fitted room close the wall in, even before the AI has outlined them
+  for (const k of ['floor', 'ceiling']) { const sf = S.surfaces.find(z => z.kind === k); if (!sf || !S.box) continue; const q = quadOf(sf);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inPoly((x + .5) / W, (y + .5) / H, q)) block[y * W + x] = 1; } for (const F of blockers) { const D = morph(F, 2, true); for (let i = 0; i < N; i++) if (D.a[i]) block[i] = 1; }
+  // everything open that the border reaches is outside the wall
+  const seen = new Uint8Array(N), st = []; const push = i => { if (!seen[i] && !block[i]) { seen[i] = 1; st.push(i); } };
+  for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); } for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+  while (st.length) { const i = st.pop(), x = i % W, y = (i / W) | 0; if (x > 0) push(i - 1); if (x < W - 1) push(i + 1); if (y > 0) push(i - W); if (y < H - 1) push(i + W); }
+  const chroma = i => { const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2], L = (r + g + b) / 3 + 1; return [r / L, g / L, b / L, L]; };
+  let wr = 0, wg = 0, wb = 0, wl = 0, wn = 0; for (let i = 0; i < N; i++) if (a[i]) { const c = chroma(i); wr += c[0]; wg += c[1]; wb += c[2]; wl += c[3]; wn++; } if (!wn) return; wr /= wn; wg /= wn; wb /= wn; wl /= wn;
+  const lab = new Uint8Array(N);
+  for (let i0 = 0; i0 < N; i0++) { if (seen[i0] || block[i0] || lab[i0]) continue;
+    const comp = [i0]; lab[i0] = 1; for (let k = 0; k < comp.length; k++) { const i = comp[k], x = i % W, y = (i / W) | 0;
+      for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > 0 ? i - W : -1, y < H - 1 ? i + W : -1]) if (j >= 0 && !lab[j] && !seen[j] && !block[j]) { lab[j] = 1; comp.push(j); } }
+    if (comp.length > N * .15) continue;
+    let x0 = W, x1 = 0, y0 = H, y1 = 0; for (const i of comp) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const boxy = comp.length / ((x1 - x0 + 1) * (y1 - y0 + 1));   // windows, doors and pictures fill their box
+    let r = 0, g = 0, b = 0, l = 0, l2 = 0; for (const i of comp) { const c = chroma(i); r += c[0]; g += c[1]; b += c[2]; l += c[3]; l2 += c[3] * c[3]; } const n = comp.length; r /= n; g /= n; b /= n;
+    const sd = Math.sqrt(Math.max(0, l2 / n - (l / n) ** 2)), dc = Math.hypot(r - wr, g - wg, b - wb);
+    if (comp.length < 12 || (dc < .09 && sd < 30 && boxy < .85) || (n < N * .025 && boxy < .6 && dc < .22 && l / n > wl * 1.12)) for (const i of comp) a[i] = 1; } }
 async function wallsFromPhoto() { const src0 = S.src; const FC = await Promise.all(S.surfaces.filter(x => ['floor', 'ceiling'].includes(x.kind) && x.raw).map(x => gridOf(x.raw)));
   for (const w of S.surfaces.filter(x => !['floor', 'ceiling'].includes(x.kind))) { const u = await seedWall(w); if (!u || S.src !== src0) return; const G = await gridOf(u);
     for (const F of FC) if (F.W === G.W && F.H === G.H) for (let i = 0; i < G.W * G.H; i++) if (F.a[i]) G.a[i] = 0;
+    const done = []; for (const o of S.surfaces) if (o !== w && !['floor', 'ceiling'].includes(o.kind) && o.raw) { const O = await gridOf(o.raw); if (O.W === G.W && O.H === G.H) done.push(O); }
+    fillWallHoles(G, FC.filter(F => F.W === G.W && F.H === G.H).concat(done));
     w.raw = gridUri(G); w.outline = traceGrid(G); w.mask = await alphaMask(w.raw); }
   layout(); }
 // mean colour of the photo under a mask (to drop clicks that landed on another material)
