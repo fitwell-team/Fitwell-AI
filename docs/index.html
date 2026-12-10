@@ -237,6 +237,9 @@ td input{padding:6px 8px;width:90px}
 .igside{position:sticky;top:16px}.sug{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px}.sug b{color:#4a3429;cursor:pointer}.sug .btn{margin-left:auto}
 .igmodal{position:fixed;inset:0;background:rgba(10,20,15,.55);display:none;place-items:center;z-index:80}.igmodal.on{display:grid}.igpbox{background:#fff;border-radius:20px;padding:22px;width:min(720px,92vw);max-height:86vh;overflow:auto}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:16px}.pgrid div{aspect-ratio:1;background-size:cover;border-radius:6px;display:grid;grid-template-columns:1fr 1fr}.pgrid div i{background-size:cover}
+/* the material passport grid shares the name .pgrid with the community photo grid: keep the passport rows as plain two-column rows */
+.pp .pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 26px;margin-top:0}.pp .pgrid>.pr{aspect-ratio:auto;display:flex;grid-template-columns:none;border-radius:0}
+.sus .bar{display:block;height:6px;padding:0;background:#e6d9ca;border-radius:3px;margin-top:6px;overflow:hidden}.sus .bar i{display:block;position:static;height:100%;background:var(--teal);border:0;border-radius:0;transform:none;box-shadow:none}.sus>div>div:not(.bar){padding:0;background:none;border-radius:0}
 .pstats{display:flex;gap:22px;margin:8px 0}.pstats b{display:block;font-size:18px;color:#4a3429}
 @media(max-width:1000px){.ig{grid-template-columns:1fr}.igside{display:none}}
 .pstat{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}.pstat .stat b{font-size:28px;display:block;color:var(--forest)}
