@@ -77,9 +77,9 @@ Upload a photo (or start from a listing photo). **✨ Fit automatically** asks F
 
 ### Design studio (designers)
 
-| Plan → 3D → materials, with cost | Your own OBJ → materials |
+| 1 · Floor plan → rooms found | 2 · Rooms → 3D → materials, with cost |
 |---|---|
-| ![Floor plan to 3D](readme-images/platform/14-plan-to-3d.jpg) | ![3D Studio with an OBJ](readme-images/platform/15-3d-studio-obj.jpg) |
+| ![Planner: the walls, doors, windows and three rooms found on an uploaded floor plan, with their areas](readme-images/platform/14-plan-check.jpg) | ![Planner in 3D: the flat built from the plan; a wall is painted and the rough cost updates](readme-images/platform/15-plan-to-3d.jpg) |
 
 - **Moodboard → materials:** click a material, get the closest real materials with a passport (and a **Material spectrum** tab) and products from suppliers near the site. Or type what you want in the top search bar.
 - **2D plan → 3D:** upload a floor plan; Fitwell builds the rooms in 3D. Click any floor or wall to change its material; the rough cost updates.
@@ -136,7 +136,7 @@ Fitwell uses AI in three places: **recognising materials** in photos, **building
 
 ### Material recognition — the Fitwell model (v8 → v9 → v10)
 
-![How Fitwell AI reads a material: cut out, describe, read, match, check](readme-images/00-how-fitwell-ai-works.png)
+![How Fitwell AI reads a material: photo, cut out (SAM), check (CLIP), read (DINOv2 + the Fitwell v10 head), match by rules, and the person decides](readme-images/00-how-fitwell-ai-works.jpg)
 
 The recognition model is served as a Gradio app on a Hugging Face Space ([HetaKalyani/fitwell-model-server](https://huggingface.co/spaces/HetaKalyani/fitwell-model-server)); the code is in [`model-server/`](model-server/). It grew in three versions, each fixing a real failure of the last:
 
@@ -155,6 +155,49 @@ Older versions stay as fall-backs on the Space if the newer files are missing.
 - **cross-entropy** for each labelled head and a **KL** loss for feel.
 
 The best checkpoint is picked on **R@5 − 2·traps** over held-out validation materials. The v10-vs-v9 comparison report is written to `v10_out/report.md` at training time (held-out library materials, plus the team's held-out photos neither model ever saw); the trained bundle and report are not committed to Git.
+
+### Training Fitwell v10, step by step
+
+![How we trained Fitwell v10: open datasets and our own data, read by frozen pretrained models, then the Fitwell head trained by us, tested and shipped](readme-images/01-how-we-trained-v10.jpg)
+
+We did **not** train a large model from scratch. Three pretrained models stay frozen and do the seeing; the part we trained is a small head on top of them. That needs far less data and can be retrained cheaply whenever we add photos. Training runs in one Kaggle notebook ([`training/v10/fitwell_v10_kaggle.ipynb`](training/v10/fitwell_v10_kaggle.ipynb)), which calls `train_v10.main()` in [`training/v10/train_v10.py`](training/v10/train_v10.py).
+
+**Pretrained models (used as they are, not trained by us)**
+
+| Model | By | Job in training | Job on the live site |
+|---|---|---|---|
+| DINOv2-base (`facebook/dinov2-base`) | Meta | Turns every image into texture features; frozen | Same, for every cut-out |
+| CLIP ViT-B/32 (`openai/clip-vit-base-patch32`) | OpenAI | **Teacher**: scores the 12 look-and-feel words for each training image | Flags cut-outs that are objects, not materials |
+| SAM (`facebook/sam-vit-base`) | Meta | Not used in training | Cuts out each sample or the clicked region |
+
+**Ready-made datasets we used**
+
+| Dataset | What we took | What it teaches |
+|---|---|---|
+| [MatSynth](https://huggingface.co/datasets/gvecchio/MatSynth), CC0 subset | 3,246 materials | Material type, and the library that "find similar" searches |
+| [ambientCG](https://ambientcg.com) (CC0) | Up to 45 popular textures in each of 13 categories | Type, especially stone, plaster, terrazzo and wood |
+| MINC-2500 (Bell et al., 2015) | Up to 700 photos per class | Type on real room photos, not flat swatches |
+| DTD, Describable Textures | All classes we could map | Pattern and texture words: veined, speckled, grooved, porous… |
+
+**Data we created ourselves**
+
+| Data | Size | Why |
+|---|---|---|
+| Team photos of real samples | **620 photos in 33 folders**, every label checked by hand (private Kaggle dataset) | The only data that looks like what designers upload. Each folder gives a type and usually a pattern and texture |
+| Fitwell website textures | 43 textures from [`docs/materials/`](docs/materials/) | The materials the site shows, so they read correctly |
+| Generated images | 200 each of terrazzo, zellige, microcement and wall panels (800) | The 4 types added since v9, which open datasets barely cover |
+| One shared vocabulary | 17 types · 14 patterns · 6 textures · 12 feels | Every source names things differently (travertine vs beige stone), so every label is mapped onto one list |
+
+**The steps**
+
+1. **Collect and relabel.** Load all sources above and map every label onto the shared vocabulary. Colour needs no labels: it is measured from the pixels in CIELAB.
+2. **Split before anything else.** 30% of every team photo folder is kept aside for the final test only; 15% of library materials are held out and 10% used for validation (fixed seed 7), so no test image is ever trained on.
+3. **Augment.** Each image is seen several times with crops, flips and light changes: 16 views per team photo, 8 per library material, 6 per generated image.
+4. **Featurise once.** The frozen DINOv2-base turns every view into features, plus 20 colour numbers. CLIP scores the 12 feel words for each example; those scores become the targets for the feel head.
+5. **Train the Fitwell v10 head.** A small MLP turns features into a **256-number fingerprint**, with four heads on top: type (17), pattern (14), texture (6) and feel (12). Losses: soft contrastive (as in v9), a colour-trap penalty, cross-entropy for each labelled head and KL for feel. 6,000 steps, batch 192 (plus 64 team photos and 96 hard negatives), AdamW, learning rate 1e-3 with a one-cycle schedule.
+6. **Keep the best checkpoint.** Every 500 steps the model is scored on validation materials with **R@5 − 2 × colour traps**: it must find the right material in the top 5 without matching different materials just because they share a colour.
+7. **Test against v9.** The report (`v10_out/report.md`) compares v10 with v9 on held-out library materials and on the team photos that neither model saw.
+8. **Ship.** The notebook exports the head weights, the fingerprint index of the 3,246 library materials, the passports and thumbnails. These are uploaded to the Hugging Face Space; v9 and v8 stay there as fall-backs.
 
 **The recognition pipeline, end to end** ([`model-server/pipeline.py`](model-server/pipeline.py)):
 

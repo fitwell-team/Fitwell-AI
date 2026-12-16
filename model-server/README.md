@@ -25,7 +25,7 @@ IAAC studio project by Hetashri Kalyani, Samiha Abeda Nur and Ugo. Code: [github
 
 ## What the model does
 
-![How Fitwell AI reads a material](https://raw.githubusercontent.com/fitwell-team/Fitwell-AI/main/readme-images/00-how-fitwell-ai-works.png)
+![How Fitwell AI reads a material](https://raw.githubusercontent.com/fitwell-team/Fitwell-AI/main/readme-images/00-how-fitwell-ai-works.jpg)
 
 | Step | What happens | Model |
 |---|---|---|
