@@ -14,7 +14,9 @@ Fitwell covers **interior building materials only** — floors, walls and ceilin
 
 AI reads the material, the library gives a second opinion, a person chooses. Every material picker has **♥ save** and **✕ reject**; saved materials go to **My library** and follow you to any device once you sign in (email link, no password).
 
-IAAC studio project by **Hetashri Kalyani** ([Shree123-gif](https://github.com/Shree123-gif)), **Samiha Abeda Nur** ([samihaabedanur](https://github.com/samihaabedanur)) and **Ugo** ([ugomegwa](https://github.com/ugomegwa)) · IAAC · 2026–27.
+**Research Studio: Operable Futures** · [IAAC](https://iaac.net), Institute for Advanced Architecture of Catalonia · 2026–27.
+
+**Group:** **Hetashri Kalyani** ([Shree123-gif](https://github.com/Shree123-gif)), **Samiha Abeda Nur** ([samihaabedanur](https://github.com/samihaabedanur)) and **Ugo** ([ugomegwa](https://github.com/ugomegwa)) · **Faculty:** Rasha Sukkarieh, Nacho Monereo, Salvador Brañes.
 
 ---
 
@@ -32,6 +34,20 @@ IAAC studio project by **Hetashri Kalyani** ([Shree123-gif](https://github.com/S
 | **Fitwell model** (Hugging Face Space) | https://huggingface.co/spaces/HetaKalyani/fitwell-model-server |
 
 The 3D pages need a browser with WebGL (Chrome, Edge, Firefox or Safari on a laptop).
+
+---
+
+## What's new (December 2026)
+
+| | |
+|---|---|
+| ![Typed search: "terrazzo" returns three terrazzo tiles with price, delivery and distance](readme-images/platform/20-typed-search.jpg) | ![Home: a room photo is scanned and its materials tagged](readme-images/platform/21-home-scan.jpg) |
+
+- **Type to search.** Write a material in the search bar at the top, for example `terrazzo`, `oak under €70` or `green zellige`. Results are ranked by your words first, then by your photo's colours. A budget or lead time you don't mention is not used as a limit. This search matches words against the catalogue; it does not use a model.
+- **Save from the room page.** Every material option on **My home** now has **♥ save** and **✕ reject**; saved items go to **My library**, as on the other pages.
+- **Library passports with a spectrum.** Materials saved from a moodboard open a passport with two tabs, **Passport** and **Material spectrum**, like the Match results.
+- **Simpler moodboard.** The "Tell me what you're looking for" box is gone: type in the top search bar instead.
+- **Home page.** Each section fills the screen, and one scroll step moves one section. Bottom buttons (**All matches**, **Compare**, Pinterest) are smaller and aligned; save messages use the site's ochre.
 
 ---
 
@@ -65,7 +81,7 @@ Upload a photo (or start from a listing photo). **✨ Fit automatically** asks F
 |---|---|
 | ![Floor plan to 3D](readme-images/platform/14-plan-to-3d.jpg) | ![3D Studio with an OBJ](readme-images/platform/15-3d-studio-obj.jpg) |
 
-- **Moodboard → materials:** click a material, get the closest real materials with a passport and products from suppliers near the site.
+- **Moodboard → materials:** click a material, get the closest real materials with a passport (and a **Material spectrum** tab) and products from suppliers near the site. Or type what you want in the top search bar.
 - **2D plan → 3D:** upload a floor plan; Fitwell builds the rooms in 3D. Click any floor or wall to change its material; the rough cost updates.
 - **3D Studio:** draw floors and walls, or upload an **OBJ (+MTL), GLB or GLTF** from Rhino, SketchUp or Revit; Fitwell splits it into floors, walls and ceilings to re-finish.
 - **Community:** a live, Instagram-style feed — post boards and palettes, follow, like, comment, reuse palettes (Supabase).
@@ -222,6 +238,7 @@ AI **reads**; rules and people **decide**. The split, in the RightFit spirit:
 | Dense material segmentation of a scene | Apple DMS46 | Pretrained (as-is) | In the 3D room |
 | **Custom DMS fine-tune** (DeepLabV3-MobileNet) | [`training/`](training/) pipeline | Would be trained | **Pilot only — not completed end to end** |
 | Rank supplier offers | Weighted 0–100 score on carbon/price/distance/time/fire | **No** — transparent rule | Live |
+| Typed search in the top bar | Word matching against the catalogue, then colour re-rank | **No** | Live |
 | Cost, carbon, fire class per material | Typical ranges / ÖKOBAUDAT lookup | No | Estimates, labelled as such |
 
 **Deterministic by design:** colour, offer ranking, cost and the geometry in `build_room.py` use no AI and no network — the same input gives the same result. Every AI reading stays a suggestion until a person keeps or rejects it.
