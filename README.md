@@ -238,7 +238,7 @@ Not a learned model: a transparent **weighted multi-criteria score**. Each suppl
 
 ## Datasets used
 
-Fitwell draws on seven external datasets plus the team's own photos and a Barcelona vendor catalogue. Each external dataset is documented in its own folder under [`datasets/`](datasets/) with a source reference, a licence note, CSV tables and an analysis notebook; large archives live under GitHub Releases. **Licences differ** — annotation, photograph and model rights are separate, and the project licence does not override them.
+Fitwell draws on nine external datasets (four of them used to train v10) plus the team's own photos and a Barcelona vendor catalogue. Each external dataset is documented in its own folder under [`datasets/`](datasets/) with a source reference, a licence note, CSV tables and an analysis notebook; large archives live under GitHub Releases. **Licences differ** — annotation, photograph and model rights are separate, and the project licence does not override them.
 
 | Dataset | Size / contents | Role in Fitwell | Used to train? | Licence |
 |---|---|---|---|---|
