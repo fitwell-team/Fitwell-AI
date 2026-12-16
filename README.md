@@ -41,7 +41,7 @@ The 3D pages need a browser with WebGL (Chrome, Edge, Firefox or Safari on a lap
 
 | | |
 |---|---|
-| ![Typed search: "terrazzo" returns three terrazzo tiles with price, delivery and distance](readme-images/platform/20-typed-search.jpg) | ![Home: a room photo is scanned and its materials tagged](readme-images/platform/21-home-scan.jpg) |
+| ![Typed search: "green zellige" returns zellige tiles with price, delivery and distance](readme-images/platform/20-typed-search.jpg) | ![Material board: saved products with lead time, cost for the area and carbon](readme-images/platform/21-material-board.jpg) |
 
 - **Type to search.** Write a material in the search bar at the top, for example `terrazzo`, `oak under €70` or `green zellige`. Results are ranked by your words first, then by your photo's colours. A budget or lead time you don't mention is not used as a limit. This search matches words against the catalogue; it does not use a model.
 - **Save from the room page.** Every material option on **My home** now has **♥ save** and **✕ reject**; saved items go to **My library**, as on the other pages.
@@ -58,7 +58,7 @@ A designer or homeowner has a picture of a look they want — a Pinterest board,
 1. **Reads the material.** Click a material on any photo; Fitwell cuts it out along its real edges and names it (type, pattern, texture, colour, feel).
 2. **Finds real products of that material**, from Barcelona suppliers, each with a **material passport** (name, description, source, licence) and typical cost, carbon and fire class.
 
-![Material search: a linen sample read as Fabric returns only fabric products with price, delivery and distance](readme-images/03-material-search-fabric.png)
+![Home: click a tagged material on the photo and get similar materials you can buy now, with price, distance and lead time](readme-images/platform/22-similar-materials.jpg)
 
 3. **Shows it in place** — on the room photo, in a 2D-plan-to-3D model, or in the 3D Studio — at real tile size.
 4. **Prices it** against a budget, with distance and delivery, and **collects quotes** from suppliers, which Fitwell ranks by what the user says matters.
@@ -71,7 +71,7 @@ Everything the AI reads stays a suggestion until the person keeps or rejects it.
 
 ### My home (homeowners)
 
-![My home: a listing photo with a new floor and wall](readme-images/platform/11-my-home.jpg)
+![My home: a listing photo with a new honed-limestone floor and its rough cost against the budget](readme-images/platform/11-my-home.jpg)
 
 Upload a photo (or start from a listing photo). **✨ Fit automatically** asks Fitwell AI to find the floor and ceiling; their edges give the back and side walls. Each surface is selected as one continuous piece straight from the photo — it follows gentle changes of light and stops at a corner, a skirting or a window frame, and carries on behind thin things like railing bars. Drag the corners to correct it. Enter the room size, pick a finish for each surface (library material, paint, or a picture from Pinterest/Google), and see a rough cost against the budget. **My quotes** brings supplier quotes back against the budget and the Fitwell estimate, and marks the cheapest, the fastest and the best value.
 
@@ -85,6 +85,8 @@ Upload a photo (or start from a listing photo). **✨ Fit automatically** asks F
 - **2D plan → 3D:** upload a floor plan; Fitwell builds the rooms in 3D. Click any floor or wall to change its material; the rough cost updates.
 - **3D Studio:** draw floors and walls, or upload an **OBJ (+MTL), GLB or GLTF** from Rhino, SketchUp or Revit; Fitwell splits it into floors, walls and ceilings to re-finish.
 - **Community:** a live, Instagram-style feed — post boards and palettes, follow, like, comment, reuse palettes (Supabase).
+
+![Community: designers share boards made of in-stock products](readme-images/platform/16-community.jpg)
 
 ### Suppliers
 
@@ -164,9 +166,9 @@ The best checkpoint is picked on **R@5 − 2·traps** over held-out validation m
 | Match | Closest library materials and supplier products to the embedding, re-ranked by colour | Fitwell index |
 | Check | Flags cut-outs that are probably objects (a cup, a plant, a label), not materials | CLIP, `openai/clip-vit-base-patch32` |
 
-![Click a material on a photo: the model cuts it out, names it as Plaster, and returns 5 library plasters](readme-images/02-click-a-material.png)
+![Moodboard: the model finds every sample on the board, the clicked one is read as Wood, and the closest library materials and Barcelona products follow](readme-images/platform/23-moodboard-wood.jpg)
 
-*A real mood board. The model found wood, plaster, metal and fabric; the clicked green card is read as Plaster, and the 5 closest library matches are all plasters.*
+*The live site, December 2026. Fitwell AI found wood, marble, plaster, terracotta, ceramic and a wall panel on the board; the clicked sample is read as Wood (wood grain, planks), and the closest library materials score 93–98%.*
 
 **Modes & speed** (on the live Space, CPU — no daily usage limit): `point` ≈ 2 s first click, ≈ 0.3 s on the same photo; `board` ≈ 15 s; `single` < 1 s. See [`API_GUIDE.md`](API_GUIDE.md) and [`model-server/README.md`](model-server/README.md) for the request/response shapes.
 
@@ -187,7 +189,7 @@ The 3D room ([`room3d/`](room3d/)) turns a floor plan, a phone scan or one room 
 
 Not a learned model: a transparent **weighted multi-criteria score**. Each supplier offer is scored 0–100 on carbon, price, distance, delivery time and fire class, weighted by the designer's sliders. The best is shown as the **Fitwell AI pick** with its reasons. It runs in the website ([`docs/index.html`](docs/index.html)).
 
-![Supplier offers ranked by Fitwell AI, with the pick and its reasons](readme-images/04-offers-ai-pick.png)
+![Supplier offers ranked by the Fitwell AI pick: a 0–100 fit score per offer, a map of suppliers around the site, and the reason for the pick](readme-images/platform/24-offers-ai-pick.jpg)
 
 ---
 
