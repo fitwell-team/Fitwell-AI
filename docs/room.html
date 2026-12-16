@@ -136,7 +136,21 @@ aside{overflow-x:hidden!important;overflow-y:auto}
 .dims{gap:6px!important}.dims input{min-width:0}
 .total{margin:10px 2px!important}
 @media(max-width:1100px){html,body{height:auto!important;overflow:auto}body{grid-template-columns:1fr!important}aside,main{height:auto}.work{grid-template-columns:1fr!important}.stagewrap{height:62vh}.top{flex-wrap:wrap!important}}
-</style></head>
+</style><style id="fw-libsave">
+/* Save to your library: visible on every option */
+.tile .fwlb{opacity:1;top:5px;right:5px;left:auto;bottom:auto;background:none;padding:0;border-radius:0;line-height:normal}
+.tile .fwlb button{width:26px;height:26px;line-height:26px;font-size:13px}
+.tile .fwlb button:not(.x){color:#8a5a43}
+.tile .fwlb button.x{display:none}.tile:hover .fwlb button.x{display:block}
+.fwlb button.on:not(.x){background:#C2603F!important;color:#fff!important}
+.pwrap{position:relative}.pwrap .paint{width:100%}
+.pwrap .fwlb{top:-5px;right:-5px}.pwrap .fwlb button{width:18px;height:18px;line-height:18px;font-size:10px;color:#8a5a43}.pwrap .fwlb button.x{display:none}
+.savecur{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:12.5px}
+.savecur button{border:1px solid #c9b6a4;background:#fff;color:#3b2a22;border-radius:999px;padding:6px 13px;font:inherit;cursor:pointer}
+.savecur button:hover{background:#f6efe7}.savecur button.on{background:#C2603F;border-color:#C2603F;color:#fff}
+.savecur a{color:#7a5b48;text-decoration:underline}
+</style>
+</head>
 <body>
 <aside>
   <div class="brand"><a class="fw4home" href="./" aria-label="Fitwell menu"><img src="fw4-wordmark-ink.png" alt="Fitwell"><span class="lines"><i></i><i></i><i></i></span></a><div class="fw4side"><a href="./room.html">Scan my room</a><a href="./#search">Moodboard</a><a href="./planner/">Design studio</a><a href="./#themes">Community</a><a href="./#suppliers">Suppliers</a><a href="./#library">Your library</a></div><small>My room · see it, price it, renovate it</small></div>
@@ -167,6 +181,7 @@ aside{overflow-x:hidden!important;overflow-y:auto}
     <div class="panel">
       <div class="k" id="selName">Floor</div>
       <div class="muted" style="font-size:12px;margin-bottom:8px" id="selMeta"></div>
+      <div class="savecur" id="saveRow" style="display:none"><button type="button" id="saveCur">♥ Save to your library</button><a href="./#library" target="_blank" rel="noopener">Open my library</a></div>
       <div class="slider" id="tileRow" title="How big one picture of the material is in the room: smaller = smaller boards and tiles">Scale <input type="range" id="tile" min="0.1" max="2.5" step="0.05"><b id="tileV">—</b></div>
       <div class="slider">Room light <input type="range" id="light" min="0" max="1" step="0.05" value="0.8"></div>
       <div class="tabs"><button data-tab="mat" class="on">Materials</button><button data-tab="web">From the web</button><button data-tab="lib">My library</button></div>
@@ -295,14 +310,34 @@ addEventListener('resize', layout);
 const cur = () => S.surfaces.find(s => s.kind === S.sel);
 function select(kind) { S.sel = kind; const s = cur(); $('selName').textContent = s.name;
   $('selMeta').textContent = `${s.m2} m²${s.finish ? ' · ' + s.finish.name : ' · not changed yet'}${s.now ? ' · now: ' + s.now : ''}`;
-  renderMats(); renderLib(); renderSurfaces(); syncTile(); layout(); }
+  renderMats(); renderLib(); renderSurfaces(); syncTile(); layout(); updateSaveCur(); }
 function famFor(t) { return FW.cost.famOf(t.category + ' ' + t.name) || t.category; }
 function setFinish(f) { const s = cur(); s.finish = f; s.on = true; select(s.kind); costs(); if (S.fitting) toast('Saved. It appears on the ' + s.name.toLowerCase() + ' as soon as Fitwell AI has found it.'); }
+// ---- Save to your library (same "fw_library" store as the main site's Your library page) ----
+const libSaved = id => FW.lib.state(id) === 'saved';
+function libToggle(item) { const was = libSaved(item.id); FW.lib.save(item); toast(was ? 'Removed from your library' : '♥ Saved to your library: find it under “My library” here and on the Your library page'); updateSaveCur(); }
+function libBtns(item, re) { const w = FW.lib.buttons(item, re); const a = w.querySelector('button'); a.title = 'Save to your library';
+  a.onclick = e => { e.stopPropagation(); libToggle(item); re && re(); }; return w; }
+function finishItem(f) { if (!f) return null;
+  if (f.kind === 'paint') return { id: 'paint:' + f.color, name: f.name, color: f.color, fam: 'paint', from: 'paint' };
+  if (f.from === 'library') return { lib: true };
+  if (f.from === 'web') return { web: true, src: f.src, name: f.name };
+  const file = String(f.src || '').replace(/^materials\//, ''), m = (typeof materials !== 'undefined' ? materials : []).find(t => t.file === file);
+  return { id: 'tex:' + file, name: f.name, thumb: 'materials/' + ((m && m.thumb) || file), src: f.src, fam: f.fam, tile: f.tile }; }
+function updateSaveCur() { const row = $('saveRow'), b = $('saveCur'); if (!row) return; const s = cur(), it = finishItem(s && s.finish);
+  if (!it) { row.style.display = 'none'; return; } row.style.display = '';
+  const on = it.lib || (it.id && libSaved(it.id)); b.classList.toggle('on', !!on);
+  b.textContent = on ? '♥ Saved in your library' : '♥ Save ' + (s.finish.name || 'this finish').toLowerCase() + ' to your library';
+  b.onclick = async () => { if (it.lib) { toast('This one is already in your library'); return; }
+    if (it.web) { b.disabled = true; try { await FW.lib.addImage(it.src, { from: 'web' }); toast('♥ Saved to your library'); it.lib = true; b.classList.add('on'); b.textContent = '♥ Saved in your library'; } catch (e) { toast('Could not save it: ' + (e.message || e)); } b.disabled = false; renderLib(); return; }
+    libToggle(it); renderMats(); renderLib(); }; }
+window.addEventListener('fwlib', () => updateSaveCur());
 const PAINTS = [['Chalk', '#F2EFE8'], ['Linen', '#EAE1D0'], ['Stone', '#D6CFC4'], ['Mist', '#C9CDC8'], ['Taupe', '#A79F92'], ['Sage', '#B6C4A8'], ['Olive', '#7F8F5E'], ['Forest', '#3F5A3C'], ['Sky', '#BFD3D6'], ['Powder', '#AFC4D9'], ['Navy', '#2E3A57'], ['Blush', '#E5CBC4'], ['Clay', '#C07A5A'], ['Ochre', '#C9A256'], ['Charcoal', '#3E4142'], ['Ink', '#1E1F1F'], ['Sand', '#B89474'], ['White', '#FAFAF7']];
 function renderMats() {
   const s = cur(), surf = s.kind === 'floor' ? 'floor' : s.kind === 'ceiling' ? 'ceiling' : 'wall';
   $('paints').innerHTML = ''; for (const [n, c] of PAINTS) { const d = document.createElement('div'); d.className = 'paint'; d.style.background = c; d.title = n + ' paint';
-    d.onclick = () => setFinish({ kind: 'paint', color: c, name: n + ' paint', fam: 'paint' }); $('paints').appendChild(d); }
+    d.onclick = () => setFinish({ kind: 'paint', color: c, name: n + ' paint', fam: 'paint' });
+    const w = document.createElement('div'); w.className = 'pwrap'; w.appendChild(d); w.appendChild(libBtns({ id: 'paint:' + c, name: n + ' paint', color: c, fam: 'paint', from: 'paint' }, () => renderMats())); $('paints').appendChild(w); }
   const order = surf === 'floor' ? ['wood', 'tile', 'terrazzo', 'marble', 'terracotta', 'concrete', 'brick'] : surf === 'ceiling' ? ['plaster', 'panel', 'wood', 'concrete'] : ['panel', 'plaster', 'tile', 'marble', 'terrazzo', 'brick', 'concrete', 'wood', 'terracotta'];
   const G = { panel: 'Wall panels', plaster: 'Plaster', tile: 'Tiles', marble: 'Marble & stone', terrazzo: 'Terrazzo', brick: 'Brick', concrete: 'Concrete & microcement', wood: 'Wood', terracotta: 'Terracotta' };
   const fits = t => !t.surfaces || t.surfaces.includes(surf) || (surf === 'ceiling' && (t.surfaces.includes('ceiling') || ['panel', 'wood'].includes(t.category)));
@@ -313,12 +348,12 @@ function renderMats() {
     for (const t of list) { const d = document.createElement('div'); d.className = 'tile' + (s.finish && s.finish.src === 'materials/' + t.file ? ' on' : ''); d.title = t.name;
       d.style.backgroundImage = `url("materials/${t.thumb || t.file}")`; d.innerHTML = `<span>${t.name}</span>`;
       d.onclick = () => setFinish({ kind: 'tex', src: 'materials/' + t.file, name: t.name, fam: famFor(t), tile: t.tile_m || .8 });
-      d.appendChild(FW.lib.buttons({ id: 'tex:' + t.file, name: t.name, thumb: 'materials/' + (t.thumb || t.file), src: 'materials/' + t.file, fam: famFor(t), tile: t.tile_m }, () => renderMats())); grid.appendChild(d); } }
+      d.appendChild(libBtns({ id: 'tex:' + t.file, name: t.name, thumb: 'materials/' + (t.thumb || t.file), src: 'materials/' + t.file, fam: famFor(t), tile: t.tile_m }, () => renderMats())); grid.appendChild(d); } }
 }
 function renderLib() { const d = FW.lib.all(), g = $('libGrid'); const items = Object.values(d.saved);
   g.innerHTML = items.length ? '' : '<p class="muted" style="grid-column:1/-1;font-size:13px">Tap ♥ on any material, here or in other Fitwell tools, to keep it. Tap ✕ to hide ones you don\'t like.</p>';
-  for (const t of items) { const e = document.createElement('div'); e.className = 'tile'; e.style.backgroundImage = `url("${t.thumb || t.src}")`; e.innerHTML = `<span>${t.name}</span>`;
-    e.onclick = () => t.src && setFinish({ kind: t.color ? 'paint' : 'tex', color: t.color, src: t.src, name: t.kind === 'image' ? (t.type || 'Material') + ' from my library' : t.name, fam: t.fam || 'tile', tile: t.tile || .6, from: t.kind === 'image' ? 'library' : t.from });
+  for (const t of items) { const e = document.createElement('div'); e.className = 'tile'; if (t.color && !t.src) e.style.background = t.color; else e.style.backgroundImage = `url("${t.thumb || t.src}")`; e.innerHTML = `<span>${t.name}</span>`;
+    e.onclick = () => (t.src || t.color) && setFinish({ kind: t.color ? 'paint' : 'tex', color: t.color, src: t.src, name: t.kind === 'image' ? (t.type || 'Material') + ' from my library' : t.name, fam: t.fam || 'tile', tile: t.tile || .6, from: t.kind === 'image' ? 'library' : t.from });
     if (t.kind === 'image') e.title = [t.type, t.read && t.read.pattern, t.est && `€${t.est.cost.lo}–${t.est.cost.hi}/m² typical`].filter(Boolean).join(' · ');
     e.appendChild(FW.lib.buttons(t, renderLib)); g.appendChild(e); }
   const rj = Object.values(d.rejected).length; if (rj) { const p = document.createElement('p'); p.className = 'muted'; p.style.cssText = 'grid-column:1/-1;font-size:12px'; p.textContent = `${rj} material${rj > 1 ? 's' : ''} hidden because you tapped ✕.`; g.appendChild(p); } }
@@ -667,7 +702,7 @@ function showQuotes(id) {
   }; draw(); }
 
 /* ---------- start ---------- */
-function toast(t) { let el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17453B;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:99;max-width:80vw;text-align:center'; document.body.appendChild(el); }
+function toast(t) { let el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#AE7C2C;color:#FFFAF2;padding:10px 16px;border-radius:999px;font-size:13px;z-index:99;max-width:80vw;text-align:center'; document.body.appendChild(el); }
   el.textContent = t; el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 4200); }
 $('upBtn').onclick = () => $('upFile').click();
 $('upFile').onchange = () => { const f = $('upFile').files[0]; if (!f) return; const fr = new FileReader(); fr.onload = () => loadPhoto(fr.result, null); fr.readAsDataURL(f); };

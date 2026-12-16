@@ -1368,7 +1368,7 @@ $('#portSHadd').onclick=()=>{const v=$('#portVendor').value,n=$('#portSHname').v
  const base=P.find(p=>p.v===v)||P[0];add({...base,id:'sh'+Date.now().toString(36),name:n,reclaimed:true,stock:+$('#portSHqty').value||40,price:+$('#portSHprice').value||25,lead:2,updated:0,carbon:+(base.carbon*.3).toFixed(1),img:null});
  $('#portSHname').value='';renderPortal();toast('Listed as second-hand. It shows in designer searches nearby.')};
 if(new URLSearchParams(location.search).get('portal')){document.body.classList.add('portal');if(!location.hash||location.hash==='#home')location.hash='#portal'}
-function renderLibrary(){const d=FW.lib.all();const tile=t=>`<div class="libi"><div class="ph" style="background-image:url('${t.thumb||t.src||''}')${t.color?';background:'+t.color:''}"></div><div class="t">${esc(t.name)}<small>${t.vendor?esc(t.vendor)+' · ':''}${t.price?'€'+t.price+'/m² · ':''}${t.from==='web'?'from the web':t.from==='catalogue'?'supplier product':'texture'}</small></div></div>`;
+function renderLibrary(){const d=FW.lib.all();const tile=t=>`<div class="libi"><div class="ph" style="background-image:url('${t.thumb||t.src||''}')${t.color?';background:'+t.color:''}"></div><div class="t">${esc(t.name)}<small>${t.vendor?esc(t.vendor)+' · ':''}${t.price?'€'+t.price+'/m² · ':''}${t.from==='web'?'from the web':t.from==='catalogue'?'supplier product':t.from==='paint'?'paint colour':'texture'}</small></div></div>`;
  const fill=(el,list,kind)=>{el.innerHTML=list.length?'':`<p class="muted">${kind==='s'?'Nothing saved yet. Tap ♥ on a material in search, My home, the 2D plan or 3D Studio.':'Nothing rejected.'}</p>`;list.forEach(t=>{const w=document.createElement('div');w.innerHTML=tile(t);const c=w.firstChild;c.appendChild(FW.lib.buttons(t,renderLibrary));el.appendChild(c)})};
  fill($('#libSaved'),Object.values(d.saved).filter(t=>t.kind!=='image'),'s');fill($('#libRej'),Object.values(d.rejected),'r');renderAccount();renderPics();renderMB()}
 /* ---------- My library: account, pictures from Pinterest / Google, moodboard ---------- */
@@ -1457,7 +1457,7 @@ let sIdx=0;$('#samp2').onclick=async()=>{const keys=['board','green','bedroom','
 /* ---------- scan a room view (isolated in a shadow root) ---------- */
 (()=>{
 const CSS=`.stage img.base,.panel.scanned .stage img.base{opacity:.82!important;filter:none!important}.top{display:none!important}.hero{top:40px}.lgh,.status,.chips{display:none!important}.hero{top:36px!important;transform:none!important}.wash{background:linear-gradient(90deg,rgba(243,236,228,.72) 0%,rgba(243,236,228,.45) 26%,rgba(243,236,228,0) 46%)!important}.panel.focus .wash{opacity:.6}@media (max-width:760px){.wash{background:linear-gradient(0deg,rgba(243,236,228,.85) 0%,rgba(243,236,228,.4) 35%,rgba(243,236,228,0) 60%)!important}}
-.br{right:96px!important;bottom:22px!important;gap:12px!important}.br .pill{height:54px;padding:0 24px;border-radius:16px;font-family:Jost,system-ui,sans-serif;font-weight:300;font-size:17px;background:rgba(255,255,255,.55);border:1px solid rgba(59,42,34,.22);backdrop-filter:blur(12px)}.br .pill:hover{background:rgba(255,255,255,.8)}.br .pill[aria-pressed="true"]{background:#3b2a22;color:#fff}.note{right:96px!important;bottom:88px!important;font-family:Jost,system-ui,sans-serif;font-size:13px;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.6)}
+.br{right:64px!important;bottom:18px!important;gap:10px!important}.br .pill{height:44px;padding:0 15px;border-radius:12px;font-family:Jost,system-ui,sans-serif;font-weight:400;font-size:14px;background:rgba(255,255,255,.55);border:1px solid rgba(59,42,34,.22);backdrop-filter:blur(12px)}.br .pill:hover{background:rgba(255,255,255,.8)}.br .pill[aria-pressed="true"]{background:#3b2a22;color:#fff}.note{right:96px!important;bottom:88px!important;font-family:Jost,system-ui,sans-serif;font-size:13px;padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.6)}
 
 :host{display:block;height:100%;--ink:#3b2a22;--inkH:#4a3429;--acc:#7a4c37;--leaf:#c99a6b;--accL:rgba(201,154,107,.22);--teal:#7a4c37;--linen:#f3ece4;--txt:#3b2a22;--mute:#7a6558;--line:#e6d9ca;--glass:rgba(255,255,255,.84);--ease:cubic-bezier(.2,.8,.2,1);font-family:'DM Sans',Inter,Arial,sans-serif;color:var(--txt)}
 *{box-sizing:border-box}
@@ -1822,8 +1822,8 @@ a{color:var(--fwdeep)}
 .fw4menu .on{border-radius:12px}
 @media (max-width:900px){.appside{flex-wrap:wrap}.fw4nav{order:3;width:100%;overflow-x:auto;justify-content:flex-start}.fw4nav>a,.fw4dd>button,.fw4nav>.fw4b{font-size:14px;padding:8px 12px}}
 /* Pinterest */
-#pinfab{position:fixed;z-index:90;right:22px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:#e60023;display:grid;place-items:center;box-shadow:0 14px 30px -10px #e60023aa;cursor:pointer;transition:transform .25s}
-#pinfab:hover{transform:scale(1.1) rotate(-6deg)}#pinfab svg{width:28px;height:28px;fill:#fff}
+#pinfab{position:fixed;z-index:90;right:22px;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:0;background:#e60023;display:grid;place-items:center;box-shadow:0 14px 30px -10px #e60023aa;cursor:pointer;transition:transform .25s}
+#pinfab:hover{transform:scale(1.1) rotate(-6deg)}#pinfab svg{width:20px;height:20px;fill:#fff}
 #pinpop{position:fixed;z-index:91;right:22px;bottom:calc(88px + env(safe-area-inset-bottom,0px));width:min(340px,calc(100vw - 44px));background:#fffdf9;border-radius:18px;padding:18px;box-shadow:0 30px 70px -20px #3b2a22aa;transform:translateY(20px) scale(.95);opacity:0;pointer-events:none;transition:.35s}
 #pinpop.open{transform:none;opacity:1;pointer-events:auto}
 #pinpop p{font-size:13px;line-height:1.5;opacity:.8;margin:8px 0}
@@ -2086,6 +2086,27 @@ setInterval(()=>{if(inV){thI=(thI+1)%TH.length;setTheme(thI)}},4600);
 q('.m-pg').onclick=e=>{const i=qa('.m-pg i').indexOf(e.target);if(i>=0){stI=i;setStory(i)}};
 q('.m-thc').onclick=e=>{const i=qa('.m-thc i').indexOf(e.target);if(i>=0){thI=i;setTheme(i)}};
 q('#m-start').onclick=()=>{(scroller||window).scrollTo({top:0,behavior:'smooth'})};
+})();
+</script>
+<style id="fw-fit-sections">
+/* Home: every scroll section fills exactly the visible panel; one scroll moves one whole section */
+@media (min-width:761px){
+#appmain.full{scroll-snap-type:y proximity;overscroll-behavior:contain}
+#v-home>#fwscan,#fw4more .m-story,#fw4more .m-themes,#fw4more .m-cta{height:var(--fw-ph,calc(100vh - 88px));min-height:0!important;box-sizing:border-box;scroll-snap-align:start}
+#fw4more .m-cta{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px}
+#fw4more .m-cnt{right:110px}
+}
+</style>
+<script>
+(function(){var m=document.getElementById('appmain');if(!m)return;
+function fit(){var h=m.clientHeight;if(h>0)document.documentElement.style.setProperty('--fw-ph',h+'px')}
+fit();addEventListener('resize',fit);addEventListener('load',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(m);
+function active(){return m.classList.contains('full')&&innerWidth>760}
+var lock=0;
+function go(dir){var h=m.clientHeight,n=Math.round(m.scrollHeight/h)-1,i=Math.round(m.scrollTop/h)+dir;i=Math.max(0,Math.min(n,i));m.scrollTo({top:i*h,behavior:'smooth'});lock=Date.now()+800}
+function innerScroll(e,dy){var p=e.composedPath?e.composedPath():[];for(var k=0;k<p.length;k++){var el=p[k];if(el===m)break;if(!el||el.nodeType!==1)continue;var cs=getComputedStyle(el);if(!/(auto|scroll)/.test(cs.overflowY)||el.scrollHeight<=el.clientHeight+2)continue;if(dy>0?el.scrollTop+el.clientHeight<el.scrollHeight-1:el.scrollTop>0)return true}return false}
+m.addEventListener('wheel',function(e){if(!active()||e.ctrlKey||Math.abs(e.deltaY)<Math.abs(e.deltaX))return;if(innerScroll(e,e.deltaY))return;e.preventDefault();if(Date.now()<lock||Math.abs(e.deltaY)<3)return;go(e.deltaY>0?1:-1)},{passive:false});
+addEventListener('keydown',function(e){if(!active())return;var t=e.target;if(t&&(t.isContentEditable||/INPUT|TEXTAREA|SELECT/.test(t.tagName)))return;var d={PageDown:1,ArrowDown:1,' ':1,PageUp:-1,ArrowUp:-1}[e.key];if(e.key===' '&&e.shiftKey)d=-1;if(!d)return;e.preventDefault();if(Date.now()>=lock)go(d)});
 })();
 </script>
 </body>

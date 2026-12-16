@@ -212,9 +212,9 @@
 .fwacc h3{margin:0 0 6px;font-size:19px}.fwacc p{margin:0 0 12px;color:#5C6B57}.fwacc input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #C9D3C3;border-radius:10px;font:inherit}
 .fwacc .r{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}.fwacc button{border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;background:#EEF1EB;color:#16200F}
 .fwacc button.go{background:#5E8C3E;color:#fff}.fwacc .m{font-size:12.5px;margin-top:8px;color:#5C6B57}
-.fwnudge{position:fixed;z-index:9998;right:18px;bottom:18px;background:#17453B;color:#F6F0EB;border-radius:16px;padding:14px 16px;max-width:320px;font:13.5px/1.45 'DM Sans',system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.25)}
-.fwnudge b{display:block;font-size:14.5px;margin-bottom:3px}.fwnudge .r{display:flex;gap:8px;margin-top:10px}.fwnudge button{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer;background:#F6F0EB;color:#17453B}
-.fwnudge button.x{background:transparent;color:#F6F0EB;opacity:.8}`;
+.fwnudge{position:fixed;z-index:9998;right:18px;bottom:18px;background:#AE7C2C;color:#FFFAF2;border-radius:16px;padding:14px 16px;max-width:320px;font:13.5px/1.45 'DM Sans',system-ui,sans-serif;box-shadow:0 12px 36px rgba(122,84,24,.28)}
+.fwnudge b{display:block;font-size:14.5px;margin-bottom:3px}.fwnudge .r{display:flex;gap:8px;margin-top:10px}.fwnudge button{border:0;border-radius:999px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer;background:#FFFAF2;color:#7A5418}
+.fwnudge button.x{background:transparent;color:#FFFAF2;opacity:.9}`;
   const accCss = () => { if (!document.getElementById('fwacc-css')) { const st = document.createElement('style'); st.id = 'fwacc-css'; st.textContent = CSS; document.head.appendChild(st); } };
   const escA = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   account.panel = () => { accCss(); const u = account.user(), w = document.createElement('div'); w.className = 'fwacc';
