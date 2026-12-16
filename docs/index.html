@@ -691,12 +691,12 @@ try{const b=JSON.parse(localStorage.getItem('fw_board')||'[]');if(Array.isArray(
 function saveBoard(){try{localStorage.setItem('fw_board',JSON.stringify(S.board))}catch(e){}}
 /* ---------- routing ---------- */
 const VIEWS=['welcome','library','home','start','search','room','themes','suppliers','offers','portal'];
-function route(){let h=location.hash.replace('#','');if(h==='scan')h='home';if(!VIEWS.includes(h))h='home';$('#appmain').classList.toggle('full',h==='home');VIEWS.forEach(v=>$('#v-'+v).classList.toggle('on',v===h));$$('.appside nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));window.scrollTo(0,0);if(h==='home')$('#fwscan').enter();if(h==='search'){if(S.imgKey==='moodboard'&&!new URLSearchParams(location.search).get('board'))openMatBoard();renderResults()}if(h==='room')initRoom();if(h==='themes'){renderThemes();cloudLoad()}if(h==='suppliers')renderVendor();if(h==='offers')renderOffers();if(h==='portal')renderPortal();if(h==='library')renderLibrary()}
+function route(){let h=location.hash.replace('#','');if(h==='scan')h='home';if(!VIEWS.includes(h))h='home';$('#appmain').classList.toggle('full',h==='home');VIEWS.forEach(v=>$('#v-'+v).classList.toggle('on',v===h));$$('.appside nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));window.scrollTo(0,0);if(h==='home')$('#fwscan').enter();if(h==='search'){if(S.imgKey==='moodboard'&&!S.textSearch&&!new URLSearchParams(location.search).get('board'))openMatBoard();renderResults()}if(h==='room')initRoom();if(h==='themes'){renderThemes();cloudLoad()}if(h==='suppliers')renderVendor();if(h==='offers')renderOffers();if(h==='portal')renderPortal();if(h==='library')renderLibrary()}
 window.addEventListener('hashchange',route);
 /* ---------- image loading / analysis ---------- */
 function loadImage(src,key){return new Promise(res=>{const im=new Image();im.onload=()=>{S.img=im;S.imgKey=key;res(im)};im.src=src})}
 const DEMO_TEXT='Green herringbone floor, living room, by Friday';
-async function useImage(src,key){await loadImage(src,key);if(typeof clearWand==='function'){clearWand();clickMark(null);S._wand=false;S.ai=null}
+async function useImage(src,key){S.textSearch=false;await loadImage(src,key);if(typeof clearWand==='function'){clearWand();clickMark(null);S._wand=false;S.ai=null}
  // every photo is read by Fitwell AI straight away, so results are a MATERIAL search from the start:
  // uploads get the whole-board read (aiRead); samples get one click on their main material
  if(key!=='upload'&&typeof aiPoint==='function'){const b=key==="moodboard"?MB_BOXES[3]:null; /* the linen sample: a real textile, read reliably as Fabric */const px=b?(b[0]+b[2])/2:.5,py=b?(b[1]+b[3])/2:.8;setTimeout(()=>aiPoint(px,py),50)}if(key!=='moodboard'&&S.text===DEMO_TEXT){S.text='';S.patternLocked=false}$('#inspImg').src=src;S._roomInit=false;
@@ -780,7 +780,7 @@ function clickMark(nx,ny){const el=$('#insp');el.querySelectorAll('.clk').forEac
  d.style.cssText=`position:absolute;left:${nx*100}%;top:${ny*100}%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#F4D06F;border:3px solid #4A3429;z-index:4;pointer-events:none;box-shadow:0 0 0 4px rgba(200,239,136,.45)`;el.appendChild(d)}
 function photoBlob(){const im=S.img,k=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
 let ptSeq=0;
-async function aiPoint(nx,ny){if(!S.img)return;const seq=++ptSeq,src0=S.upSrc;S._wand=true;clearWand();clickMark(nx,ny);
+async function aiPoint(nx,ny){if(!S.img)return;S.textSearch=false;const seq=++ptSeq,src0=S.upSrc;S._wand=true;clearWand();clickMark(nx,ny);
  S.region={x:Math.max(0,nx-.05),y:Math.max(0,ny-.05),w:.1,h:.1};S.surface=ny>.58&&S.imgKey!=='upload'?'floor':S.surface;
  S.ai={key:'pt',status:'loading',point:true};drawSel();S.patternLocked=false;analyse(false);
  try{const blob=await photoBlob();const c=await fwConnect();
@@ -813,11 +813,25 @@ function score(p){const tp=parseText(S.text);
  const main=S.palette[0];if(main){cs=cs*.6+Math.max(0,100-dE(p.lab,main.lab)*1.7)*.4}
  let ps=50;if(S.pattern){ps=p.pattern===S.pattern?100:(S.pattern.startsWith('herringbone')&&p.pattern.startsWith('herringbone'))?96:(['plank','parquet','herringbone-wood'].includes(S.pattern)&&['plank','parquet','herringbone-wood'].includes(p.pattern))?62:20}
  let ws=0;tp.words.forEach(w=>{if(p.tags.includes(w))ws+=12});if(tp.kind&&p.kind===tp.kind)ws+=18;ws=Math.min(100,ws+30);
- const pw=(tp.pattern||S.patternLocked)?.33:.18;let m=Math.round(cs*(.85-pw)+ps*pw+ws*.15);const CW=['green','sage','blue','terracotta','oak','sand','white','pink','rose','walnut','grey','black','forest','beige','cream'];CW.forEach(w=>{if(tp.words.includes(w)&&p.tags.includes(w))m+=10});m=aiAdjust(p,m);return Math.max(5,Math.min(99,m))}
+ const pw=(tp.pattern||S.patternLocked)?.33:.18;let m=Math.round(cs*(.85-pw)+ps*pw+ws*.15);const CW=['green','sage','blue','terracotta','oak','sand','white','pink','rose','walnut','grey','black','forest','beige','cream'];CW.forEach(w=>{if(tp.words.includes(w)&&p.tags.includes(w))m+=10});m=aiAdjust(p,m);if(S.textSearch)m=Math.round(.8*textScore(p)+.2*m);return Math.max(5,Math.min(99,m))}
 function colourScore(p){let cs=0,wsum=0;S.palette.forEach(q=>{const d=Math.min(...p.labs.map(l=>dE(l,q.lab)));cs+=q.w*Math.max(0,100-d*1.5);wsum+=q.w});cs=wsum?cs/wsum:50;const main=S.palette[0];if(main)cs=cs*.6+Math.max(0,100-dE(p.lab,main.lab)*1.7)*.4;return Math.round(cs)}
 function check(p){const r=[];if(!p.surf.includes(S.surface))r.push('not for '+S.surface+'s');if(p.price>S.budget)r.push('over budget');if(p.dist>S.radius)r.push('too far');if(p.lead>S.lead)r.push('too slow');if(S.inStock&&p.stock<S.area)r.push('not enough stock');if(S.lowCarbon&&p.carbon>10)r.push('carbon too high');if(S.reclaimedOnly&&!p.reclaimed)r.push('not second-hand');return r}
 function why(p,ms){const o=[];if(S.pattern&&p.pattern===S.pattern)o.push('same pattern');const main=S.palette[0];if(main&&dE(p.lab,main.lab)<14)o.push('close colour');if(p.dist<=8)o.push(p.dist+' km away');if(p.lead<=3)o.push('ready in '+p.lead+' days');if(p.carbon<5)o.push('low carbon');if(p.reclaimed)o.push('second-hand');return o.slice(0,3).join(' · ')}
-function computed(){return P.map(p=>({p,m:score(p),fail:check(p)})).sort((a,b)=>b.m-a.m)}
+function computed(){return P.map(p=>({p,m:score(p),fail:check(p),ts:S.textSearch?textScore(p):0})).sort((a,b)=>b.m-a.m)}
+/* ---------- written material search (the AI search bar at the top) ----------
+   The user's words rank the products first (name, material, pattern, finish, colours, tags); the photo's colours break ties.
+   Budget, deadline and floor/wall in the words become the limits. */
+const TS_STOP=new Set(['for','the','and','with','under','below','near','max','eur','euro','euros','from','my','some','like','look','looking','want','need','this','that','week','next','days','day','friday','floor','floors','wall','walls','ceiling','per','sqm','something','any','one','new']);
+function tsTokens(t){return String(t||'').toLowerCase().split(/[^a-zà-ÿ\-]+/).filter(w=>w.length>2&&!TS_STOP.has(w))}
+function textScore(p){const tk=tsTokens(S.text);if(!tk.length)return 0;const hay=[p.name,(p.tags||[]).join(' '),p.kind,p.pattern,p.finish,p.content,p.shades,VENDORS[p.v]].join(' ').toLowerCase();
+ const hit=tk.filter(w=>hay.includes(w)||(w.endsWith('s')&&hay.includes(w.slice(0,-1)))).length;return Math.round(100*hit/tk.length)}
+function textSearch(v){S.text=v;S.textSearch=true;S.patternLocked=false;S.showHidden=false;const tp=parseText(v);
+ const mx=id=>{const e=document.getElementById(id);return e&&e.max?+e.max:null};S.budget=tp.budget||mx('budget')||200;S.lead=tp.days?Math.max(1,tp.days):(mx('lead')||60);['budget','lead'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=S[id]});if(tp.pattern)S.pattern=tp.pattern;
+ if(tp.surface)S.surface=tp.surface;else{const b=P.map(p=>({p,t:textScore(p)})).filter(o=>o.t>0).sort((a,c)=>c.t-a.t)[0];if(b&&!b.p.surf.includes(S.surface))S.surface=b.p.surf[0]}
+ const go=()=>{try{renderSide()}catch(e){}renderResults()};if(location.hash!=='#search'){location.hash='#search';setTimeout(go,80)}else go()}
+function clearTextSearch(){S.textSearch=false;S.text='';const q=document.getElementById('fw4q');if(q)q.value='';analyse(false);renderResults()}
+function textBanner(n){const tp=parseText(S.text),lim=[tp.budget?'under €'+tp.budget+'/m²':'',tp.days?'on site within '+tp.days+' days':'',S.surface?'for the '+S.surface:''].filter(Boolean).join(' · ');
+ return`<div class="card" style="padding:14px 18px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><div class="k">Material search</div><b style="font-size:17px;font-weight:500">Results for “${esc(S.text)}”</b><div class="muted" style="font-size:12px;margin-top:2px">${n?'Ranked by your words first, then by your photo’s colours':'No product matches these words yet: showing the closest ones'}${lim?' · '+esc(lim):''}</div></div><button class="btn gh sm" type="button" onclick="clearTextSearch()">Back to my photo’s matches</button></div>`}
 
 /* ---------- Fitwell AI: our trained model on Hugging Face reads uploaded photos ----------
    The colour rules above only know the sample products. For a photo the user uploads, the
@@ -925,7 +939,7 @@ function drawAiBoxes(){const el=$('#insp');if(!el)return;el.querySelectorAll('.a
   d.style.cssText=`position:absolute;left:${(b.x+b.w/2)*100}%;top:${(b.y+b.h/2)*100}%;transform:translate(-50%,-50%);z-index:3;cursor:pointer;border:2px solid #fff;background:${on?'#4A3429':'rgba(191,113,65,.92)'};color:#fff;font:700 10px/1 inherit;padding:3px 7px;opacity:.92;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)`;
   d.textContent=g.type+(g.flagged?' ?':'');d.title='Click to see matches for '+g.type;
   d.onpointerdown=e=>e.stopPropagation();d.onclick=e=>{e.stopPropagation();aiPickGroup(i,true)};el.appendChild(d)}))}
-function aiPanel(pass){const a=S.ai;if(!a||(S.imgKey!=='upload'&&!a.point))return'';
+function aiPanel(pass){if(S.textSearch&&S.text)return textBanner(S._tsHits);const a=S.ai;if(!a||(S.imgKey!=='upload'&&!a.point))return'';
  const box=(inner)=>`<div class="card" style="padding:16px 18px;margin-bottom:16px;border:1.5px solid ${a.status==='ok'?'var(--forest)':'var(--line)'}">${inner}</div>`;
  if(a.status==='loading')return box(`<div class="k">Fitwell AI</div><b>${a.key==='board'?'Finding every material on your photo…':a.point?'Cutting out the material you clicked…':'Reading the material in your selection…'}</b><div class="muted" style="font-size:13px">Our trained model is checking it against 3,246 real materials. The first read can take 1–2 minutes while the model wakes up.</div>`);
  if(a.status==='error')return box(`<div class="k">Fitwell AI</div><b>Showing colour-based matches</b><div class="muted" style="font-size:13px">${esc(a.msg)}</div><button class="btn gh sm" style="margin-top:8px" data-airetry>Try Fitwell AI again</button>`);
@@ -984,10 +998,10 @@ function matchParts(p){const f=aiFit(p);const material=f===2?100:f===1?60:0;
  const lvl=S._varL>9?2:S._varL>5?1:0;const pl=TEX_LEVEL[p.pattern]??1;const texture=Math.max(0,100-45*Math.abs(lvl-pl));
  const colour=colourScore(p);
  return{material,texture,colour,total:Math.max(5,Math.min(99,Math.round(.4*material+.25*texture+.35*colour)))}}
-function renderResults(){if(!$('#v-search').classList.contains('on'))return;const all=computed().filter(x=>!FW.lib.isRejected('p:'+x.p.id));const pass=all.filter(x=>!x.fail.length),fail=all.filter(x=>x.fail.length);
+function renderResults(){if(!$('#v-search').classList.contains('on'))return;let all=computed().filter(x=>!FW.lib.isRejected('p:'+x.p.id));if(S.textSearch&&S.text){const hit=all.filter(x=>x.ts>0);S._tsHits=hit.length;if(hit.length)all=hit}const pass=all.filter(x=>!x.fail.length),fail=all.filter(x=>x.fail.length);
  // Fitwell AI named the material: search by MATERIAL, not colour. Show only products of that material
  // (same material first, then close ones); colour only orders products inside the same material.
- const A=S.ai;if(A&&A.status==='ok'&&AI_FITS[A.type]){const R=$('#results');
+ const A=S.ai;if(A&&A.status==='ok'&&AI_FITS[A.type]&&!S.textSearch){const R=$('#results');
   // material + texture + colour: each product is scored on all three, not on one of them
   // v9: one learned score (type + texture + colour together) ranks every product; no type filter
   const LS=A.products&&A.products.length?Object.fromEntries(A.products.map(o=>[o.id,o.score])):null;
@@ -1004,8 +1018,8 @@ function renderResults(){if(!$('#v-search').classList.contains('on'))return;cons
   const rest=big;
   R.innerHTML=aiPanel(mats)+(mats.length?(rest.length?`<div class="grid">${rest.map(x=>card(x)).join('')}</div>`:'')+(far.length?`<div class="k" style="margin:26px 0 10px">Less similar · ${far.length} other ${far.length===1?'product':'products'}</div><div class="grid sm">${far.map(x=>card(x,true)).join('')}</div>`:''):`<div class="card" style="padding:18px"><b>No ${esc(A.type.toLowerCase())} in our supplier catalogue yet.</b><div class="muted" style="font-size:13px;margin-top:4px">The 5 materials above are the closest real ${esc(A.type.toLowerCase())} textures in the Fitwell library. Use <b>Request offers</b> to ask suppliers for this material.</div></div>`);
   bindCards(R);bindAi(R);aiStatus();return}
- const sl=S.surface;$('#resK').textContent='Matches · '+sl;
- $('#resTitle').textContent=pass.length?`${pass.length} ${pass.length===1?'material passes':'materials pass'} your rules`:'Nothing passes yet. Loosen a limit.';
+ const sl=S.surface;$('#resK').textContent=S.textSearch?'Material search · '+sl:'Matches · '+sl;
+ $('#resTitle').textContent=pass.length?(S.textSearch?`${pass.length} ${pass.length===1?'material matches':'materials match'} your words`:`${pass.length} ${pass.length===1?'material passes':'materials pass'} your rules`):'Nothing passes yet. Loosen a limit.';
  const reasons={};fail.forEach(x=>{const r=x.fail[0];reasons[r]=(reasons[r]||0)+1});
  $('#hidNote').innerHTML=`<span><b style="color:var(--forest)">${fail.length} hidden</b>: ${Object.entries(reasons).map(([r,n])=>n+' '+r).join(', ')||'none'}</span><span class="chip ${S.showHidden?'on':''}" id="showHid" style="margin-left:auto">${S.showHidden?'Hide them':'Show them anyway'}</span>`;
  $('#showHid').onclick=()=>{S.showHidden=!S.showHidden;renderResults()};
@@ -1948,9 +1962,7 @@ html,body{background:linear-gradient(rgba(234,223,210,.72),rgba(234,223,210,.72)
     document.getElementById('fw4exp').onclick=function(){var b=inner('exportB');if(b)b.click();else{var s=document.getElementById('sendBoard');s&&s.click()}};
     document.getElementById('fw4shr').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(location.href):Promise.reject()).then(function(){b.textContent='Link copied ✓'},function(){b.textContent='Copy not available'});setTimeout(function(){b.textContent='Share'},2000)};
     var q=document.getElementById('fw4q');
-    q.addEventListener('keydown',function(e){if(e.key!=='Enter'||!q.value.trim())return;var v=q.value;
-      function go(){var i=inner('q');if(!i)return;i.value=v;i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))}
-      if((location.hash||'#home')!=='#home'){location.hash='#home';setTimeout(go,700)}else go()});
+    q.addEventListener('keydown',function(e){if(e.key!=='Enter'||!q.value.trim())return;e.preventDefault();textSearch(q.value.trim());q.blur()});
     var ph=['terrazzo near Sitges','travertine for a feature wall','warm oak panels under €70','low-carbon lime plaster','natural jute runner'],pi=0,n=0,d=1;
     (function t(){var w=ph[pi];n+=d;q.placeholder=w.slice(0,n);if(n>=w.length+14)d=-1;if(n<=0&&d<0){d=1;pi=(pi+1)%ph.length}setTimeout(t,d>0?70:25)})();
   })();
