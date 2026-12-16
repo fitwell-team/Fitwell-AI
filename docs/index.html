@@ -518,7 +518,7 @@ const BEDMASK='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA+gAAAPoCAYAAABNo9T
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
 function modal(html){$('#mbody').innerHTML=html;$('#modal').classList.add('on')}
-$('#mclose').onclick=()=>$('#modal').classList.remove('on');$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
+$('#mclose').onclick=()=>{$('#modal').classList.remove('on');S.ppCtx=null};$('#modal').onclick=e=>{if(e.target.id==='modal'){$('#modal').classList.remove('on');S.ppCtx=null}};
 /* ---------- colour ---------- */
 function hex2rgb(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
 function rgb2hex(r,g,b){return'#'+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('')}
@@ -946,9 +946,18 @@ function fixAi(t){const a=S.ai;if(!a)return;if(!a.corrected)a.modelType2=a.type;
  try{const L=JSON.parse(localStorage.getItem('fw_corrections')||'[]');L.push({at:Date.now(),model:a.modelType2,user:t,image:S.imgKey,region:S.region||null,point:a.point||false});localStorage.setItem('fw_corrections',JSON.stringify(L.slice(-200)))}catch(e){}
  toast(`Thanks: ${t}. Results updated, and Fitwell keeps this as a training example.`);renderResults()}
 function bindAi(R){R.querySelectorAll('[data-fix]').forEach(c=>c.onclick=()=>fixAi(c.dataset.fix));R.querySelectorAll('[data-aig]').forEach(c=>c.onclick=()=>aiPickGroup(+c.dataset.aig,true));R.querySelectorAll('[data-airetry]').forEach(b=>b.onclick=()=>{if(S.aiBoard&&S.aiBoard.status==='error')S.aiBoard=null;if(S.ai)S.ai.key='';aiRead()});
- R.querySelectorAll('[data-aim]').forEach(b=>b.onclick=()=>{const m=(S.ai.libShown||S.ai.matches)[+b.dataset.aim],ps=m.passport||{};
+ R.querySelectorAll('[data-aim]').forEach(b=>b.onclick=()=>libPassport(+b.dataset.aim))}
+
+/* Library texture passport: the texture identifies the material; Passport and Material spectrum show the
+   closest product you can buy for it (same material first, then passes your limits, then closest match). */
+function closestProduct(cat){const f=AI_FITS[cat]||AI_FITS[famOf(cat)];if(!f)return null;
+ const r=computed().filter(x=>!FW.lib.isRejected('p:'+x.p.id)).map(x=>({x,fit:f(x.p)})).filter(o=>o.fit>0).sort((a,b)=>b.fit-a.fit||(a.x.fail.length-b.x.fail.length)||b.x.m-a.x.m);return r.length?r[0].x.p:null}
+function libTabs(i,on,pid){const t=(k,l)=>`<button class="${on===k?'on':''}" ${pid||k==='tex'?'':'disabled title="No product of this material in the catalogue yet"'} onclick="${k==='tex'?`libPassport(${i})`:`passport('${pid}','${k}')`}">${l}</button>`;
+ return`<div class="tabs" style="display:inline-flex;margin:0 0 18px">${t('tex','Library texture')}${t('passport','Passport')}${t('spectrum','Material spectrum')}</div>`}
+function libPassport(i){const m=(S.ai.libShown||S.ai.matches)[i],ps=m.passport||{};const p=closestProduct(m.category);
+ S.ppCtx={i,pid:p&&p.id,name:ps.name||m.category};
   const lic=String(ps.license||'');const lp=/cc0/i.test(lic)?'CC0: free to use for anything, no credit needed.':/cc.?by/i.test(lic)?lic+': free to use with credit to the author.':lic;
-  modal(`<div class="k">Material passport · from the Fitwell library</div><h2 style="font-size:28px;margin:4px 0 12px">${esc(ps.name||m.category)}</h2><div style="display:grid;grid-template-columns:200px 1fr;gap:18px"><img src="${m.thumb}" alt="" style="width:100%;border-radius:12px"><div style="display:grid;grid-template-columns:120px 1fr;gap:6px 10px;font-size:14px"><span class="muted">Material</span><b>${esc(m.category)}</b><span class="muted">Similarity</span><b>${Math.round(m.score*100)}%</b><span class="muted">What it is</span><span>${esc(ps.description||'Not given')}</span><span class="muted">Sample from</span><span>${esc(ps.source||'MatSynth')}</span><span class="muted">Licence</span><span>${esc(lp||'Not given')}</span></div></div><p class="muted" style="font-size:12px;margin-top:14px">A digital texture of this material, used to identify it. Use the products below, filtered to ${esc(S.ai.type.toLowerCase())}, to find something you can buy.</p>`)})}
+  modal(`<div class="k">Material passport · from the Fitwell library</div><h2 style="font-size:28px;margin:4px 0 12px">${esc(ps.name||m.category)}</h2>${libTabs(i,'tex',p&&p.id)}<div style="display:grid;grid-template-columns:200px 1fr;gap:18px"><img src="${m.thumb}" alt="" style="width:100%;border-radius:12px"><div style="display:grid;grid-template-columns:120px 1fr;gap:6px 10px;font-size:14px"><span class="muted">Material</span><b>${esc(m.category)}</b><span class="muted">Similarity</span><b>${Math.round(m.score*100)}%</b><span class="muted">What it is</span><span>${esc(ps.description||'Not given')}</span><span class="muted">Sample from</span><span>${esc(ps.source||'MatSynth')}</span><span class="muted">Licence</span><span>${esc(lp||'Not given')}</span></div></div><p class="muted" style="font-size:12px;margin-top:14px">A digital texture of this material, used to identify it. Use the products below, filtered to ${esc(S.ai.type.toLowerCase())}, to find something you can buy.${p?` Its <b>Passport</b> and <b>Material spectrum</b> show the closest one: ${esc(p.name)}.`:''}</p>`)}
 /* ---------- results ---------- */
 function stale(p){return p.updated>30}
 /* Colour options of a product (its 'shades'), as swatches. The one closest to the photo gets a tick. */
@@ -1025,7 +1034,8 @@ const SUSN=['Responsible & rapid renewability','Low embodied carbon & sequestrat
 function passport(id,tab,cmp){tab=tab||'passport';const p=P.find(x=>x.id===id);const x=computed().find(y=>y.p.id===id);
  const row=(k,v)=>`<div class="pr"><span>${k}</span><span>${v}</span></div>`;
  const tabs=`<div class="tabs" style="display:inline-flex;margin:0 0 18px"><button class="${tab==='passport'?'on':''}" onclick="passport('${id}','passport')">Passport</button><button class="${tab==='spectrum'?'on':''}" onclick="passport('${id}','spectrum')">Material spectrum</button></div>`;
- const head=`<div class="k">${tab==='spectrum'?'Material spectrum':'Material passport'}</div><h2 style="font-size:30px;margin:4px 0 2px">${p.name}</h2><div class="muted" style="margin-bottom:14px">${VENDORS[p.v]} · values dated ${p.updated===0?'today':p.updated+' days ago'} · sample data</div>`+tabs;
+ const L=S.ppCtx&&S.ppCtx.pid===id?S.ppCtx:null;
+ const head=`<div class="k">${tab==='spectrum'?'Material spectrum':'Material passport'}${L?' · closest product to '+esc(L.name):''}</div><h2 style="font-size:30px;margin:4px 0 2px">${p.name}</h2><div class="muted" style="margin-bottom:14px">${VENDORS[p.v]} · values dated ${p.updated===0?'today':p.updated+' days ago'} · sample data${L?' · the closest product you can buy for this library texture':''}</div>`+(L?libTabs(L.i,tab,id):tabs);
  const left=`<div><div class="sw" style="background-image:url(${makeTex(p)})"></div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn cu" onclick="toggleBoard('${p.id}');passport('${p.id}','${tab}','${cmp||''}')">${S.board.includes(p.id)?'On board ✓':'Add to board'}</button><button class="btn gh" onclick="S.roomProd='${p.id}';$('#modal').classList.remove('on');location.hash='#room'">Try in room</button></div>
  <div style="margin-top:14px;font-size:13px" class="muted">${x.fail.length?'<b style="color:#9E4A30">Fails your limits:</b> '+x.fail.join(', '):'<b style="color:var(--forest)">Passes all your limits</b> · '+x.m+'% match'}</div></div>`;
  if(tab==='passport'){
